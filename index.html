@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>R Group - हिंदी बिल जनरेटर (WhatsApp PNG)</title>
+  <title>R Group - Bill Generator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Noto Sans Devanagari', 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', 'Noto Sans Devanagari', system-ui, sans-serif;
     }
 
     body {
@@ -112,8 +112,7 @@
       margin-bottom: 4px;
     }
 
-    .field input,
-    .field select {
+    .field input {
       width: 100%;
       padding: 9px 11px;
       border: 1px solid #cbd5e1;
@@ -123,12 +122,11 @@
       transition: border-color 0.2s;
     }
 
-    .field input:focus,
-    .field select:focus {
+    .field input:focus {
       border-color: #2563eb;
     }
 
-    /* Customer Summary Card with Edit Button */
+    /* Customer Summary Card */
     .cust-summary-card {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -299,7 +297,7 @@
       line-height: 1.4;
     }
 
-    /* Compact Bill Preview (WhatsApp Friendly) */
+    /* Compact Bill Preview */
     .preview-wrap {
       position: sticky;
       top: 16px;
@@ -317,7 +315,7 @@
       position: relative;
     }
 
-    /* Straight & Very Light Background Watermark Logo */
+    /* Straight & Very Light Watermark */
     .watermark-layer {
       position: absolute;
       inset: 0;
@@ -335,7 +333,7 @@
       max-height: 210px;
       object-fit: contain;
       opacity: 0.05;
-      transform: none; /* बिल्कुल सीधा */
+      transform: none;
     }
 
     .bill-content {
@@ -360,7 +358,6 @@
       object-fit: contain;
       padding: 4px;
       flex-shrink: 0;
-      display: none;
     }
 
     .company-info h1 {
@@ -373,6 +370,16 @@
       font-size: 12px;
       color: #cbd5e1;
       line-height: 1.4;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .phone-icon {
+      width: 13px;
+      height: 13px;
+      fill: #cbd5e1;
+      flex-shrink: 0;
     }
 
     .bill-meta {
@@ -391,17 +398,16 @@
       line-height: 1.5;
     }
 
-    .customer-box .label {
-      font-size: 11px;
-      color: #64748b;
-      font-weight: 700;
-      margin-bottom: 2px;
-    }
-
     .customer-name {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 700;
       color: #0f172a;
+    }
+
+    .customer-phone {
+      font-size: 12.5px;
+      color: #475569;
+      margin-top: 2px;
     }
 
     .bill-table {
@@ -415,7 +421,8 @@
       padding: 9px 10px;
       background: rgba(241, 245, 249, 0.85);
       color: #334155;
-      font-size: 11.5px;
+      font-size: 11px;
+      text-transform: uppercase;
       font-weight: 700;
       border-bottom: 1px solid #cbd5e1;
     }
@@ -443,8 +450,8 @@
     }
 
     .totals-box {
-      padding: 12px 16px;
-      background: rgba(248, 250, 252, 0.82);
+      padding: 12px 16px 16px;
+      background: rgba(248, 250, 252, 0.85);
       border-top: 1px solid #e2e8f0;
       font-size: 13.5px;
     }
@@ -466,33 +473,6 @@
       font-weight: 800;
       color: #0f172a;
     }
-
-    .bill-footer {
-      padding: 11px 16px 14px;
-      font-size: 12px;
-      color: #475569;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px dashed #cbd5e1;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
-      white-space: nowrap;
-    }
-
-    .badge.pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
   </style>
 </head>
 <body>
@@ -501,61 +481,32 @@
     <!-- Left Side: Form -->
     <div class="panel">
       <div class="panel-top">
-        <h2>बिल विवरण (Bill Details)</h2>
-        <label class="hindi-toggle" title="इंग्लिश में लिखने पर अपने आप हिंदी में बदलेगा">
+        <h2>Bill Details</h2>
+        <label class="hindi-toggle" title="इंग्लिश में लिखने पर आइटम और नाम अपने आप हिंदी में बदलेंगे">
           <input type="checkbox" id="autoHindiToggle" checked />
-          ऑटो हिंदी टाइपिंग (Eng → हिंदी)
+          Auto Hindi (Eng → हिंदी)
         </label>
       </div>
 
-      <div class="section-title">1. कंपनी विवरण (ऑटो सेव)</div>
+      <div class="section-title">1. Bill & Customer Info</div>
       <div class="grid-2">
         <div class="field">
-          <label>कंपनी लोगो (हेडर + सीधा हल्का वॉटरमार्क)</label>
-          <input type="file" id="logoInput" accept="image/*" />
-        </div>
-        <div class="field">
-          <label>वॉटरमार्क लाइटनेस: <span id="wmVal">5%</span></label>
-          <input type="range" id="wmOpacity" min="2" max="15" value="5" />
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="field">
-          <label>कंपनी का नाम</label>
-          <input type="text" id="compName" value="R Group" />
-        </div>
-        <div class="field">
-          <label>कंपनी फ़ोन नंबर</label>
-          <input type="text" id="compPhone" value="+91 7654759543" />
-        </div>
-      </div>
-
-      <div class="field">
-        <label>कंपनी का पता</label>
-        <input type="text" id="compAddress" class="hindi-auto" value="सराय हडहा" />
-      </div>
-
-      <div class="section-title">2. बिल और ग्राहक की जानकारी</div>
-      <div class="grid-2">
-        <div class="field">
-          <label>बिल नंबर (इनवॉइस नं.)</label>
+          <label>Bill No.</label>
           <input type="text" id="invNo" />
         </div>
         <div class="field">
-          <label>दिनांक (तारीख)</label>
+          <label>Date</label>
           <input type="date" id="invDate" />
         </div>
       </div>
 
-      <!-- Customer Summary Card with Edit Option below name -->
-      <div class="cust-summary-card" id="custSummaryCard">
-        <div class="cust-summary-name" id="cardCustName">पप्पू भाई</div>
-        <div class="cust-summary-sub" id="cardCustAddress">पता: विंध्याचल</div>
-        <div class="cust-summary-sub" id="cardCustPhone">मोबाइल: (खाली - लिखने के लिए एडिट करें)</div>
+      <!-- Customer Summary Card with Edit Button -->
+      <div class="cust-summary-card">
+        <div class="cust-summary-name" id="cardCustDisplay">पप्पू भाई (विंध्याचल)</div>
+        <div class="cust-summary-sub" id="cardCustPhone">Mobile: (खाली)</div>
         <div class="cust-summary-actions">
-          <button type="button" class="btn-sm btn-edit" onclick="toggleCustEdit(true)">✏️ एडिट करें</button>
-          <button type="button" class="btn-sm btn-new-cust" onclick="startNewCustomerBill()">+ नया ग्राहक / नया बिल</button>
+          <button type="button" class="btn-sm btn-edit" onclick="toggleCustEdit(true)">✏️ Edit</button>
+          <button type="button" class="btn-sm btn-new-cust" onclick="startNewCustomerBill()">+ New Customer / Bill</button>
         </div>
       </div>
 
@@ -563,99 +514,86 @@
       <div class="cust-edit-box" id="custEditBox">
         <div class="grid-2">
           <div class="field">
-            <label>ग्राहक का नाम (इंग्लिश लिखें → हिंदी बनेगा)</label>
-            <input type="text" id="custName" class="hindi-auto" value="पप्पू भाई" placeholder="जैसे: pappu bhai" />
+            <label>Customer Name (Hindi Auto)</label>
+            <input type="text" id="custName" class="hindi-auto" value="पप्पू भाई" placeholder="e.g. pappu bhai" />
           </div>
           <div class="field">
-            <label>ग्राहक का मोबाइल नंबर</label>
-            <input type="tel" id="custPhone" value="" placeholder="मोबाइल नंबर यहाँ लिखें" />
+            <label>Address / Place (Bracket में दिखेगा)</label>
+            <input type="text" id="custAddress" class="hindi-auto" value="विंध्याचल" placeholder="e.g. vindhyachal" />
           </div>
         </div>
         <div class="field">
-          <label>ग्राहक का पता</label>
-          <input type="text" id="custAddress" class="hindi-auto" value="विंध्याचल" placeholder="जैसे: vindhyachal" />
+          <label>Customer Mobile Number (Optional)</label>
+          <input type="tel" id="custPhone" value="" placeholder="Mobile number" />
         </div>
-        <button type="button" class="btn-sm btn-done" onclick="toggleCustEdit(false)">✔ सेव करें</button>
+        <button type="button" class="btn-sm btn-done" onclick="toggleCustEdit(false)">✔ Done</button>
       </div>
 
-      <div class="section-title">3. आइटम की सूची (इंग्लिश में लिखकर Space दबाएं → हिंदी होगा)</div>
+      <div class="section-title">2. Items (नाम इंग्लिश में लिखकर Space दबाएं → हिंदी होगा)</div>
       <div class="item-header-row">
-        <div>आइटम का नाम</div>
-        <div>मात्रा</div>
-        <div>दर (₹)</div>
+        <div>Item</div>
+        <div>Qty</div>
+        <div>Rate (₹)</div>
         <div></div>
       </div>
       <div id="itemsContainer"></div>
-      <button type="button" class="btn btn-add" onclick="addItemRow()">+ नया आइटम जोड़ें</button>
+      <button type="button" class="btn btn-add" onclick="addItemRow()">+ Add Item</button>
 
-      <div class="section-title">4. छूट, जीएसटी और भुगतान</div>
+      <div class="section-title">3. Discount & GST</div>
       <div class="grid-2">
         <div class="field">
-          <label>छूट / डिस्काउंट (₹)</label>
+          <label>Discount (₹)</label>
           <input type="number" id="discount" value="0" min="0" />
         </div>
         <div class="field">
-          <label>जीएसटी / टैक्स (%)</label>
+          <label>GST (%)</label>
           <input type="number" id="gstPercent" value="0" min="0" max="100" />
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label>भुगतान की स्थिति</label>
-          <select id="payMode">
-            <option value="भुगतान हो गया (UPI)">भुगतान हो गया (UPI)</option>
-            <option value="भुगतान हो गया (नकद)">भुगतान हो गया (नकद)</option>
-            <option value="भुगतान हो गया (बैंक)">भुगतान हो गया (बैंक)</option>
-            <option value="बाकी है">बाकी है</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>नीचे का संदेश (फुटर नोट)</label>
-          <input type="text" id="footerNote" class="hindi-auto" value="हमारे साथ व्यापार करने के लिए धन्यवाद!" />
-        </div>
-      </div>
-
-      <button type="button" class="btn btn-reset" onclick="resetBill()">नया बिल बनाएं (आइटम व ग्राहक रीसेट करें)</button>
+      <button type="button" class="btn btn-reset" onclick="resetBill()">New Bill (Clear Items & Customer)</button>
     </div>
 
-    <!-- Right Side: Live Hindi Bill Preview -->
+    <!-- Right Side: Live Bill Preview -->
     <div class="preview-wrap">
       <div id="billCard">
-        <!-- Straight Light Watermark -->
-        <div class="watermark-layer" id="watermarkLayer" style="display:none;">
-          <img id="wmImg" src="" alt="Watermark" />
+        <!-- Fixed Straight Light Watermark -->
+        <div class="watermark-layer" id="watermarkLayer">
+          <img id="wmImg" src="logo.png" alt="Watermark" onerror="this.parentElement.style.display='none'" />
         </div>
 
         <div class="bill-content">
           <div class="bill-header">
-            <img id="headerLogo" class="bill-logo" src="" alt="Logo" />
+            <img id="headerLogo" class="bill-logo" src="logo.png" alt="R Group Logo" onerror="this.style.display='none'" />
             <div class="company-info">
-              <h1 id="pCompName">R Group</h1>
-              <p id="pCompAddress">सराय हडहा</p>
-              <p id="pCompPhone">फ़ोन: +91 7654759543</p>
+              <h1>R Group</h1>
+              <p>Sarai Hadha, Varanasi</p>
+              <p>
+                <svg class="phone-icon" viewBox="0 0 24 24">
+                  <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+                </svg>
+                +91 7654759543
+              </p>
             </div>
           </div>
 
           <div class="bill-meta">
-            <div><strong>बिल नं.:</strong> <span id="pInvNo">बिल-1001</span></div>
-            <div><strong>दिनांक:</strong> <span id="pInvDate"></span></div>
+            <div><strong>Bill No:</strong> <span id="pInvNo">INV-1001</span></div>
+            <div><strong>Date:</strong> <span id="pInvDate"></span></div>
           </div>
 
           <div class="customer-box">
-            <div class="label">सेवा में (ग्राहक विवरण)</div>
-            <div class="customer-name" id="pCustName">पप्पू भाई</div>
-            <div id="pCustAddress">पता: विंध्याचल</div>
-            <div id="pCustPhone"></div>
+            <div class="customer-name" id="pCustDisplay">पप्पू भाई (विंध्याचल)</div>
+            <div class="customer-phone" id="pCustPhone" style="display:none;"></div>
           </div>
 
           <table class="bill-table">
             <thead>
               <tr>
-                <th>विवरण / आइटम</th>
-                <th class="num">मात्रा</th>
-                <th class="num">दर</th>
-                <th class="num">कुल</th>
+                <th>Item</th>
+                <th class="num">Qty</th>
+                <th class="num">Rate</th>
+                <th class="num">Total</th>
               </tr>
             </thead>
             <tbody id="pItemsBody"></tbody>
@@ -663,47 +601,36 @@
 
           <div class="totals-box">
             <div class="total-row">
-              <span>कुल योग</span>
+              <span>Total</span>
               <span id="pSubtotal">₹0.00</span>
             </div>
             <div class="total-row" id="pDiscountRow" style="display:none;">
-              <span>छूट (डिस्काउंट)</span>
+              <span>Discount</span>
               <span id="pDiscount">- ₹0.00</span>
             </div>
             <div class="total-row" id="pGstRow" style="display:none;">
-              <span id="pGstLabel">जीएसटी (0%)</span>
+              <span id="pGstLabel">GST (0%)</span>
               <span id="pGst">₹0.00</span>
             </div>
             <div class="grand-total">
-              <span>कुल देय राशि</span>
+              <span>Grand Total</span>
               <span id="pGrandTotal">₹0.00</span>
             </div>
-          </div>
-
-          <div class="bill-footer">
-            <span id="pFooterNote">हमारे साथ व्यापार करने के लिए धन्यवाद!</span>
-            <span id="pPayBadge" class="badge">भुगतान हो गया (UPI)</span>
           </div>
         </div>
       </div>
 
       <div class="action-bar">
-        <button type="button" class="btn btn-whatsapp" onclick="shareWhatsAppPNG()">WhatsApp पर PNG भेजें</button>
-        <button type="button" class="btn btn-download" onclick="downloadPNG()">PNG डाउनलोड करें</button>
+        <button type="button" class="btn btn-whatsapp" onclick="shareWhatsAppPNG()">Share PNG on WhatsApp</button>
+        <button type="button" class="btn btn-download" onclick="downloadPNG()">Download PNG</button>
       </div>
-      <p class="hint">मोबाइल पर सीधा WhatsApp इमेज शेयर खुलेगा। कंप्यूटर पर PNG डाउनलोड होकर WhatsApp Web खुलेगा।</p>
+      <p class="hint">Fixed Logo के लिए अपनी लोगो इमेज का नाम <strong>logo.png</strong> रखकर इसी फोल्डर में सेव करें।</p>
     </div>
   </div>
 
   <script>
     const els = {
       autoHindiToggle: document.getElementById('autoHindiToggle'),
-      logoInput: document.getElementById('logoInput'),
-      wmOpacity: document.getElementById('wmOpacity'),
-      wmVal: document.getElementById('wmVal'),
-      compName: document.getElementById('compName'),
-      compPhone: document.getElementById('compPhone'),
-      compAddress: document.getElementById('compAddress'),
       invNo: document.getElementById('invNo'),
       invDate: document.getElementById('invDate'),
       custName: document.getElementById('custName'),
@@ -712,15 +639,10 @@
       custEditBox: document.getElementById('custEditBox'),
       discount: document.getElementById('discount'),
       gstPercent: document.getElementById('gstPercent'),
-      payMode: document.getElementById('payMode'),
-      footerNote: document.getElementById('footerNote'),
-      itemsContainer: document.getElementById('itemsContainer'),
-      headerLogo: document.getElementById('headerLogo'),
-      watermarkLayer: document.getElementById('watermarkLayer'),
-      wmImg: document.getElementById('wmImg')
+      itemsContainer: document.getElementById('itemsContainer')
     };
 
-    // --- Auto English to Hindi Transliteration (Google Input Tools) ---
+    // --- Auto English to Hindi Transliteration ---
     const translitCache = new Map();
 
     async function fetchHindiWord(word) {
@@ -732,14 +654,12 @@
         const url = `https://inputtools.google.com/request?text=${encodeURIComponent(word)}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8&app=demopage`;
         const res = await fetch(url);
         const data = await res.json();
-        if (data && data[0] === 'SUCCESS' && data[1] && data[1][0] && data[1][0][1] && data[1][0][1][0]) {
+        if (data && data[0] === 'SUCCESS' && data[1]?.[0]?.[1]?.[0]) {
           const hindi = data[1][0][1][0];
           translitCache.set(key, hindi);
           return hindi;
         }
-      } catch (err) {
-        // Offline hone par word waisa hi rahega
-      }
+      } catch (_) {}
       return word;
     }
 
@@ -769,20 +689,16 @@
       if (inputEl.dataset.hindiBound) return;
       inputEl.dataset.hindiBound = '1';
 
-      // Space dabane par pichla English shabd turant Hindi mein badal jayega
       inputEl.addEventListener('keydown', async (e) => {
         if (!els.autoHindiToggle.checked) return;
         if (e.key === ' ') {
           const pos = inputEl.selectionStart;
           const before = inputEl.value.slice(0, pos);
-          const after = inputEl.value.slice(pos);
           const match = before.match(/([a-zA-Z]+)$/);
           if (match) {
             const engWord = match[1];
             const hindiWord = await fetchHindiWord(engWord);
             if (hindiWord !== engWord) {
-              const newBefore = before.slice(0, before.length - engWord.length) + hindiWord;
-              // Space already typed or about to be typed
               const curVal = inputEl.value;
               const idx = curVal.indexOf(engWord, Math.max(0, pos - engWord.length - 1));
               if (idx !== -1) {
@@ -796,11 +712,10 @@
         }
       });
 
-      // Box se bahar click karne par bacha hua shabd bhi Hindi ho jayega
       inputEl.addEventListener('blur', () => transliterateFullInput(inputEl));
     }
 
-    // --- Formatting & Storage ---
+    // --- Helpers ---
     function formatINR(num) {
       return '₹' + Number(num || 0).toLocaleString('en-IN', {
         minimumFractionDigits: 2,
@@ -817,65 +732,11 @@
     }
 
     function generateInvoiceNo() {
-      const last = Number(localStorage.getItem('rg_lastInvNo') || 1000) + 1;
-      localStorage.setItem('rg_lastInvNo', last);
-      return 'बिल-' + last;
+      const last = Number(localStorage.getItem('rg_inv_no') || 1000) + 1;
+      localStorage.setItem('rg_inv_no', last);
+      return 'INV-' + last;
     }
 
-    function applyLogo(dataUrl) {
-      if (!dataUrl) return;
-      els.headerLogo.src = dataUrl;
-      els.headerLogo.style.display = 'block';
-      els.wmImg.src = dataUrl;
-      els.watermarkLayer.style.display = 'flex';
-    }
-
-    function saveCompanySettings() {
-      localStorage.setItem('rg_compName', els.compName.value);
-      localStorage.setItem('rg_compPhone', els.compPhone.value);
-      localStorage.setItem('rg_compAddress', els.compAddress.value);
-      localStorage.setItem('rg_wmOpacity', els.wmOpacity.value);
-      localStorage.setItem('rg_footerNote', els.footerNote.value);
-    }
-
-    function loadCompanySettings() {
-      els.compName.value = localStorage.getItem('rg_compName') || 'R Group';
-      els.compPhone.value = localStorage.getItem('rg_compPhone') || '+91 7654759543';
-      els.compAddress.value = localStorage.getItem('rg_compAddress') || 'सराय हडहा';
-      els.footerNote.value = localStorage.getItem('rg_footerNote') || 'हमारे साथ व्यापार करने के लिए धन्यवाद!';
-
-      const savedOpacity = localStorage.getItem('rg_wmOpacity') || '5';
-      els.wmOpacity.value = savedOpacity;
-      els.wmVal.textContent = savedOpacity + '%';
-      els.wmImg.style.opacity = savedOpacity / 100;
-
-      const savedLogo = localStorage.getItem('rg_compLogo');
-      if (savedLogo) applyLogo(savedLogo);
-    }
-
-    els.logoInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const dataUrl = ev.target.result;
-        applyLogo(dataUrl);
-        try {
-          localStorage.setItem('rg_compLogo', dataUrl);
-        } catch (err) {
-          console.warn('Logo size large for localStorage');
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    els.wmOpacity.addEventListener('input', () => {
-      els.wmVal.textContent = els.wmOpacity.value + '%';
-      els.wmImg.style.opacity = els.wmOpacity.value / 100;
-      saveCompanySettings();
-    });
-
-    // --- Customer Edit Toggle ---
     function toggleCustEdit(open) {
       if (open) {
         els.custEditBox.classList.add('open');
@@ -898,14 +759,13 @@
       updatePreview();
     }
 
-    // --- Items Management ---
     function addItemRow(name = '', qty = 1, rate = '') {
       const row = document.createElement('div');
       row.className = 'item-row';
       row.innerHTML = `
-        <input type="text" class="i-name hindi-auto" placeholder="आइटम का नाम" value="${escapeHTML(name)}" oninput="updatePreview()" />
-        <input type="number" class="i-qty" placeholder="मात्रा" min="1" value="${qty}" oninput="updatePreview()" />
-        <input type="number" class="i-rate" placeholder="दर ₹" min="0" value="${rate}" oninput="updatePreview()" />
+        <input type="text" class="i-name hindi-auto" placeholder="Item name (Hindi)" value="${escapeHTML(name)}" oninput="updatePreview()" />
+        <input type="number" class="i-qty" placeholder="Qty" min="1" value="${qty}" oninput="updatePreview()" />
+        <input type="number" class="i-rate" placeholder="Rate ₹" min="0" value="${rate}" oninput="updatePreview()" />
         <button type="button" class="btn btn-del" onclick="this.parentElement.remove(); updatePreview();">×</button>
       `;
       els.itemsContainer.appendChild(row);
@@ -913,37 +773,35 @@
       updatePreview();
     }
 
-    // --- Live Preview Update ---
     function updatePreview() {
-      saveCompanySettings();
-
-      document.getElementById('pCompName').textContent = els.compName.value || 'R Group';
-      document.getElementById('pCompAddress').textContent = els.compAddress.value || '';
-      document.getElementById('pCompPhone').textContent = els.compPhone.value ? 'फ़ोन: ' + els.compPhone.value : '';
-
       document.getElementById('pInvNo').textContent = els.invNo.value || '-';
       if (els.invDate.value) {
         const d = new Date(els.invDate.value);
-        document.getElementById('pInvDate').textContent = d.toLocaleDateString('hi-IN', {
+        document.getElementById('pInvDate').textContent = d.toLocaleDateString('en-IN', {
           day: '2-digit', month: 'short', year: 'numeric'
         });
       }
 
-      const cName = els.custName.value.trim() || 'ग्राहक का नाम';
+      const cName = els.custName.value.trim();
       const cAddr = els.custAddress.value.trim();
       const cPhone = els.custPhone.value.trim();
 
-      // Update Customer Summary Card
-      document.getElementById('cardCustName').textContent = cName;
-      document.getElementById('cardCustAddress').textContent = cAddr ? 'पता: ' + cAddr : 'पता: -';
-      document.getElementById('cardCustPhone').textContent = cPhone ? 'मोबाइल: ' + cPhone : 'मोबाइल: (खाली - लिखने के लिए एडिट करें)';
+      const displayCust = cName
+        ? (cAddr ? `${cName} (${cAddr})` : cName)
+        : (cAddr ? `(${cAddr})` : 'Customer Name');
 
-      // Update Bill Preview Customer
-      document.getElementById('pCustName').textContent = cName;
-      document.getElementById('pCustAddress').textContent = cAddr ? 'पता: ' + cAddr : '';
-      document.getElementById('pCustPhone').textContent = cPhone ? 'मोबाइल: ' + cPhone : '';
+      document.getElementById('cardCustDisplay').textContent = displayCust;
+      document.getElementById('cardCustPhone').textContent = cPhone ? 'Mobile: ' + cPhone : 'Mobile: (खाली)';
 
-      // Update Items Table
+      document.getElementById('pCustDisplay').textContent = displayCust;
+      const pPhoneEl = document.getElementById('pCustPhone');
+      if (cPhone) {
+        pPhoneEl.textContent = cPhone;
+        pPhoneEl.style.display = 'block';
+      } else {
+        pPhoneEl.style.display = 'none';
+      }
+
       const rows = document.querySelectorAll('.item-row');
       const tbody = document.getElementById('pItemsBody');
       tbody.innerHTML = '';
@@ -969,7 +827,7 @@
       });
 
       if (!tbody.children.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px;">कोई आइटम नहीं जोड़ा गया</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px;">No items added</td></tr>`;
       }
 
       const discount = Math.max(0, parseFloat(els.discount.value) || 0);
@@ -991,23 +849,16 @@
       const gstRow = document.getElementById('pGstRow');
       if (gstPercent > 0) {
         gstRow.style.display = 'flex';
-        document.getElementById('pGstLabel').textContent = `जीएसटी (${gstPercent}%)`;
+        document.getElementById('pGstLabel').textContent = `GST (${gstPercent}%)`;
         document.getElementById('pGst').textContent = formatINR(gstAmount);
       } else {
         gstRow.style.display = 'none';
       }
 
       document.getElementById('pGrandTotal').textContent = formatINR(grandTotal);
-      document.getElementById('pFooterNote').textContent = els.footerNote.value || '';
-
-      const badge = document.getElementById('pPayBadge');
-      badge.textContent = els.payMode.value;
-      badge.className = 'badge' + (els.payMode.value === 'बाकी है' ? ' pending' : '');
     }
 
-    // --- PNG Export & WhatsApp Share ---
     async function generatePNGBlob() {
-      // Ensure all pending English words are converted to Hindi before capture
       const hindiInputs = document.querySelectorAll('.hindi-auto');
       for (const inp of hindiInputs) {
         await transliterateFullInput(inp);
@@ -1043,16 +894,15 @@
       const fileName = getFileName();
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      const custName = els.custName.value.trim() || 'ग्राहक';
+      const custName = els.custName.value.trim() || 'Customer';
       const total = document.getElementById('pGrandTotal').textContent;
-      const comp = els.compName.value.trim() || 'R Group';
-      const text = `नमस्ते ${custName} जी, आपका बिल (${els.invNo.value}) कुल राशि ${total} - ${comp}।`;
+      const text = `Hello ${custName}, Bill (${els.invNo.value}) Total: ${total} - R Group.`;
 
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
             files: [file],
-            title: `बिल ${els.invNo.value}`,
+            title: `Bill ${els.invNo.value}`,
             text: text
           });
           return;
@@ -1061,7 +911,6 @@
         }
       }
 
-      // Desktop Fallback
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1091,14 +940,12 @@
       addItemRow('', 1, '');
     }
 
-    // Bind events
-    ['compName', 'compPhone', 'compAddress', 'invNo', 'invDate', 'custName', 'custPhone', 'custAddress', 'discount', 'gstPercent', 'payMode', 'footerNote']
+    ['invNo', 'invDate', 'custName', 'custPhone', 'custAddress', 'discount', 'gstPercent']
       .forEach((id) => els[id].addEventListener('input', updatePreview));
 
     document.querySelectorAll('.hindi-auto').forEach(attachHindiTransliteration);
 
     // Init
-    loadCompanySettings();
     els.invNo.value = generateInvoiceNo();
     els.invDate.value = new Date().toISOString().split('T')[0];
     addItemRow('सैंपल आइटम', 1, 500);
