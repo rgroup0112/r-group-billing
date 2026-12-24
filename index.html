@@ -3,12 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>R Group - बिलिंग और खाता</title>
-  <!-- Google Fonts: Noto Sans Devanagari -->
+  <title>R Group - बिलिंग और खाता Pro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- html2canvas for PNG Bill Generation -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
@@ -17,6 +15,7 @@
       --gold-light: #d4af37;
       --gold-soft: #fbf7ed;
       --success: #16a34a;
+      --danger: #dc2626;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -40,11 +39,10 @@
       padding-bottom: 80px;
     }
 
-    /* Header */
     .app-header {
       background: #141414;
       color: #fff;
-      padding: 14px 16px;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -55,595 +53,213 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
     }
 
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo-sm {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: #fff;
-      object-fit: contain;
-      padding: 2px;
-      flex-shrink: 0;
-      border: 1px solid var(--gold-light);
+      width: 42px; height: 42px; border-radius: 10px; background: #fff;
+      object-fit: contain; padding: 2px; flex-shrink: 0; border: 1px solid var(--gold-light);
     }
+    .brand-text h1 { font-size: 16px; font-weight: 700; color: var(--gold-light); line-height: 1.25; }
+    .brand-text p { font-size: 11px; opacity: 0.92; }
 
-    .brand-text h1 {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.25;
-      color: var(--gold-light);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-text p {
-      font-size: 11px;
-      opacity: 0.92;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
+    .header-actions { display: flex; gap: 8px; }
     .icon-btn {
       background: rgba(212, 175, 55, 0.18);
       border: 1px solid rgba(212, 175, 55, 0.45);
       color: var(--gold-light);
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 38px; height: 38px; border-radius: 10px; font-size: 17px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 14px;
-    }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
 
-    .view {
-      display: none;
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 14px; font-size: 13.5px;
+      font-weight: 600; cursor: pointer; transition: opacity 0.2s, transform 0.1s;
     }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #141414; color: var(--gold-light); border: 1px solid var(--gold); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-whatsapp { background: #25D366; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-block { width: 100%; }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: #141414;
-      color: var(--gold-light);
-      border: 1px solid var(--gold);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-whatsapp {
-      background: #25D366;
-      color: #fff;
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-block {
-      width: 100%;
-    }
-
-    /* Cards */
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      background: var(--card); border-radius: var(--radius); padding: 14px;
+      margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
       border: 1px solid var(--border);
     }
 
     .search-box {
-      width: 100%;
-      padding: 11px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 12px;
-      outline: none;
-      background: #fff;
+      width: 100%; padding: 10px 14px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; margin-bottom: 10px; outline: none; background: #fff;
     }
+
+    .filter-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: #141414; color: var(--gold-light); border-color: var(--gold); }
 
     .section-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      font-size: 15px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between;
     }
 
-    /* Customer Card */
     .customer-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
     }
+    .customer-card:hover { border-color: var(--gold); }
+    .cust-info { flex: 1; min-width: 0; }
+    .cust-line-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .cust-line-addr { font-size: 12.5px; color: var(--muted); }
+    .cust-dues { text-align: right; flex-shrink: 0; }
+    .dues-badge { font-size: 14px; font-weight: 700; color: var(--gold); }
+    .dues-badge.clear { color: var(--success); }
+    .dues-label { font-size: 11px; color: var(--muted); }
 
-    .customer-card:hover {
-      border-color: var(--gold);
-    }
+    .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .stat-box .val { font-size: 18px; font-weight: 800; }
+    .stat-box .lbl { font-size: 11.5px; color: var(--muted); }
 
-    .cust-info {
-      flex: 1;
-      min-width: 0;
-    }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 
-    .cust-line-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.35;
-    }
-
-    .cust-line-addr {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    .cust-dues {
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .dues-badge {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .dues-badge.clear {
-      color: var(--success);
-    }
-
-    .dues-label {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* Back Bar */
-    .back-bar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    /* Dashboard Summary */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 12px 0;
-    }
-
-    .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .stat-box .val {
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .stat-box .lbl {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    /* Form Controls */
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: #334155;
-    }
-
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
     .form-control {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      outline: none;
-      background: #fff;
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px;
+      font-size: 13.5px; outline: none; background: #fff;
     }
+    .form-control:focus { border-color: var(--gold); }
 
-    .form-control:focus {
-      border-color: var(--gold);
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
     /* Item Row in Builder */
     .item-row {
       display: grid;
-      grid-template-columns: 2fr 0.8fr 1fr auto;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 8px;
+      grid-template-columns: 1.8fr 0.7fr 0.8fr 0.9fr auto;
+      gap: 5px; align-items: center; margin-bottom: 6px;
     }
-
-    .item-row input {
-      padding: 8px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 13px;
-      width: 100%;
+    .item-row input, .item-row select {
+      padding: 7px 6px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12.5px; width: 100%; background: #fff;
     }
-
     .remove-item-btn {
-      background: #f3f4f6;
-      color: #111111;
-      border: 1px solid #d1d5db;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
+      background: #f3f4f6; color: #111; border: 1px solid #d1d5db;
+      width: 28px; height: 30px; border-radius: 7px; font-weight: 700; cursor: pointer;
     }
+    .rate-hint { font-size: 10.5px; color: #7c5812; margin: -3px 0 6px 2px; }
 
-    /* Bill History List */
+    /* Bill History */
     .bill-history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 10px 0; border-bottom: 1px dashed var(--border); gap: 8px;
     }
+    .bill-history-item:last-child { border-bottom: none; }
+    .bill-meta h4 { font-size: 13.5px; font-weight: 700; }
+    .bill-meta p { font-size: 11.5px; color: var(--muted); }
+    .bill-actions-sm { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 170px; }
 
-    .bill-history-item:last-child {
-      border-bottom: none;
-    }
-
-    .bill-meta h4 {
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .bill-meta p {
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .bill-actions-sm {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .pill-paid {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .pill-due {
-      background: var(--gold-soft);
-      color: #7c5812;
-      border: 1px solid var(--gold-light);
-    }
+    .pill { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: 600; margin-top: 3px; }
+    .pill-paid { background: #dcfce7; color: #166534; }
+    .pill-due { background: var(--gold-soft); color: #7c5812; border: 1px solid var(--gold-light); }
+    .pill-void { background: #fee2e2; color: #991b1b; }
 
     /* Modal */
     .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      z-index: 100; align-items: center; justify-content: center; padding: 14px;
     }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
+    .modal-overlay.active { display: flex; }
     .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 16px;
-      padding: 18px;
-      max-height: 90vh;
-      overflow-y: auto;
+      background: #fff; width: 100%; max-width: 450px; border-radius: 16px;
+      padding: 16px; max-height: 92vh; overflow-y: auto;
     }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h3 {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .close-btn {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      font-size: 18px;
-      cursor: pointer;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+    .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-size: 18px; cursor: pointer; }
 
     /* A4 ROYAL BLACK & GOLD INVOICE DESIGN */
-    .invoice-wrapper {
-      background: #d4d4d8;
-      padding: 10px;
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-
+    .invoice-wrapper { background: #d4d4d8; padding: 10px; border-radius: 12px; overflow-x: auto; }
     .invoice-paper {
-      background: #ffffff;
-      width: 794px;
-      min-height: 1123px;
-      margin: 0 auto;
-      border: 2.5px solid var(--gold);
-      position: relative;
-      color: #111111;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      background: #ffffff; width: 794px; min-height: 1123px; margin: 0 auto;
+      border: 2.5px solid var(--gold); position: relative; color: #111111;
+      display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
     }
-
-    .inv-top-stripe {
-      height: 9px;
-      background: linear-gradient(90deg, #141414 0%, #b88a2a 50%, #141414 100%);
-    }
-
+    .inv-top-stripe { height: 9px; background: linear-gradient(90deg, #141414 0%, #b88a2a 50%, #141414 100%); }
     .inv-header {
-      padding: 20px 28px;
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      border-bottom: 2px solid var(--gold);
-      background: #ffffff;
+      padding: 20px 28px; display: flex; align-items: center; gap: 18px;
+      border-bottom: 2px solid var(--gold); background: #ffffff;
     }
-
     .inv-logo {
-      width: 86px;
-      height: 86px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1.5px solid var(--gold);
-      background: #fff;
-      padding: 4px;
-      flex-shrink: 0;
+      width: 86px; height: 86px; object-fit: contain; border-radius: 8px;
+      border: 1.5px solid var(--gold); background: #fff; padding: 4px; flex-shrink: 0;
     }
+    .inv-company { flex: 1; }
+    .inv-company h2 { font-size: 29px; font-weight: 800; color: #141414; line-height: 1.15; }
+    .inv-company p { font-size: 15px; color: #222222; line-height: 1.4; margin-top: 2px; }
 
-    .inv-company {
-      flex: 1;
+    .inv-stamp {
+      border: 2px solid var(--gold); color: #7c5812; background: var(--gold-soft);
+      padding: 5px 14px; font-size: 14px; font-weight: 800; border-radius: 6px;
+      letter-spacing: 1px; text-transform: uppercase;
     }
-
-    .inv-company h2 {
-      font-size: 29px;
-      font-weight: 800;
-      color: #141414;
-      letter-spacing: 0.4px;
-      line-height: 1.15;
-    }
-
-    .inv-company p {
-      font-size: 15px;
-      color: #222222;
-      line-height: 1.4;
-      margin-top: 2px;
-    }
+    .inv-stamp.paid { border-color: #166534; color: #166534; background: #dcfce7; }
+    .inv-stamp.void { border-color: #991b1b; color: #991b1b; background: #fee2e2; }
 
     .inv-meta-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      padding: 16px 28px;
-      background: var(--gold-soft);
-      border-bottom: 1.5px solid var(--gold);
-      gap: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 16px 28px; background: var(--gold-soft); border-bottom: 1.5px solid var(--gold); gap: 16px;
     }
+    .inv-cust-name { font-size: 18px; font-weight: 700; color: #111; line-height: 1.4; }
+    .inv-cust-addr { font-size: 15px; font-weight: 500; color: #333; line-height: 1.4; }
+    .inv-bill-info { text-align: right; font-size: 15px; color: #111; flex-shrink: 0; }
 
-    .inv-customer-box {
-      flex: 1;
-    }
-
-    .inv-cust-name {
-      font-size: 18px;
-      font-weight: 700;
-      color: #111111;
-      line-height: 1.4;
-    }
-
-    .inv-cust-addr {
-      font-size: 15px;
-      font-weight: 500;
-      color: #333333;
-      line-height: 1.4;
-    }
-
-    .inv-bill-info {
-      text-align: right;
-      font-size: 15px;
-      color: #111111;
-      flex-shrink: 0;
-    }
-
-    /* Watermark Area */
-    .inv-body {
-      position: relative;
-      padding: 20px 28px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
+    .inv-body { position: relative; padding: 20px 28px; flex: 1; display: flex; flex-direction: column; }
     .inv-watermark {
-      position: absolute;
-      top: 46%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 350px;
-      height: 350px;
-      object-fit: contain;
-      opacity: 0.10;
-      pointer-events: none;
-      z-index: 0;
+      position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
+      width: 350px; height: 350px; object-fit: contain; opacity: 0.10;
+      pointer-events: none; z-index: 0;
     }
-
-    .inv-table {
-      width: 100%;
-      border-collapse: collapse;
-      position: relative;
-      z-index: 1;
-      font-size: 15px;
-    }
-
+    .inv-table { width: 100%; border-collapse: collapse; position: relative; z-index: 1; font-size: 14.5px; }
     .inv-table th {
-      background: #141414;
-      color: var(--gold-light);
-      padding: 10px 8px;
-      font-weight: 700;
-      text-align: left;
-      border-bottom: 2px solid var(--gold);
+      background: #141414; color: var(--gold-light); padding: 10px 8px;
+      font-weight: 700; text-align: left; border-bottom: 2px solid var(--gold);
     }
-
-    .inv-table th.num,
-    .inv-table td.num {
-      text-align: right;
-    }
-
-    .inv-table td {
-      padding: 10px 8px;
-      border-bottom: 1px dashed #b88a2a;
-      font-weight: 500;
-      color: #111111;
-    }
+    .inv-table th.num, .inv-table td.num { text-align: right; }
+    .inv-table td { padding: 9px 8px; border-bottom: 1px dashed #b88a2a; font-weight: 500; color: #111; }
 
     .inv-summary {
-      position: relative;
-      z-index: 1;
-      margin-top: auto;
-      border-top: 2px solid var(--gold);
-      padding-top: 12px;
-      font-size: 16px;
+      position: relative; z-index: 1; margin-top: auto; border-top: 2px solid var(--gold);
+      padding-top: 12px; font-size: 15.5px;
     }
-
-    .inv-sum-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-    }
-
+    .inv-sum-row { display: flex; justify-content: space-between; padding: 3px 0; }
     .inv-prev-dues-box {
-      background: var(--gold-soft);
-      border: 1px solid var(--gold);
-      border-radius: 4px;
-      padding: 10px 14px;
-      margin: 10px 0;
-      font-size: 14px;
-      color: #111111;
+      background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 4px;
+      padding: 9px 14px; margin: 10px 0; font-size: 13.5px; color: #111;
     }
-
-    .inv-prev-dues-box .due-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-      color: #7c5812;
-    }
-
+    .inv-prev-dues-box .due-title { font-weight: 700; margin-bottom: 3px; color: #7c5812; }
     .inv-grand-total {
-      display: flex;
-      justify-content: space-between;
-      background: #141414;
-      color: var(--gold-light);
-      border: 1.5px solid var(--gold);
-      padding: 12px 16px;
-      border-radius: 4px;
-      font-size: 20px;
-      font-weight: 800;
-      margin-top: 10px;
+      display: flex; justify-content: space-between; background: #141414; color: var(--gold-light);
+      border: 1.5px solid var(--gold); padding: 12px 16px; border-radius: 4px;
+      font-size: 20px; font-weight: 800; margin-top: 10px;
     }
-
     .inv-footer {
-      background: var(--gold-soft);
-      border-top: 1.5px solid var(--gold);
-      padding: 12px 28px;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      font-size: 13px;
-      color: #141414;
-      font-weight: 600;
+      background: var(--gold-soft); border-top: 1.5px solid var(--gold);
+      padding: 12px 28px; display: flex; justify-content: flex-end; align-items: center;
+      font-size: 13px; color: #141414; font-weight: 600;
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
   <header class="app-header">
     <div class="brand-row">
       <img id="hdrLogo" class="brand-logo-sm" alt="Logo" />
@@ -654,18 +270,22 @@
     </div>
     <div class="header-actions">
       <button class="icon-btn" title="नया ग्राहक जोड़ें" onclick="openAddCustomerModal()">＋</button>
-      <button class="icon-btn" title="कंपनी सेटिंग्स" onclick="openSettingsModal()">⚙️</button>
+      <button class="icon-btn" title="सेटिंग्स और बैकअप" onclick="openSettingsModal()">⚙️</button>
     </div>
   </header>
 
   <div class="container">
 
-    <!-- VIEW 1: Home / Customers List -->
+    <!-- VIEW 1: Home -->
     <section id="viewHome" class="view active">
       <input type="text" id="searchInput" class="search-box" placeholder="ग्राहक का नाम या पता खोजें..." oninput="renderCustomers()" />
+      <div class="filter-tabs">
+        <button id="tabAll" class="tab-btn active" onclick="setFilter('all')">सभी ग्राहक</button>
+        <button id="tabDue" class="tab-btn" onclick="setFilter('due')">सिर्फ़ बाकी वाले</button>
+      </div>
       <div class="section-title">
         <span>हमारे ग्राहक</span>
-        <button class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="openAddCustomerModal()">+ नया ग्राहक</button>
+        <button class="btn btn-primary btn-sm" onclick="openAddCustomerModal()">+ नया ग्राहक</button>
       </div>
       <div id="customerList"></div>
     </section>
@@ -673,17 +293,18 @@
     <!-- VIEW 2: Customer Dashboard -->
     <section id="viewCustomer" class="view">
       <div class="back-bar">
-        <button class="btn btn-outline" style="padding:8px 12px;" onclick="showView('viewHome')">← वापस</button>
-        <div style="flex:1;">
-          <div id="dashName" class="cust-line-name">नाम: हैदर भाई</div>
-          <div id="dashAddr" class="cust-line-addr">पता: चेनारी, बिहार</div>
+        <button class="btn btn-outline btn-sm" onclick="showView('viewHome')">← वापस</button>
+        <div style="flex:1; min-width:0;">
+          <div id="dashName" class="cust-line-name"></div>
+          <div id="dashAddr" class="cust-line-addr"></div>
         </div>
+        <button class="btn btn-outline btn-sm" onclick="openEditCustomerModal()">✏️</button>
       </div>
 
       <div class="summary-grid">
         <div class="stat-box">
           <div id="dashTotalBills" class="val" style="color:#141414;">0</div>
-          <div class="lbl">कुल बिल</div>
+          <div class="lbl">सक्रिय बिल</div>
         </div>
         <div class="stat-box">
           <div id="dashPendingDues" class="val" style="color:#b88a2a;">₹0</div>
@@ -691,63 +312,77 @@
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" style="margin-bottom:14px;" onclick="startNewBill()">
-        🧾 नया बिल बनाएं
-      </button>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="startNewBill()">🧾 नया बिल बनाएं</button>
+        <button class="btn btn-success" onclick="openFifoPaymentModal()">💵 पेमेंट लें (FIFO)</button>
+      </div>
+      <button class="btn btn-outline btn-block" style="margin-bottom:12px;" onclick="openCreditNoteModal()">↩️ माल वापसी / क्रेडिट नोट</button>
 
       <div class="card">
-        <div class="section-title">
-          <span>पुराने बिल और पेमेंट</span>
-        </div>
+        <div class="section-title"><span>पुराने बिल और रिकॉर्ड</span></div>
         <div id="customerBillsList"></div>
       </div>
     </section>
 
-    <!-- VIEW 3: Create New Bill -->
+    <!-- VIEW 3: Bill Builder -->
     <section id="viewBillBuilder" class="view">
       <div class="back-bar">
-        <button class="btn btn-outline" style="padding:8px 12px;" onclick="showView('viewCustomer')">← वापस</button>
-        <h2 style="font-size:17px;">नया बिल बनाएं</h2>
+        <button class="btn btn-outline btn-sm" onclick="showView('viewCustomer')">← वापस</button>
+        <h2 id="builderTitle" style="font-size:17px;">नया बिल बनाएं</h2>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; gap:8px; font-size:13px; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
           <div>
             <div id="bCustName" style="font-weight:700;"></div>
             <div id="bCustAddr" style="color:var(--muted); font-size:12px;"></div>
           </div>
           <div style="text-align:right;">
             <div><strong>बिल नं:</strong> <span id="bBillNo">001</span></div>
-            <div><strong>तारीख:</strong> <span id="bDate"></span></div>
+            <div style="margin-top:4px;">
+              <input type="date" id="bDateInput" style="font-size:12px; padding:3px 5px; border:1px solid #cbd5e1; border-radius:6px;" />
+            </div>
           </div>
         </div>
 
-        <div class="section-title">
-          <span>सामान का विवरण</span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:2fr 0.8fr 1fr auto; gap:6px; font-size:11px; color:var(--muted); margin-bottom:4px; padding:0 2px;">
-          <span>सामान का नाम</span>
-          <span>मात्रा</span>
-          <span>रेट (₹)</span>
-          <span style="width:32px;"></span>
+        <div style="display:grid; grid-template-columns:1.8fr 0.7fr 0.8fr 0.9fr auto; gap:5px; font-size:10.5px; color:var(--muted); margin-bottom:4px;">
+          <span>सामान का नाम</span><span>मात्रा</span><span>यूनिट</span><span>रेट (₹)</span><span style="width:28px;"></span>
         </div>
 
         <div id="itemsContainer"></div>
-        <p style="font-size:11.5px; color:var(--muted); margin-top:4px;">
-          जैसे ही आप एक लाइन भरेंगे, अगली लाइन अपने आप खुल जाएगी। आखिरी खाली लाइन बिल में नहीं जुड़ेगी।
+        <p style="font-size:11px; color:var(--muted); margin:6px 0 10px;">
+          एक लाइन भरने पर अगली लाइन अपने आप खुल जाएगी। आख़िरी खाली लाइन बिल में नहीं जुड़ेगी।
         </p>
 
-        <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:14px;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-            <span>आज के सामान का कुल:</span>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="form-group">
+            <label>छूट / डिस्काउंट (₹)</label>
+            <input type="number" id="bDiscount" class="form-control" value="0" min="0" oninput="updateBillTotals()" />
+          </div>
+          <div class="form-group">
+            <label>भाड़ा / अन्य खर्च (₹)</label>
+            <input type="number" id="bExtra" class="form-control" value="0" min="0" oninput="updateBillTotals()" />
+          </div>
+          <div class="form-group">
+            <label>राउंड-ऑफ़ (₹)</label>
+            <input type="number" id="bRoundOff" class="form-control" value="0" step="any" oninput="updateBillTotals()" />
+          </div>
+        </div>
+
+        <div style="padding-top:10px; border-top:1px dashed var(--border); font-size:13.5px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span>सामान का कुल:</span>
+            <strong id="bItemsTotal">₹0</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <span>इस बिल की कुल राशि:</span>
             <strong id="bSubtotal">₹0</strong>
           </div>
-          <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:#7c5812; margin-bottom:6px;">
+          <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:#7c5812; margin-bottom:4px;">
             <span>पिछला बाकी (ऑटोमेटिक जुड़ेगा):</span>
             <strong id="bPrevDueAmt">₹0</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#141414; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#141414; margin:6px 0 10px;">
             <span>कुल देय राशि (Total):</span>
             <span id="bGrandTotal">₹0</span>
           </div>
@@ -764,10 +399,10 @@
       </div>
     </section>
 
-    <!-- VIEW 4: Bill Preview & WhatsApp PNG Share -->
+    <!-- VIEW 4: Bill Preview -->
     <section id="viewBillPreview" class="view">
       <div class="back-bar">
-        <button class="btn btn-outline" style="padding:8px 12px;" onclick="showView('viewCustomer')">← वापस</button>
+        <button class="btn btn-outline btn-sm" onclick="showView('viewCustomer')">← वापस</button>
         <h2 style="font-size:17px;">A4 बिल प्रीव्यू (PNG)</h2>
       </div>
 
@@ -782,21 +417,21 @@
               <p id="invCompPhone">मो: +91 7654759543</p>
               <p id="invCompAddr">पता: Varanasi</p>
             </div>
+            <div id="invStamp" class="inv-stamp">PENDING</div>
           </div>
 
           <div class="inv-meta-bar">
-            <div class="inv-customer-box">
-              <div id="invCustName" class="inv-cust-name">नाम: हैदर भाई</div>
-              <div id="invCustAddr" class="inv-cust-addr">पता: चेनारी, बिहार</div>
+            <div>
+              <div id="invCustName" class="inv-cust-name"></div>
+              <div id="invCustAddr" class="inv-cust-addr"></div>
             </div>
             <div class="inv-bill-info">
               <div>बिल नं: <strong id="invBillNo">001</strong></div>
-              <div>तारीख: <strong id="invDate">24/12/2026</strong></div>
+              <div>तारीख: <strong id="invDate"></strong></div>
             </div>
           </div>
 
           <div class="inv-body">
-            <!-- Watermark Logo -->
             <img id="invWatermark" class="inv-watermark" alt="Watermark" />
 
             <table class="inv-table">
@@ -812,10 +447,10 @@
             </table>
 
             <div class="inv-summary">
-              <div class="inv-sum-row">
-                <span>आज का सामान टोटल:</span>
-                <strong id="invSubtotal">₹0</strong>
-              </div>
+              <div class="inv-sum-row"><span>सामान टोटल:</span><strong id="invItemsTotal">₹0</strong></div>
+              <div id="invExtraRow" class="inv-sum-row" style="display:none;"><span>भाड़ा / अन्य खर्च:</span><strong id="invExtraVal">₹0</strong></div>
+              <div id="invDiscRow" class="inv-sum-row" style="display:none;"><span>छूट (Discount):</span><strong id="invDiscVal">-₹0</strong></div>
+              <div id="invRoundRow" class="inv-sum-row" style="display:none;"><span>राउंड-ऑफ़:</span><strong id="invRoundVal">₹0</strong></div>
 
               <div id="invPrevDueBox" class="inv-prev-dues-box" style="display:none;">
                 <div class="due-title">पिछला बाकी विवरण:</div>
@@ -827,14 +462,8 @@
                 <span id="invGrandTotal">₹0</span>
               </div>
 
-              <div class="inv-sum-row" style="margin-top:10px; color:#111111;">
-                <span>इस बिल में जमा:</span>
-                <strong id="invPaid">₹0</strong>
-              </div>
-              <div class="inv-sum-row" style="color:#7c5812; font-weight:800;">
-                <span>शेष बाकी राशि:</span>
-                <strong id="invBalance">₹0</strong>
-              </div>
+              <div class="inv-sum-row" style="margin-top:8px;"><span>इस बिल में जमा:</span><strong id="invPaid">₹0</strong></div>
+              <div class="inv-sum-row" style="color:#7c5812; font-weight:800;"><span>शेष बाकी राशि:</span><strong id="invBalance">₹0</strong></div>
             </div>
           </div>
 
@@ -845,95 +474,103 @@
       </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
-        <button class="btn btn-whatsapp" onclick="shareBillPNG()">
-          📲 WhatsApp (PNG)
-        </button>
-        <button class="btn btn-primary" onclick="downloadBillPNG()">
-          ⬇️ A4 PNG डाउनलोड
-        </button>
+        <button class="btn btn-whatsapp" onclick="shareBillPNG()">📲 WhatsApp (PNG)</button>
+        <button class="btn btn-primary" onclick="downloadBillPNG()">⬇️ A4 PNG डाउनलोड</button>
       </div>
     </section>
 
   </div>
 
-  <!-- MODAL: Company Settings -->
+  <!-- MODAL: Settings & Backup -->
   <div id="settingsModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header">
-        <h3>कंपनी सेटिंग्स और लोगो</h3>
+        <h3>कंपनी सेटिंग्स और बैकअप</h3>
         <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
       </div>
+      <div class="form-group"><label>कंपनी का नाम</label><input type="text" id="setCompName" class="form-control" /></div>
+      <div class="form-group"><label>मोबाइल नंबर</label><input type="text" id="setCompPhone" class="form-control" /></div>
+      <div class="form-group"><label>कंपनी का पता</label><input type="text" id="setCompAddr" class="form-control" /></div>
       <div class="form-group">
-        <label>कंपनी का नाम</label>
-        <input type="text" id="setCompName" class="form-control" />
+        <label>वाटरमार्क हल्का/गहरा (<span id="wmVal">10%</span>)</label>
+        <input type="range" id="setWmOpacity" min="3" max="25" value="10" style="width:100%;" oninput="document.getElementById('wmVal').textContent=this.value+'%'" />
       </div>
       <div class="form-group">
-        <label>मोबाइल नंबर</label>
-        <input type="text" id="setCompPhone" class="form-control" />
-      </div>
-      <div class="form-group">
-        <label>कंपनी का पता</label>
-        <input type="text" id="setCompAddr" class="form-control" />
-      </div>
-      <div class="form-group">
-        <label>कंपनी का लोगो अपलोड करें (PNG/JPG)</label>
+        <label>नया लोगो अपलोड करें (PNG/JPG)</label>
         <input type="file" id="setLogoFile" accept="image/*" class="form-control" onchange="handleLogoUpload(event)" />
       </div>
-      <button class="btn btn-primary btn-block" onclick="saveSettings()">सेव करें</button>
+      <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="saveSettings()">सेटिंग्स सेव करें</button>
+
+      <div style="border-top:1px dashed var(--border); padding-top:10px;">
+        <p style="font-size:12.5px; font-weight:700; margin-bottom:8px;">डेटा बैकअप और सुरक्षा</p>
+        <div class="grid-2">
+          <button class="btn btn-outline btn-sm" onclick="exportBackupJSON()">⬇️ बैकअप सेव (JSON)</button>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFile').click()">⬆️ रिस्टोर (JSON)</button>
+        </div>
+        <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: Add New Customer -->
+  <!-- MODAL: Add / Edit Customer -->
   <div id="addCustomerModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header">
-        <h3>नया ग्राहक जोड़ें</h3>
+        <h3 id="custModalTitle">नया ग्राहक जोड़ें</h3>
         <button class="close-btn" onclick="closeModal('addCustomerModal')">×</button>
       </div>
-      <div class="form-group">
-        <label>ग्राहक का नाम (जैसे: राजेश भाई)</label>
-        <input type="text" id="newCustName" class="form-control" placeholder="नाम लिखें..." />
-      </div>
-      <div class="form-group">
-        <label>पता (जैसे: बनारस, यूपी)</label>
-        <input type="text" id="newCustAddr" class="form-control" placeholder="पता लिखें..." />
-      </div>
-      <button class="btn btn-success btn-block" onclick="addCustomer()">ग्राहक जोड़ें</button>
+      <div class="form-group"><label>ग्राहक का नाम</label><input type="text" id="newCustName" class="form-control" placeholder="नाम लिखें..." /></div>
+      <div class="form-group"><label>पता</label><input type="text" id="newCustAddr" class="form-control" placeholder="पता लिखें..." /></div>
+      <div class="form-group"><label>WhatsApp नंबर (वैकल्पिक)</label><input type="tel" id="newCustPhone" class="form-control" placeholder="जैसे: 9876543210" /></div>
+      <div class="form-group" id="openingBalGroup"><label>ओपनिंग बैलेंस / पुराना बाकी (₹)</label><input type="number" id="newCustOpening" class="form-control" value="0" min="0" /></div>
+      <button class="btn btn-success btn-block" onclick="saveCustomerForm()">सेव करें</button>
     </div>
   </div>
 
-  <!-- MODAL: Record Payment -->
+  <!-- MODAL: FIFO Payment -->
   <div id="paymentModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header">
-        <h3>पेमेंट जमा करें</h3>
+        <h3>पेमेंट जमा करें (FIFO)</h3>
         <button class="close-btn" onclick="closeModal('paymentModal')">×</button>
       </div>
-      <p id="payModalInfo" style="font-size:13px; color:var(--muted); margin-bottom:10px;"></p>
-      <div class="form-group">
-        <label>प्राप्त राशि (₹)</label>
-        <input type="number" id="payAmountInput" class="form-control" min="1" />
+      <p id="payModalInfo" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;"></p>
+      <div class="form-group"><label>प्राप्त राशि (₹)</label><input type="number" id="payAmountInput" class="form-control" min="1" /></div>
+      <button class="btn btn-success btn-block" onclick="submitFifoPayment()">पेमेंट स्वीकार करें</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Credit Note / Return -->
+  <div id="creditNoteModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>माल वापसी / क्रेडिट नोट</h3>
+        <button class="close-btn" onclick="closeModal('creditNoteModal')">×</button>
       </div>
-      <button class="btn btn-success btn-block" onclick="submitPayment()">पेमेंट स्वीकार करें</button>
+      <div class="form-group"><label>वापसी राशि (₹)</label><input type="number" id="cnAmount" class="form-control" min="1" /></div>
+      <div class="form-group"><label>कारण / विवरण</label><input type="text" id="cnReason" class="form-control" placeholder="जैसे: माल वापसी" /></div>
+      <button class="btn btn-primary btn-block" onclick="submitCreditNote()">क्रेडिट नोट लागू करें</button>
     </div>
   </div>
 
   <script>
     const LOGO_PATH = 'logo.png';
-    const STORAGE_KEY = 'rgroup_billing_gold_a4_v1';
+    const STORAGE_KEY = 'rgroup_billing_pro_v1';
+    const UNITS = ['नंग', 'बोरा', 'पेटी', 'KG', 'मीटर', 'पीस'];
 
     const DEFAULT_DATA = {
       company: {
         name: 'R Group',
         phone: '+91 7654759543',
         address: 'Varanasi',
-        logo: LOGO_PATH
+        logo: LOGO_PATH,
+        wmOpacity: 0.10
       },
       customers: [
-        { id: 'c1', name: 'हैदर भाई', address: 'चेनारी, बिहार' },
-        { id: 'c2', name: 'पप्पू भाई', address: 'विंध्याचल, यूपी' },
-        { id: 'c3', name: 'इमरान भाई', address: 'कुदरा, बिहार' },
-        { id: 'c4', name: 'अमरजीत भाई', address: 'कुदरा, बिहार' }
+        { id: 'c1', name: 'हैदर भाई', address: 'चेनारी, बिहार', phone: '', openingBalance: 0 },
+        { id: 'c2', name: 'पप्पू भाई', address: 'विंध्याचल, यूपी', phone: '', openingBalance: 0 },
+        { id: 'c3', name: 'इमरान भाई', address: 'कुदरा, बिहार', phone: '', openingBalance: 0 },
+        { id: 'c4', name: 'अमरजीत भाई', address: 'कुदरा, बिहार', phone: '', openingBalance: 0 }
       ],
       bills: [],
       nextBillSeq: 1
@@ -942,7 +579,9 @@
     let appData = loadData();
     let currentCustomerId = null;
     let currentBillId = null;
-    let payingBillId = null;
+    let editingBillId = null;
+    let editingCustomerId = null;
+    let activeFilter = 'all';
 
     function loadData() {
       try {
@@ -963,30 +602,64 @@
       return '₹' + Number(num || 0).toLocaleString('en-IN');
     }
 
-    function getTodayDateStr() {
-      const d = new Date();
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      return `${dd}/${mm}/${yyyy}`;
+    function isoToDisplay(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
     }
 
-    function padBillNo(num) {
-      return String(num).padStart(3, '0');
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function getNextSafeBillNo() {
+      let seq = appData.nextBillSeq || 1;
+      const used = new Set(appData.bills.map(b => b.billNo));
+      while (used.has(String(seq).padStart(3, '0'))) seq++;
+      appData.nextBillSeq = seq;
+      return String(seq).padStart(3, '0');
+    }
+
+    function getBillBalance(b) {
+      if (b.voided) return 0;
+      return Math.max(0, Number(b.subtotal || 0) - Number(b.paid || 0));
     }
 
     function getCustomerPendingBills(custId) {
-      return appData.bills.filter(b => b.customerId === custId && (b.subtotal - b.paid) > 0);
+      return appData.bills.filter(b => b.customerId === custId && !b.voided && getBillBalance(b) > 0);
     }
 
     function getCustomerTotalDue(custId) {
-      return getCustomerPendingBills(custId).reduce((sum, b) => sum + (b.subtotal - b.paid), 0);
+      const c = appData.customers.find(x => x.id === custId);
+      const opening = Number(c?.openingBalance || 0);
+      const billsDue = getCustomerPendingBills(custId).reduce((sum, b) => sum + getBillBalance(b), 0);
+      return opening + billsDue;
+    }
+
+    function getLastRateForCustomer(custId, itemName) {
+      if (!itemName) return null;
+      const key = itemName.trim().toLowerCase();
+      for (let i = appData.bills.length - 1; i >= 0; i--) {
+        const b = appData.bills[i];
+        if (b.customerId !== custId || b.voided) continue;
+        const found = (b.items || []).find(it => it.name.trim().toLowerCase() === key);
+        if (found) return found.rate;
+      }
+      return null;
     }
 
     function showView(id) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       window.scrollTo(0, 0);
+    }
+
+    function setFilter(mode) {
+      activeFilter = mode;
+      document.getElementById('tabAll').classList.toggle('active', mode === 'all');
+      document.getElementById('tabDue').classList.toggle('active', mode === 'due');
+      renderCustomers();
     }
 
     function renderHeader() {
@@ -1000,9 +673,12 @@
       const container = document.getElementById('customerList');
       container.innerHTML = '';
 
-      const filtered = appData.customers.filter(c =>
-        c.name.toLowerCase().includes(q) || c.address.toLowerCase().includes(q)
-      );
+      const filtered = appData.customers.filter(c => {
+        const match = c.name.toLowerCase().includes(q) || c.address.toLowerCase().includes(q);
+        if (!match) return false;
+        if (activeFilter === 'due') return getCustomerTotalDue(c.id) > 0;
+        return true;
+      });
 
       if (filtered.length === 0) {
         container.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">कोई ग्राहक नहीं मिला।</div>`;
@@ -1034,33 +710,40 @@
       if (!c) return;
 
       document.getElementById('dashName').textContent = 'नाम: ' + c.name;
-      document.getElementById('dashAddr').textContent = 'पता: ' + c.address;
+      document.getElementById('dashAddr').textContent = 'पता: ' + c.address + (c.phone ? ` | मो: ${c.phone}` : '');
 
       const custBills = appData.bills.filter(b => b.customerId === custId).reverse();
-      document.getElementById('dashTotalBills').textContent = custBills.length;
+      const activeCount = custBills.filter(b => !b.voided && !b.isCreditNote).length;
+      document.getElementById('dashTotalBills').textContent = activeCount;
       document.getElementById('dashPendingDues').textContent = formatINR(getCustomerTotalDue(custId));
 
       const listEl = document.getElementById('customerBillsList');
       listEl.innerHTML = '';
 
-      if (custBills.length === 0) {
+      if (Number(c.openingBalance || 0) > 0) {
+        listEl.innerHTML += `<div class="bill-history-item"><div class="bill-meta"><h4>ओपनिंग बैलेंस</h4><p>पुराना खाता बाकी: ${formatINR(c.openingBalance)}</p></div></div>`;
+      }
+
+      if (custBills.length === 0 && !Number(c.openingBalance || 0)) {
         listEl.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:13px; padding:12px 0;">अभी तक कोई बिल नहीं बना है।</p>`;
       } else {
         custBills.forEach(b => {
-          const bal = b.subtotal - b.paid;
+          const bal = getBillBalance(b);
           const row = document.createElement('div');
           row.className = 'bill-history-item';
+          const pillClass = b.voided ? 'pill-void' : (bal > 0 ? 'pill-due' : 'pill-paid');
+          const pillText = b.voided ? 'कैंसिल (VOID)' : (b.isCreditNote ? 'क्रेडिट नोट' : (bal > 0 ? 'बाकी: ' + formatINR(bal) : 'पूरा जमा'));
+
           row.innerHTML = `
             <div class="bill-meta">
-              <h4>बिल नं: ${b.billNo} (${b.date})</h4>
-              <p>सामान: ${formatINR(b.subtotal)} | जमा: ${formatINR(b.paid)}</p>
-              <span class="pill ${bal > 0 ? 'pill-due' : 'pill-paid'}">
-                ${bal > 0 ? 'बाकी: ' + formatINR(bal) : 'पूरा जमा'}
-              </span>
+              <h4>${b.isCreditNote ? 'क्रेडिट नोट' : 'बिल नं: ' + b.billNo} (${b.date})</h4>
+              <p>राशि: ${formatINR(b.subtotal)} | जमा: ${formatINR(b.paid)}</p>
+              <span class="pill ${pillClass}">${pillText}</span>
             </div>
             <div class="bill-actions-sm">
-              <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="viewBill('${b.id}')">देखें / A4 PNG</button>
-              ${bal > 0 ? `<button class="btn btn-success" style="padding:5px 10px; font-size:12px;" onclick="openPaymentModal('${b.id}')">पेमेंट लें</button>` : ''}
+              ${!b.isCreditNote ? `<button class="btn btn-outline btn-sm" onclick="viewBill('${b.id}')">A4 PNG</button>` : ''}
+              ${!b.voided && !b.isCreditNote ? `<button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')">एडिट</button>` : ''}
+              ${!b.voided ? `<button class="btn btn-danger btn-sm" onclick="toggleVoidBill('${b.id}')">कैंसिल</button>` : ''}
             </div>
           `;
           listEl.appendChild(row);
@@ -1071,91 +754,119 @@
     }
 
     function startNewBill() {
+      editingBillId = null;
       const c = appData.customers.find(x => x.id === currentCustomerId);
       if (!c) return;
 
+      document.getElementById('builderTitle').textContent = 'नया बिल बनाएं';
       document.getElementById('bCustName').textContent = 'नाम: ' + c.name;
       document.getElementById('bCustAddr').textContent = 'पता: ' + c.address;
-      document.getElementById('bBillNo').textContent = padBillNo(appData.nextBillSeq);
-      document.getElementById('bDate').textContent = getTodayDateStr();
+      document.getElementById('bBillNo').textContent = getNextSafeBillNo();
+      document.getElementById('bDateInput').value = todayISO();
+      document.getElementById('bDiscount').value = 0;
+      document.getElementById('bExtra').value = 0;
+      document.getElementById('bRoundOff').value = 0;
       document.getElementById('bPaidInput').value = 0;
 
-      const itemsContainer = document.getElementById('itemsContainer');
-      itemsContainer.innerHTML = '';
+      document.getElementById('itemsContainer').innerHTML = '';
       addItemRow(true);
+      updateBillTotals();
+      showView('viewBillBuilder');
+    }
 
+    function editBill(billId) {
+      const b = appData.bills.find(x => x.id === billId);
+      if (!b) return;
+      const c = appData.customers.find(x => x.id === b.customerId);
+      editingBillId = billId;
+
+      document.getElementById('builderTitle').textContent = `बिल एडिट (${b.billNo})`;
+      document.getElementById('bCustName').textContent = 'नाम: ' + c.name;
+      document.getElementById('bCustAddr').textContent = 'पता: ' + c.address;
+      document.getElementById('bBillNo').textContent = b.billNo;
+      const [d, m, y] = b.date.split('/');
+      document.getElementById('bDateInput').value = `${y}-${m}-${d}`;
+      document.getElementById('bDiscount').value = b.discount || 0;
+      document.getElementById('bExtra').value = b.extra || 0;
+      document.getElementById('bRoundOff').value = b.roundOff || 0;
+      document.getElementById('bPaidInput').value = b.paid || 0;
+
+      const cont = document.getElementById('itemsContainer');
+      cont.innerHTML = '';
+      (b.items || []).forEach(it => addItemRow(false, it));
+      addItemRow(false);
       updateBillTotals();
       showView('viewBillBuilder');
     }
 
     function isRowFilled(row) {
-      const name = row.querySelector('.item-name').value.trim();
-      const qty = row.querySelector('.item-qty').value.trim();
-      const rate = row.querySelector('.item-rate').value.trim();
-      return name !== '' || qty !== '' || rate !== '';
+      return row.querySelector('.item-name').value.trim() !== '' ||
+             row.querySelector('.item-qty').value.trim() !== '' ||
+             row.querySelector('.item-rate').value.trim() !== '';
     }
 
     function ensureAutoEmptyRow() {
-      const container = document.getElementById('itemsContainer');
-      const rows = container.querySelectorAll('.item-row');
-      if (rows.length === 0) {
-        addItemRow(false);
-        return;
-      }
-      const lastRow = rows[rows.length - 1];
-      if (isRowFilled(lastRow)) {
-        addItemRow(false);
-      }
+      const rows = document.querySelectorAll('#itemsContainer .item-row');
+      if (rows.length === 0 || isRowFilled(rows[rows.length - 1])) addItemRow(false);
     }
 
-    function addItemRow(focusName = false) {
+    function addItemRow(focusName = false, prefill = null) {
       const container = document.getElementById('itemsContainer');
+      const wrap = document.createElement('div');
       const div = document.createElement('div');
       div.className = 'item-row';
+
+      const unitOpts = UNITS.map(u => `<option value="${u}" ${(prefill?.unit === u) ? 'selected' : ''}>${u}</option>`).join('');
       div.innerHTML = `
-        <input type="text" placeholder="सामान का नाम" class="item-name" />
-        <input type="number" placeholder="मात्रा" class="item-qty" min="0" step="any" />
-        <input type="number" placeholder="रेट" class="item-rate" min="0" step="any" />
+        <input type="text" placeholder="सामान का नाम" class="item-name" value="${prefill?.name || ''}" />
+        <input type="number" placeholder="मात्रा" class="item-qty" min="0" step="any" value="${prefill?.qty ?? ''}" />
+        <select class="item-unit">${unitOpts}</select>
+        <input type="number" placeholder="रेट" class="item-rate" min="0" step="any" value="${prefill?.rate ?? ''}" />
         <button type="button" class="remove-item-btn" onclick="removeItemRow(this)">×</button>
       `;
-      container.appendChild(div);
+      const hint = document.createElement('div');
+      hint.className = 'rate-hint';
+      wrap.appendChild(div);
+      wrap.appendChild(hint);
+      container.appendChild(wrap);
 
-      const nameInput = div.querySelector('.item-name');
-      const qtyInput = div.querySelector('.item-qty');
-      const rateInput = div.querySelector('.item-rate');
+      const nameInp = div.querySelector('.item-name');
+      const qtyInp = div.querySelector('.item-qty');
+      const rateInp = div.querySelector('.item-rate');
 
-      [nameInput, qtyInput, rateInput].forEach((inp) => {
+      nameInp.addEventListener('input', () => {
+        const lastRate = getLastRateForCustomer(currentCustomerId, nameInp.value);
+        hint.textContent = lastRate !== null ? `पिछला रेट सुझाव: ₹${lastRate}` : '';
+        updateBillTotals();
+        ensureAutoEmptyRow();
+      });
+
+      [qtyInp, rateInp].forEach(inp => {
         inp.addEventListener('input', () => {
           updateBillTotals();
           ensureAutoEmptyRow();
         });
-        inp.addEventListener('keydown', (e) => {
+      });
+
+      [nameInp, qtyInp, rateInp].forEach(inp => {
+        inp.addEventListener('keydown', e => {
           if (e.key === 'Enter') {
             e.preventDefault();
             ensureAutoEmptyRow();
-            const nextRow = div.nextElementSibling;
-            if (nextRow) {
-              nextRow.querySelector('.item-name').focus();
-            }
+            const nextWrap = wrap.nextElementSibling;
+            if (nextWrap) nextWrap.querySelector('.item-name').focus();
           }
         });
       });
 
-      if (focusName) {
-        setTimeout(() => nameInput.focus(), 10);
-      }
+      if (focusName) setTimeout(() => nameInp.focus(), 10);
     }
 
     function removeItemRow(btn) {
       const container = document.getElementById('itemsContainer');
-      if (container.querySelectorAll('.item-row').length > 1) {
-        btn.parentElement.remove();
-      } else {
-        const row = btn.parentElement;
-        row.querySelector('.item-name').value = '';
-        row.querySelector('.item-qty').value = '';
-        row.querySelector('.item-rate').value = '';
-      }
+      const wrap = btn.parentElement.parentElement;
+      if (container.children.length > 1) wrap.remove();
+      else wrap.querySelectorAll('input').forEach(i => i.value = '');
       updateBillTotals();
       ensureAutoEmptyRow();
     }
@@ -1166,26 +877,26 @@
       rows.forEach(r => {
         const name = r.querySelector('.item-name').value.trim();
         const qty = parseFloat(r.querySelector('.item-qty').value) || 0;
+        const unit = r.querySelector('.item-unit').value;
         const rate = parseFloat(r.querySelector('.item-rate').value) || 0;
-        if (name && qty > 0) {
-          items.push({ name, qty, rate, amount: qty * rate });
-        }
+        if (name && qty > 0) items.push({ name, qty, unit, rate, amount: qty * rate });
       });
       return items;
     }
 
     function updateBillTotals() {
-      const rows = document.querySelectorAll('#itemsContainer .item-row');
-      let subtotal = 0;
-      rows.forEach(r => {
-        const qty = parseFloat(r.querySelector('.item-qty').value) || 0;
-        const rate = parseFloat(r.querySelector('.item-rate').value) || 0;
-        subtotal += qty * rate;
-      });
+      const itemsTotal = getBuilderItems().reduce((s, i) => s + i.amount, 0);
+      const disc = parseFloat(document.getElementById('bDiscount').value) || 0;
+      const extra = parseFloat(document.getElementById('bExtra').value) || 0;
+      const roundOff = parseFloat(document.getElementById('bRoundOff').value) || 0;
+      const subtotal = Math.max(0, itemsTotal - disc + extra + roundOff);
 
-      const prevDue = getCustomerTotalDue(currentCustomerId);
+      const prevDue = editingBillId
+        ? 0
+        : getCustomerTotalDue(currentCustomerId);
+
+      document.getElementById('bItemsTotal').textContent = formatINR(itemsTotal);
       document.getElementById('bSubtotal').textContent = formatINR(subtotal);
-
       const prevBox = document.getElementById('bPrevDueInfo');
       if (prevDue > 0) {
         prevBox.style.display = 'flex';
@@ -1193,7 +904,6 @@
       } else {
         prevBox.style.display = 'none';
       }
-
       document.getElementById('bGrandTotal').textContent = formatINR(subtotal + prevDue);
     }
 
@@ -1203,31 +913,54 @@
         alert('कृपया कम से कम एक सामान का नाम और मात्रा लिखें।');
         return;
       }
+      const itemsTotal = items.reduce((s, i) => s + i.amount, 0);
+      const discount = parseFloat(document.getElementById('bDiscount').value) || 0;
+      const extra = parseFloat(document.getElementById('bExtra').value) || 0;
+      const roundOff = parseFloat(document.getElementById('bRoundOff').value) || 0;
+      const subtotal = Math.max(0, itemsTotal - discount + extra + roundOff);
+      const paid = Math.min(subtotal, Math.max(0, parseFloat(document.getElementById('bPaidInput').value) || 0));
+      const dateStr = isoToDisplay(document.getElementById('bDateInput').value);
 
-      const subtotal = items.reduce((s, i) => s + i.amount, 0);
-      const paid = Math.max(0, parseFloat(document.getElementById('bPaidInput').value) || 0);
-      const pendingBefore = getCustomerPendingBills(currentCustomerId).map(b => ({
-        billNo: b.billNo,
-        date: b.date,
-        due: b.subtotal - b.paid
-      }));
+      if (editingBillId) {
+        const b = appData.bills.find(x => x.id === editingBillId);
+        if (b) {
+          b.date = dateStr; b.items = items; b.itemsTotal = itemsTotal;
+          b.discount = discount; b.extra = extra; b.roundOff = roundOff;
+          b.subtotal = subtotal; b.paid = paid;
+        }
+        saveData();
+        viewBill(editingBillId);
+        editingBillId = null;
+        return;
+      }
 
+      const c = appData.customers.find(x => x.id === currentCustomerId);
+      const pendingBefore = [];
+      if (Number(c?.openingBalance || 0) > 0) {
+        pendingBefore.push({ billNo: 'ओपनिंग', date: '-', due: Number(c.openingBalance) });
+      }
+      getCustomerPendingBills(currentCustomerId).forEach(pb => {
+        pendingBefore.push({ billNo: pb.billNo, date: pb.date, due: getBillBalance(pb) });
+      });
+
+      const billNo = getNextSafeBillNo();
       const newBill = {
         id: 'b_' + Date.now(),
-        billNo: padBillNo(appData.nextBillSeq),
-        date: getTodayDateStr(),
-        customerId: currentCustomerId,
-        items,
-        subtotal,
-        paid: Math.min(paid, subtotal),
-        prevDuesSnapshot: pendingBefore
+        billNo, date: dateStr, customerId: currentCustomerId,
+        items, itemsTotal, discount, extra, roundOff, subtotal, paid,
+        prevDuesSnapshot: pendingBefore, voided: false, isCreditNote: false
       };
-
       appData.bills.push(newBill);
       appData.nextBillSeq += 1;
       saveData();
-
       viewBill(newBill.id);
+    }
+
+    function toggleVoidBill(billId) {
+      if (!confirm('क्या आप वाकई इस बिल को कैंसिल (VOID) करना चाहते हैं?')) return;
+      const b = appData.bills.find(x => x.id === billId);
+      if (b) { b.voided = true; saveData(); }
+      openCustomer(currentCustomerId);
     }
 
     function viewBill(billId) {
@@ -1235,66 +968,69 @@
       const b = appData.bills.find(x => x.id === billId);
       if (!b) return;
       const c = appData.customers.find(x => x.id === b.customerId);
-      if (!c) return;
 
+      const wm = document.getElementById('invWatermark');
       document.getElementById('invLogo').src = appData.company.logo || LOGO_PATH;
-      document.getElementById('invWatermark').src = appData.company.logo || LOGO_PATH;
+      wm.src = appData.company.logo || LOGO_PATH;
+      wm.style.opacity = appData.company.wmOpacity ?? 0.10;
+
       document.getElementById('invCompName').textContent = appData.company.name;
       document.getElementById('invCompPhone').textContent = 'मो: ' + appData.company.phone;
       document.getElementById('invCompAddr').textContent = 'पता: ' + appData.company.address;
-
       document.getElementById('invCustName').textContent = 'नाम: ' + c.name;
       document.getElementById('invCustAddr').textContent = 'पता: ' + c.address;
       document.getElementById('invBillNo').textContent = b.billNo;
       document.getElementById('invDate').textContent = b.date;
 
+      const bal = getBillBalance(b);
+      const stamp = document.getElementById('invStamp');
+      stamp.className = 'inv-stamp ' + (b.voided ? 'void' : (bal === 0 ? 'paid' : ''));
+      stamp.textContent = b.voided ? 'VOID' : (bal === 0 ? 'PAID' : 'PENDING');
+
       const tbody = document.getElementById('invItemsBody');
       tbody.innerHTML = '';
-      b.items.forEach(i => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
+      (b.items || []).forEach(i => {
+        tbody.innerHTML += `<tr>
           <td>${i.name}</td>
-          <td class="num">${i.qty}</td>
+          <td class="num">${i.qty} ${i.unit || ''}</td>
           <td class="num">₹${i.rate}</td>
           <td class="num"><strong>₹${i.amount}</strong></td>
-        `;
-        tbody.appendChild(tr);
+        </tr>`;
       });
+
+      document.getElementById('invItemsTotal').textContent = formatINR(b.itemsTotal ?? b.subtotal);
+      document.getElementById('invExtraRow').style.display = b.extra ? 'flex' : 'none';
+      document.getElementById('invExtraVal').textContent = formatINR(b.extra);
+      document.getElementById('invDiscRow').style.display = b.discount ? 'flex' : 'none';
+      document.getElementById('invDiscVal').textContent = '-' + formatINR(b.discount);
+      document.getElementById('invRoundRow').style.display = b.roundOff ? 'flex' : 'none';
+      document.getElementById('invRoundVal').textContent = formatINR(b.roundOff);
 
       const prevDues = b.prevDuesSnapshot || [];
       const prevTotal = prevDues.reduce((s, d) => s + d.due, 0);
       const prevBox = document.getElementById('invPrevDueBox');
-      const prevList = document.getElementById('invPrevDueList');
-
       if (prevTotal > 0) {
         prevBox.style.display = 'block';
-        prevList.innerHTML = prevDues
-          .map(d => `<div>• बिल नं ${d.billNo} (${d.date}) का बाकी: <strong>${formatINR(d.due)}</strong></div>`)
-          .join('');
+        document.getElementById('invPrevDueList').innerHTML = prevDues
+          .map(d => `<div>• बिल नं ${d.billNo} (${d.date}) का बाकी: <strong>${formatINR(d.due)}</strong></div>`).join('');
       } else {
         prevBox.style.display = 'none';
-        prevList.innerHTML = '';
       }
 
       const grandTotal = b.subtotal + prevTotal;
-      const balance = grandTotal - b.paid;
-
-      document.getElementById('invSubtotal').textContent = formatINR(b.subtotal);
       document.getElementById('invGrandTotal').textContent = formatINR(grandTotal);
       document.getElementById('invPaid').textContent = formatINR(b.paid);
-      document.getElementById('invBalance').textContent = formatINR(balance);
+      document.getElementById('invBalance').textContent = formatINR(grandTotal - b.paid);
 
       showView('viewBillPreview');
     }
 
     async function generateInvoiceCanvas() {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const el = document.getElementById('invoiceCapture');
       return await html2canvas(el, {
-        scale: 2,
-        width: 794,
-        height: Math.max(1123, el.scrollHeight),
-        useCORS: true,
-        backgroundColor: '#ffffff'
+        scale: 2, width: 794, height: Math.max(1123, el.scrollHeight),
+        useCORS: true, backgroundColor: '#ffffff'
       });
     }
 
@@ -1311,18 +1047,13 @@
       const b = appData.bills.find(x => x.id === currentBillId);
       const c = appData.customers.find(x => x.id === b.customerId);
       const canvas = await generateInvoiceCanvas();
-
       const msgText = `नाम: ${c.name}\nपता: ${c.address}\nबिल नं: ${b.billNo}\nतारीख: ${b.date}`;
 
-      canvas.toBlob(async (blob) => {
+      canvas.toBlob(async blob => {
         const file = new File([blob], `RGroup_Bill_${b.billNo}_A4.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
-            await navigator.share({
-              files: [file],
-              title: `बिल नं ${b.billNo}`,
-              text: msgText
-            });
+            await navigator.share({ files: [file], title: `बिल नं ${b.billNo}`, text: msgText });
             return;
           } catch (e) {}
         }
@@ -1330,39 +1061,81 @@
         link.download = `RGroup_Bill_${b.billNo}_A4.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
-        alert('A4 PNG बिल डाउनलोड हो गया है। अब WhatsApp पर इसे अटैच करके भेज दें।');
-        window.open(`https://wa.me/?text=${encodeURIComponent(msgText)}`, '_blank');
+        const waNum = (c.phone || '').replace(/\D/g, '');
+        alert('A4 PNG बिल डाउनलोड हो गया है। WhatsApp पर इसे अटैच करके भेज दें।');
+        window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msgText)}`, '_blank');
       }, 'image/png');
     }
 
-    // Payment Modal
-    function openPaymentModal(billId) {
-      payingBillId = billId;
-      const b = appData.bills.find(x => x.id === billId);
-      if (!b) return;
-      const bal = b.subtotal - b.paid;
-      document.getElementById('payModalInfo').textContent = `बिल नं ${b.billNo} — वर्तमान बाकी: ${formatINR(bal)}`;
-      document.getElementById('payAmountInput').value = bal;
+    // FIFO Payment
+    function openFifoPaymentModal() {
+      const due = getCustomerTotalDue(currentCustomerId);
+      if (due <= 0) { alert('इस ग्राहक पर कोई बाकी नहीं है।'); return; }
+      document.getElementById('payModalInfo').textContent = `कुल बाकी: ${formatINR(due)} (यह राशि सबसे पुराने बिल में पहले कटेगी)`;
+      document.getElementById('payAmountInput').value = due;
       document.getElementById('paymentModal').classList.add('active');
     }
 
-    function submitPayment() {
-      const b = appData.bills.find(x => x.id === payingBillId);
-      if (!b) return;
-      const amt = parseFloat(document.getElementById('payAmountInput').value) || 0;
+    function submitFifoPayment() {
+      let amt = parseFloat(document.getElementById('payAmountInput').value) || 0;
       if (amt <= 0) return;
+      const c = appData.customers.find(x => x.id === currentCustomerId);
 
-      b.paid = Math.min(b.subtotal, b.paid + amt);
+      if (c && Number(c.openingBalance || 0) > 0) {
+        const cut = Math.min(Number(c.openingBalance), amt);
+        c.openingBalance = Number(c.openingBalance) - cut;
+        amt -= cut;
+      }
+
+      const pending = getCustomerPendingBills(currentCustomerId);
+      for (const b of pending) {
+        if (amt <= 0) break;
+        const bal = getBillBalance(b);
+        const cut = Math.min(bal, amt);
+        b.paid = Number(b.paid || 0) + cut;
+        amt -= cut;
+      }
+
       saveData();
       closeModal('paymentModal');
-      openCustomer(b.customerId);
+      openCustomer(currentCustomerId);
     }
 
-    // Settings Modal
+    // Credit Note
+    function openCreditNoteModal() {
+      document.getElementById('cnAmount').value = '';
+      document.getElementById('cnReason').value = 'माल वापसी';
+      document.getElementById('creditNoteModal').classList.add('active');
+    }
+
+    function submitCreditNote() {
+      const amt = parseFloat(document.getElementById('cnAmount').value) || 0;
+      if (amt <= 0) return;
+      let rem = amt;
+      for (const b of getCustomerPendingBills(currentCustomerId)) {
+        if (rem <= 0) break;
+        const cut = Math.min(getBillBalance(b), rem);
+        b.paid = Number(b.paid || 0) + cut;
+        rem -= cut;
+      }
+      appData.bills.push({
+        id: 'cn_' + Date.now(), billNo: 'CN', date: isoToDisplay(todayISO()),
+        customerId: currentCustomerId, items: [], subtotal: amt, paid: amt,
+        voided: false, isCreditNote: true
+      });
+      saveData();
+      closeModal('creditNoteModal');
+      openCustomer(currentCustomerId);
+    }
+
+    // Settings & Backup
     function openSettingsModal() {
       document.getElementById('setCompName').value = appData.company.name;
       document.getElementById('setCompPhone').value = appData.company.phone;
       document.getElementById('setCompAddr').value = appData.company.address;
+      const pct = Math.round((appData.company.wmOpacity ?? 0.10) * 100);
+      document.getElementById('setWmOpacity').value = pct;
+      document.getElementById('wmVal').textContent = pct + '%';
       document.getElementById('settingsModal').classList.add('active');
     }
 
@@ -1370,11 +1143,7 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function (ev) {
-        appData.company.logo = ev.target.result;
-        saveData();
-        renderHeader();
-      };
+      reader.onload = ev => { appData.company.logo = ev.target.result; saveData(); renderHeader(); };
       reader.readAsDataURL(file);
     }
 
@@ -1382,40 +1151,84 @@
       appData.company.name = document.getElementById('setCompName').value.trim() || appData.company.name;
       appData.company.phone = document.getElementById('setCompPhone').value.trim() || appData.company.phone;
       appData.company.address = document.getElementById('setCompAddr').value.trim() || appData.company.address;
+      appData.company.wmOpacity = (parseInt(document.getElementById('setWmOpacity').value, 10) || 10) / 100;
       saveData();
       renderHeader();
       closeModal('settingsModal');
     }
 
-    // Add Customer Modal
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `RGroup_Backup_${todayISO()}.json`;
+      a.click();
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.customers && parsed.bills) {
+            appData = parsed; saveData(); renderHeader(); renderCustomers();
+            closeModal('settingsModal');
+            alert('डेटा सफलतापूर्वक रिस्टोर हो गया!');
+          } else alert('अमान्य बैकअप फ़ाइल।');
+        } catch (err) { alert('फ़ाइल पढ़ने में त्रुटि।'); }
+      };
+      reader.readAsText(file);
+    }
+
+    // Add / Edit Customer
     function openAddCustomerModal() {
+      editingCustomerId = null;
+      document.getElementById('custModalTitle').textContent = 'नया ग्राहक जोड़ें';
       document.getElementById('newCustName').value = '';
       document.getElementById('newCustAddr').value = '';
+      document.getElementById('newCustPhone').value = '';
+      document.getElementById('newCustOpening').value = 0;
+      document.getElementById('openingBalGroup').style.display = 'block';
       document.getElementById('addCustomerModal').classList.add('active');
     }
 
-    function addCustomer() {
+    function openEditCustomerModal() {
+      const c = appData.customers.find(x => x.id === currentCustomerId);
+      if (!c) return;
+      editingCustomerId = c.id;
+      document.getElementById('custModalTitle').textContent = 'ग्राहक जानकारी सुधारें';
+      document.getElementById('newCustName').value = c.name;
+      document.getElementById('newCustAddr').value = c.address;
+      document.getElementById('newCustPhone').value = c.phone || '';
+      document.getElementById('openingBalGroup').style.display = 'none';
+      document.getElementById('addCustomerModal').classList.add('active');
+    }
+
+    function saveCustomerForm() {
       const name = document.getElementById('newCustName').value.trim();
       const address = document.getElementById('newCustAddr').value.trim();
-      if (!name || !address) {
-        alert('कृपया नाम और पता दोनों लिखें।');
-        return;
+      const phone = document.getElementById('newCustPhone').value.trim();
+      if (!name || !address) { alert('कृपया नाम और पता दोनों लिखें।'); return; }
+
+      if (editingCustomerId) {
+        const c = appData.customers.find(x => x.id === editingCustomerId);
+        if (c) { c.name = name; c.address = address; c.phone = phone; }
+        saveData(); closeModal('addCustomerModal'); openCustomer(editingCustomerId);
+      } else {
+        const openingBalance = Math.max(0, parseFloat(document.getElementById('newCustOpening').value) || 0);
+        appData.customers.push({ id: 'c_' + Date.now(), name, address, phone, openingBalance });
+        saveData(); closeModal('addCustomerModal'); renderCustomers();
       }
-      appData.customers.push({
-        id: 'c_' + Date.now(),
-        name,
-        address
-      });
-      saveData();
-      closeModal('addCustomerModal');
-      renderCustomers();
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('active');
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-    // Init
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+    });
+
     renderHeader();
     renderCustomers();
   </script>
