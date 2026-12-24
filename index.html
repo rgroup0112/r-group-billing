@@ -12,7 +12,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
-      --primary: #111111;
+      --primary: #141414;
+      --gold: #b88a2a;
+      --gold-light: #d4af37;
+      --gold-soft: #fbf7ed;
       --success: #16a34a;
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -39,7 +42,7 @@
 
     /* Header */
     .app-header {
-      background: #111111;
+      background: #141414;
       color: #fff;
       padding: 14px 16px;
       display: flex;
@@ -48,7 +51,8 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+      border-bottom: 2px solid var(--gold-light);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
     }
 
     .brand-row {
@@ -66,13 +70,14 @@
       object-fit: contain;
       padding: 2px;
       flex-shrink: 0;
-      filter: grayscale(100%);
+      border: 1px solid var(--gold-light);
     }
 
     .brand-text h1 {
       font-size: 16px;
       font-weight: 700;
       line-height: 1.25;
+      color: var(--gold-light);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -80,7 +85,7 @@
 
     .brand-text p {
       font-size: 11px;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     .header-actions {
@@ -89,9 +94,9 @@
     }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.18);
-      border: none;
-      color: #fff;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
       width: 38px;
       height: 38px;
       border-radius: 10px;
@@ -136,8 +141,9 @@
     }
 
     .btn-primary {
-      background: #111111;
-      color: #fff;
+      background: #141414;
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
     }
 
     .btn-success {
@@ -200,7 +206,7 @@
     }
 
     .customer-card:hover {
-      border-color: #111111;
+      border-color: var(--gold);
     }
 
     .cust-info {
@@ -229,7 +235,7 @@
     .dues-badge {
       font-size: 14px;
       font-weight: 700;
-      color: #111111;
+      color: var(--gold);
     }
 
     .dues-badge.clear {
@@ -299,7 +305,7 @@
     }
 
     .form-control:focus {
-      border-color: #111111;
+      border-color: var(--gold);
     }
 
     /* Item Row in Builder */
@@ -320,9 +326,9 @@
     }
 
     .remove-item-btn {
-      background: #e5e7eb;
+      background: #f3f4f6;
       color: #111111;
-      border: none;
+      border: 1px solid #d1d5db;
       width: 32px;
       height: 32px;
       border-radius: 8px;
@@ -374,8 +380,9 @@
     }
 
     .pill-due {
-      background: #e5e7eb;
-      color: #111111;
+      background: var(--gold-soft);
+      color: #7c5812;
+      border: 1px solid var(--gold-light);
     }
 
     /* Modal */
@@ -426,7 +433,7 @@
       cursor: pointer;
     }
 
-    /* A4 BLACK & WHITE UNIQUE INVOICE DESIGN */
+    /* A4 ROYAL BLACK & GOLD INVOICE DESIGN */
     .invoice-wrapper {
       background: #d4d4d8;
       padding: 10px;
@@ -439,17 +446,17 @@
       width: 794px;
       min-height: 1123px;
       margin: 0 auto;
-      border: 2px solid #000000;
+      border: 2.5px solid var(--gold);
       position: relative;
-      color: #000000;
+      color: #111111;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
     }
 
     .inv-top-stripe {
-      height: 8px;
-      background: #000000;
+      height: 9px;
+      background: linear-gradient(90deg, #141414 0%, #b88a2a 50%, #141414 100%);
     }
 
     .inv-header {
@@ -457,20 +464,19 @@
       display: flex;
       align-items: center;
       gap: 18px;
-      border-bottom: 2px solid #000000;
+      border-bottom: 2px solid var(--gold);
       background: #ffffff;
     }
 
     .inv-logo {
-      width: 82px;
-      height: 82px;
+      width: 86px;
+      height: 86px;
       object-fit: contain;
-      border-radius: 6px;
-      border: 1.5px solid #000000;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
       background: #fff;
       padding: 4px;
       flex-shrink: 0;
-      filter: grayscale(100%);
     }
 
     .inv-company {
@@ -478,15 +484,16 @@
     }
 
     .inv-company h2 {
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 800;
-      color: #000000;
-      line-height: 1.2;
+      color: #141414;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
     }
 
     .inv-company p {
       font-size: 15px;
-      color: #111111;
+      color: #222222;
       line-height: 1.4;
       margin-top: 2px;
     }
@@ -496,8 +503,8 @@
       justify-content: space-between;
       align-items: flex-start;
       padding: 16px 28px;
-      background: #f5f5f5;
-      border-bottom: 1.5px solid #000000;
+      background: var(--gold-soft);
+      border-bottom: 1.5px solid var(--gold);
       gap: 16px;
     }
 
@@ -508,21 +515,21 @@
     .inv-cust-name {
       font-size: 18px;
       font-weight: 700;
-      color: #000000;
+      color: #111111;
       line-height: 1.4;
     }
 
     .inv-cust-addr {
       font-size: 15px;
       font-weight: 500;
-      color: #222222;
+      color: #333333;
       line-height: 1.4;
     }
 
     .inv-bill-info {
       text-align: right;
       font-size: 15px;
-      color: #000000;
+      color: #111111;
       flex-shrink: 0;
     }
 
@@ -540,11 +547,10 @@
       top: 46%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 340px;
-      height: 340px;
+      width: 350px;
+      height: 350px;
       object-fit: contain;
-      opacity: 0.08;
-      filter: grayscale(100%);
+      opacity: 0.10;
       pointer-events: none;
       z-index: 0;
     }
@@ -558,11 +564,12 @@
     }
 
     .inv-table th {
-      background: #000000;
-      color: #ffffff;
+      background: #141414;
+      color: var(--gold-light);
       padding: 10px 8px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: left;
+      border-bottom: 2px solid var(--gold);
     }
 
     .inv-table th.num,
@@ -572,16 +579,16 @@
 
     .inv-table td {
       padding: 10px 8px;
-      border-bottom: 1px dashed #666666;
+      border-bottom: 1px dashed #b88a2a;
       font-weight: 500;
-      color: #000000;
+      color: #111111;
     }
 
     .inv-summary {
       position: relative;
       z-index: 1;
       margin-top: auto;
-      border-top: 2px solid #000000;
+      border-top: 2px solid var(--gold);
       padding-top: 12px;
       font-size: 16px;
     }
@@ -593,25 +600,27 @@
     }
 
     .inv-prev-dues-box {
-      background: #f5f5f5;
-      border: 1px solid #000000;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold);
       border-radius: 4px;
       padding: 10px 14px;
       margin: 10px 0;
       font-size: 14px;
-      color: #000000;
+      color: #111111;
     }
 
     .inv-prev-dues-box .due-title {
       font-weight: 700;
       margin-bottom: 4px;
+      color: #7c5812;
     }
 
     .inv-grand-total {
       display: flex;
       justify-content: space-between;
-      background: #000000;
-      color: #ffffff;
+      background: #141414;
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
       padding: 12px 16px;
       border-radius: 4px;
       font-size: 20px;
@@ -620,14 +629,15 @@
     }
 
     .inv-footer {
-      background: #f5f5f5;
-      border-top: 1.5px solid #000000;
+      background: var(--gold-soft);
+      border-top: 1.5px solid var(--gold);
       padding: 12px 28px;
       display: flex;
       justify-content: flex-end;
       align-items: center;
       font-size: 13px;
-      color: #000000;
+      color: #141414;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -672,11 +682,11 @@
 
       <div class="summary-grid">
         <div class="stat-box">
-          <div id="dashTotalBills" class="val" style="color:#111111;">0</div>
+          <div id="dashTotalBills" class="val" style="color:#141414;">0</div>
           <div class="lbl">कुल बिल</div>
         </div>
         <div class="stat-box">
-          <div id="dashPendingDues" class="val" style="color:#111111;">₹0</div>
+          <div id="dashPendingDues" class="val" style="color:#b88a2a;">₹0</div>
           <div class="lbl">कुल पिछला बाकी</div>
         </div>
       </div>
@@ -733,11 +743,11 @@
             <span>आज के सामान का कुल:</span>
             <strong id="bSubtotal">₹0</strong>
           </div>
-          <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:#111111; margin-bottom:6px;">
+          <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:#7c5812; margin-bottom:6px;">
             <span>पिछला बाकी (ऑटोमेटिक जुड़ेगा):</span>
             <strong id="bPrevDueAmt">₹0</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#111111; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#141414; margin-bottom:10px;">
             <span>कुल देय राशि (Total):</span>
             <span id="bGrandTotal">₹0</span>
           </div>
@@ -817,11 +827,11 @@
                 <span id="invGrandTotal">₹0</span>
               </div>
 
-              <div class="inv-sum-row" style="margin-top:10px; color:#000000;">
+              <div class="inv-sum-row" style="margin-top:10px; color:#111111;">
                 <span>इस बिल में जमा:</span>
                 <strong id="invPaid">₹0</strong>
               </div>
-              <div class="inv-sum-row" style="color:#000000; font-weight:800;">
+              <div class="inv-sum-row" style="color:#7c5812; font-weight:800;">
                 <span>शेष बाकी राशि:</span>
                 <strong id="invBalance">₹0</strong>
               </div>
@@ -910,7 +920,7 @@
 
   <script>
     const LOGO_PATH = 'logo.png';
-    const STORAGE_KEY = 'rgroup_billing_a4_v1';
+    const STORAGE_KEY = 'rgroup_billing_gold_a4_v1';
 
     const DEFAULT_DATA = {
       company: {
