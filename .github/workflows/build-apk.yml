@@ -29,7 +29,12 @@ jobs:
       - name: Apply custom app icon (icon.png)
         run: |
           if [ -f icon.png ]; then
+            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
+                  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
             for d in android/app/src/main/res/mipmap-*; do
+              case "$d" in
+                *anydpi*) continue ;;
+              esac
               cp icon.png "$d/ic_launcher.png"
               cp icon.png "$d/ic_launcher_round.png"
               cp icon.png "$d/ic_launcher_foreground.png"
