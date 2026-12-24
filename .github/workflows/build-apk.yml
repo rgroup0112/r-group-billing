@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build R Group APK
 
 on:
   workflow_dispatch:
@@ -23,16 +23,26 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "R Group Billing" "com.rgroup.billing" --web-dir=www
+          npx cap init "R Group" "com.rgroup.billing" --web-dir=www
           npx cap add android
           npx cap copy android
-      - name: Build Debug APK
+      - name: Apply custom app icon (icon.png)
+        run: |
+          if [ -f icon.png ]; then
+            for d in android/app/src/main/res/mipmap-*; do
+              cp icon.png "$d/ic_launcher.png"
+              cp icon.png "$d/ic_launcher_round.png"
+              cp icon.png "$d/ic_launcher_foreground.png"
+            done
+          fi
+      - name: Build & Rename APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../RGroup-Billing.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RGroup-Billing-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: RGroup-Billing
+          path: RGroup-Billing.apk
