@@ -1,580 +1,1173 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>R Group Billing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>R Group Pro — Smart Billing & Business Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--blue:#2874f0;--blue-dark:#1c5cc9;--bg:#f5f6fa;--text:#212121;--muted:#878787;--border:#e0e0e0;--green:#388e3c;--red:#d32f2f}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
-header{background:var(--blue);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 6px rgba(0,0,0,.1)}
-header h1{font-size:18px;font-weight:600;flex:1}
-nav{display:flex;background:#fff;border-bottom:1px solid var(--border);overflow-x:auto;position:sticky;top:52px;z-index:99}
-nav button{flex:0 0 auto;background:none;border:none;padding:12px 16px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
-nav button.active{color:var(--blue);border-bottom-color:var(--blue)}
-main{padding:16px;max-width:1200px;margin:0 auto;padding-bottom:80px}
-.screen{display:none}.screen.active{display:block}
-.card{background:#fff;border-radius:8px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:12px}
-.card h2{font-size:16px;margin-bottom:12px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
-.col{flex:1;min-width:200px}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:500}
-input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;background:#fff}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
-.btn{background:var(--blue);color:#fff;border:none;padding:10px 16px;border-radius:6px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
-.btn:hover{background:var(--blue-dark)}
-.btn.secondary{background:#fff;color:var(--blue);border:1px solid var(--blue)}
-.btn.danger{background:var(--red)}
-.btn.small{padding:6px 10px;font-size:12px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px;text-align:left;border-bottom:1px solid var(--border)}
-th{font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600;background:#fafafa}
-td.num,th.num{text-align:right}
-.empty{text-align:center;color:var(--muted);padding:30px;font-size:13px}
-.grid-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
-.stat{background:#fff;padding:14px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:3px solid var(--blue)}
-.stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600}
-.stat .value{font-size:20px;font-weight:700;margin-top:4px}
-.summary{background:#fafafa;border-radius:8px;padding:12px;border:1px solid var(--border)}
-.summary-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
-.summary-row.total{font-size:16px;font-weight:700;border-top:2px solid var(--border);margin-top:8px;padding-top:8px;color:var(--blue)}
-.summary-row.due{color:var(--red);font-weight:600}
-.summary-row.paid{color:var(--green)}
-.cart-table input{padding:4px 6px;font-size:13px;text-align:right}
-.cart-table input[type=number]{width:70px}
-.cart-table td{padding:4px}
-.pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
-.pill.paid{background:#e8f5e9;color:var(--green)}
-.pill.due{background:#ffebee;color:var(--red)}
-.pill.partial{background:#fff8e1;color:#f57c00}
-.bill-print{display:none}
-@media print{
-  body *{visibility:hidden}
-  .bill-print,.bill-print *{visibility:visible}
-  .bill-print{display:block;position:absolute;left:0;top:0;width:100%;padding:20px;background:#fff}
-  @page{margin:10mm}
+:root {
+  --brand: #2563eb;
+  --brand-dark: #1d4ed8;
+  --brand-soft: #eff6ff;
+  --accent: #0f172a;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --text-2: #475569;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #10b981;
+  --success-soft: #ecfdf5;
+  --warning: #f59e0b;
+  --warning-soft: #fffbeb;
+  --danger: #ef4444;
+  --danger-soft: #fef2f2;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
 }
-.bill-print h1{font-size:22px;margin-bottom:4px}
-.bill-print .header-info{font-size:12px;color:#555;margin-bottom:12px}
-.bill-print table{font-size:12px}
-.bill-print .totals{margin-top:12px;max-width:300px;margin-left:auto}
-.bill-print .totals .row{display:flex;justify-content:space-between;padding:3px 0}
-.bill-print .totals .grand{font-weight:700;font-size:15px;border-top:2px solid #000;padding-top:6px;margin-top:6px}
-.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.search-results{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;z-index:50;box-shadow:0 4px 12px rgba(0,0,0,.1)}
-.search-results div{padding:8px 10px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)}
-.search-results div:hover{background:#f5f6fa}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
-.modal.show{display:flex}
-.modal-content{background:#fff;border-radius:8px;padding:16px;max-width:640px;width:100%;max-height:90vh;overflow-y:auto}
-.modal-content h3{margin-bottom:12px;font-size:16px}
-.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
-.mt{margin-top:12px}
+
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-2: #1e293b;
+  --text: #f8fafc;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --border: #1e293b;
+  --brand-soft: rgba(37, 99, 235, 0.18);
+  --success-soft: rgba(16, 185, 129, 0.15);
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --danger-soft: rgba(239, 68, 68, 0.15);
+  --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar (Desktop) */
+aside.sidebar {
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  padding: 20px 14px;
+}
+.brand-box {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 10px 22px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.brand-logo {
+  width: 40px; height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #fff;
+  display: grid; place-items: center;
+  font-weight: 800; font-size: 18px;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.35);
+}
+.brand-meta h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.3px; }
+.brand-meta span { font-size: 11px; font-weight: 600; color: var(--brand); text-transform: uppercase; letter-spacing: 0.6px; }
+
+.nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-btn {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; border: none; background: transparent;
+  padding: 11px 14px; border-radius: 10px;
+  font-family: inherit; font-size: 13.5px; font-weight: 600;
+  color: var(--text-2); cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: left;
+}
+.nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; opacity: 0.85; }
+.nav-btn:hover { background: var(--surface-2); color: var(--text); }
+.nav-btn.active { background: var(--brand-soft); color: var(--brand); }
+.nav-btn.active svg { opacity: 1; stroke: var(--brand); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--muted);
+}
+
+/* Main Content Wrapper */
+.app-wrapper {
+  flex: 1;
+  margin-left: 260px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Top Header */
+header.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 90;
+  backdrop-filter: blur(10px);
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.mobile-logo { display: none; }
+.page-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.page-sub { font-size: 12px; color: var(--muted); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+
+.icon-btn {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  display: grid; place-items: center;
+  cursor: pointer; transition: 0.15s;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff; border: none;
+  padding: 10px 18px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: transform 0.12s, box-shadow 0.18s;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35); }
+.btn:active { transform: translateY(0); }
+.btn.secondary {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); box-shadow: none;
+}
+.btn.secondary:hover { background: var(--surface-2); }
+.btn.success { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+.btn.danger { background: var(--danger-soft); color: var(--danger); box-shadow: none; }
+.btn.danger:hover { background: var(--danger); color: #fff; }
+.btn.small { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+/* Main Container */
+main { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; padding-bottom: 100px; }
+.screen { display: none; animation: fadeIn 0.2s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; gap: 12px; flex-wrap: wrap;
+}
+.card-header h2 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.2px; }
+
+/* Stats Grid */
+.grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex; align-items: flex-start; justify-content: space-between;
+  transition: transform 0.15s ease;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+.stat-val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-top: 6px; }
+.stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.stat-icon svg { width: 22px; height: 22px; }
+.ic-blue { background: var(--brand-soft); color: var(--brand); }
+.ic-green { background: var(--success-soft); color: var(--success); }
+.ic-amber { background: var(--warning-soft); color: var(--warning); }
+.ic-red { background: var(--danger-soft); color: var(--danger); }
+
+/* 7-Day Bar Chart */
+.chart-wrap {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 10px; height: 150px; padding-top: 20px;
+}
+.chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.chart-bar {
+  width: 100%; max-width: 42px;
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
+  border-radius: 8px 8px 4px 4px;
+  min-height: 6px;
+  transition: height 0.4s cubic-bezier(.4,0,.2,1);
+  position: relative;
+}
+.chart-bar:hover { filter: brightness(1.1); }
+.chart-val { font-size: 10px; font-weight: 700; color: var(--text-2); }
+.chart-lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
+
+/* Forms */
+.row { display: flex; gap: 14px; flex-wrap: wrap; }
+.col { flex: 1; min-width: 190px; }
+label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+input, select, textarea {
+  width: 100%; padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13.5px; font-family: inherit;
+  background: var(--surface-2); color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+input[readonly] { opacity: 0.75; cursor: not-allowed; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+th {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--muted); font-weight: 700; background: var(--surface-2);
+}
+tbody tr:hover { background: var(--surface-2); }
+tbody tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; }
+
+/* Cart Table */
+.cart-table input { padding: 6px 8px; font-size: 13px; text-align: right; background: var(--surface); }
+.cart-table input[type=number] { width: 76px; }
+.qty-box { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.qty-box button { width: 26px; height: 28px; border: none; background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; }
+.qty-box button:hover { background: var(--border); }
+.qty-box input { width: 44px !important; border: none !important; text-align: center !important; padding: 4px !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* Summary Box */
+.summary-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.sum-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 13.5px; color: var(--text-2); }
+.sum-row.total {
+  font-size: 19px; font-weight: 800; color: var(--text);
+  border-top: 1.5px dashed var(--border);
+  margin-top: 10px; padding-top: 12px;
+}
+.sum-row.total span:last-child { color: var(--brand); }
+.sum-row.paid { color: var(--success); font-weight: 600; }
+.sum-row.due { color: var(--danger); font-weight: 700; }
+
+/* Status Pills */
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pill.paid { background: var(--success-soft); color: var(--success); }
+.pill.due { background: var(--danger-soft); color: var(--danger); }
+.pill.partial { background: var(--warning-soft); color: var(--warning); }
+
+/* Search Dropdown */
+.search-results {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; max-height: 240px; overflow-y: auto;
+  z-index: 60; box-shadow: var(--shadow-lg);
+}
+.search-item {
+  padding: 10px 14px; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border); font-size: 13px;
+}
+.search-item:last-child { border-bottom: none; }
+.search-item:hover { background: var(--brand-soft); }
+
+/* Empty State */
+.empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+.empty svg { width: 42px; height: 42px; opacity: 0.35; margin-bottom: 10px; }
+
+/* Modal */
+.modal {
+  position: fixed; inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 300; padding: 16px;
+}
+.modal.show { display: flex; }
+.modal-content {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  max-width: 660px; width: 100%;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.18s ease;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.modal-head h3 { font-size: 17px; font-weight: 800; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+
+/* Toast */
+#toast {
+  position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #0f172a; color: #fff;
+  padding: 10px 20px; border-radius: 30px;
+  font-size: 13px; font-weight: 600;
+  box-shadow: var(--shadow-lg);
+  opacity: 0; pointer-events: none;
+  transition: all 0.25s ease; z-index: 500;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Mobile Bottom Nav */
+nav.bottom-nav { display: none; }
+
+/* Print Invoice */
+.bill-print { display: none; color: #000; }
+@media print {
+  body * { visibility: hidden; }
+  .bill-print, .bill-print * { visibility: visible; }
+  .bill-print { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 24px; background: #fff; color: #000; }
+  @page { margin: 10mm; }
+}
+.inv-paper { background: #fff; color: #111; padding: 20px; border-radius: 10px; font-size: 12.5px; }
+.inv-top { display: flex; justify-content: space-between; border-bottom: 2px solid #2563eb; padding-bottom: 12px; margin-bottom: 14px; }
+.inv-top h2 { font-size: 20px; color: #2563eb; font-weight: 800; }
+.inv-paper table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.inv-paper th { background: #f1f5f9; color: #334155; padding: 8px; border: 1px solid #e2e8f0; }
+.inv-paper td { padding: 8px; border: 1px solid #e2e8f0; }
+.inv-totals { margin-top: 14px; max-width: 280px; margin-left: auto; }
+.inv-totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+.inv-totals .grand { font-weight: 800; font-size: 15px; border-top: 2px solid #111; padding-top: 6px; margin-top: 6px; color: #2563eb; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  aside.sidebar { display: none; }
+  .app-wrapper { margin-left: 0; }
+  .mobile-logo { display: grid; }
+  header.topbar { padding: 12px 16px; }
+  main { padding: 14px 12px 92px; }
+  .page-sub { display: none; }
+  nav.bottom-nav {
+    display: flex; justify-content: space-around; align-items: center;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    z-index: 150; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  }
+  .bnav-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    border: none; background: transparent; color: var(--muted);
+    font-family: inherit; font-size: 10.5px; font-weight: 600;
+    cursor: pointer; padding: 4px 8px; border-radius: 10px;
+  }
+  .bnav-btn svg { width: 21px; height: 21px; }
+  .bnav-btn.active { color: var(--brand); }
+}
+.mt { margin-top: 14px; }
+.badge-tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); font-weight: 600; }
 </style>
 </head>
 <body>
-<header>
-  <h1>R Group Billing</h1>
-  <button class="btn small" style="background:transparent;border:1px solid #fff" id="quickNewBill">+ New Bill</button>
-</header>
-<nav>
-  <button data-screen="dashboard" class="active">Dashboard</button>
-  <button data-screen="newbill">New Bill</button>
-  <button data-screen="products">Products</button>
-  <button data-screen="customers">Customers</button>
-  <button data-screen="history">History</button>
-  <button data-screen="settings">Settings</button>
-</nav>
-<main>
-  <section class="screen active" id="screen-dashboard">
-    <div class="grid-stats" id="stats"></div>
-    <div class="card"><h2>Recent Bills</h2><div id="recentBills"></div></div>
-  </section>
 
-  <section class="screen" id="screen-newbill">
-    <div class="card">
-      <h2>New Bill</h2>
-      <div class="row">
-        <div class="col"><label>Customer</label><select id="billCustomer"></select></div>
-        <div class="col"><label>Invoice No</label><input type="text" id="billNo" readonly></div>
-        <div class="col"><label>Date</label><input type="date" id="billDate"></div>
+<!-- Desktop Sidebar -->
+<aside class="sidebar">
+  <div class="brand-box">
+    <div class="brand-logo">R</div>
+    <div class="brand-meta">
+      <h1 id="sidebarBrandName">R Group</h1>
+      <span>Pro Billing Suite</span>
+    </div>
+  </div>
+  <div class="nav-list">
+    <button class="nav-btn active" data-screen="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-btn" data-screen="newbill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      New Bill
+    </button>
+    <button class="nav-btn" data-screen="products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      Products
+    </button>
+    <button class="nav-btn" data-screen="customers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Customers
+    </button>
+    <button class="nav-btn" data-screen="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Bill History
+    </button>
+    <button class="nav-btn" data-screen="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <span>Local Auto-Save</span>
+    <span style="color:var(--success);font-weight:700">● Online</span>
+  </div>
+</aside>
+
+<!-- App Wrapper -->
+<div class="app-wrapper">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-logo mobile-logo" style="width:34px;height:34px;font-size:15px">R</div>
+      <div>
+        <div class="page-title" id="topPageTitle">Dashboard</div>
+        <div class="page-sub" id="topPageSub">Overview of your business sales & dues</div>
       </div>
     </div>
-    <div class="card">
-      <h2>Add Item</h2>
-      <div class="row">
-        <div class="col" style="flex:2;position:relative">
-          <label>Search Product (name / SKU)</label>
-          <input type="text" id="productSearch" placeholder="Type to search...">
-          <div class="search-results" id="productResults" style="display:none"></div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+        <svg id="themeIcon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn small" id="quickNewBill">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Bill
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section class="screen active" id="screen-dashboard">
+      <div class="grid-stats" id="stats"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Last 7 Days Revenue</h2>
+          <span class="badge-tag" id="weekTotalBadge">₹0.00</span>
+        </div>
+        <div class="chart-wrap" id="salesChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Invoices</h2>
+          <button class="btn secondary small" onclick="showScreen('history')">View All</button>
+        </div>
+        <div class="table-wrap" id="recentBills"></div>
+      </div>
+    </section>
+
+    <!-- NEW BILL -->
+    <section class="screen" id="screen-newbill">
+      <div class="card">
+        <div class="card-header">
+          <h2>Invoice Details</h2>
+          <span class="badge-tag" id="taxStatusBadge">GST Off</span>
+        </div>
+        <div class="row">
+          <div class="col" style="flex:1.4">
+            <label>Select Customer</label>
+            <select id="billCustomer"></select>
+          </div>
+          <div class="col"><label>Invoice No</label><input type="text" id="billNo" readonly></div>
+          <div class="col"><label>Date</label><input type="date" id="billDate"></div>
         </div>
       </div>
-    </div>
-    <div class="card"><h2>Bill Items</h2><div id="cartTable"></div></div>
-    <div class="card">
-      <div class="row">
-        <div class="col"><div class="summary" id="billSummary"></div></div>
-        <div class="col">
-          <label>Bill Discount (₹)</label><input type="number" id="billDiscount" value="0" min="0" step="0.01">
-          <label style="margin-top:12px">Payment Mode</label>
-          <select id="paymentMode"><option>Cash</option><option>UPI</option><option>Card</option><option>Credit</option></select>
-          <label style="margin-top:12px">Paid Amount</label><input type="number" id="paidAmount" value="0" min="0" step="0.01">
-          <div class="actions">
-            <button class="btn" id="saveBill">Save Bill</button>
-            <button class="btn secondary" id="clearBill">Clear</button>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Add Items to Bill</h2>
+        </div>
+        <div class="row">
+          <div class="col" style="flex:2;position:relative">
+            <label>Search Saved Product (Name / SKU)</label>
+            <input type="text" id="productSearch" placeholder="Type product name or SKU to add...">
+            <div class="search-results" id="productResults" style="display:none"></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--border)">
+          <label style="color:var(--brand)">+ Quick Manual Item (Bina save kiye seedha bill mein jodein)</label>
+          <div class="row">
+            <div class="col" style="flex:2"><input type="text" id="manName" placeholder="Item name (e.g. Mixer, Cable...)"></div>
+            <div class="col" style="max-width:110px"><input type="number" id="manQty" value="1" min="0.1" step="any" placeholder="Qty"></div>
+            <div class="col" style="max-width:140px"><input type="number" id="manRate" placeholder="Rate ₹" min="0" step="any"></div>
+            <div class="col" style="max-width:130px"><button class="btn secondary" style="width:100%" onclick="addManualItem()">+ Add</button></div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="screen" id="screen-products">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h2>Products</h2><button class="btn small" onclick="openProductModal()">+ Add Product</button>
+      <div class="card">
+        <div class="card-header">
+          <h2>Bill Items (<span id="cartCount">0</span>)</h2>
+        </div>
+        <div class="table-wrap" id="cartTable"></div>
       </div>
-      <div id="productList"></div>
-    </div>
-  </section>
 
-  <section class="screen" id="screen-customers">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <h2>Customers</h2><button class="btn small" onclick="openCustomerModal()">+ Add Customer</button>
+      <div class="card">
+        <div class="row">
+          <div class="col" style="flex:1.2">
+            <div class="summary-box" id="billSummary"></div>
+          </div>
+          <div class="col">
+            <label>Extra Bill Discount (₹)</label>
+            <input type="number" id="billDiscount" value="0" min="0" step="0.01">
+            <div class="row mt">
+              <div class="col">
+                <label>Payment Mode</label>
+                <select id="paymentMode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Credit</option></select>
+              </div>
+              <div class="col">
+                <label>Paid Amount (₹)</label>
+                <input type="number" id="paidAmount" value="0" min="0" step="0.01">
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+              <button class="btn" style="flex:2" id="saveBill">Save & Generate Bill</button>
+              <button class="btn secondary" onclick="fillFullPaid()">Full Paid</button>
+              <button class="btn danger" id="clearBill">Clear</button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div id="customerList"></div>
-    </div>
-  </section>
+    </section>
 
-  <section class="screen" id="screen-history">
-    <div class="card">
-      <h2>Bill History</h2>
-      <div class="row" style="margin-bottom:12px">
-        <div class="col"><input type="text" id="historySearch" placeholder="Search invoice no / customer / mobile..."></div>
+    <!-- PRODUCTS -->
+    <section class="screen" id="screen-products">
+      <div class="card">
+        <div class="card-header">
+          <h2>Product Catalog</h2>
+          <button class="btn small" onclick="openProductModal()">+ Add Product</button>
+        </div>
+        <div class="table-wrap" id="productList"></div>
       </div>
-      <div id="historyList"></div>
-    </div>
-  </section>
+    </section>
 
-  <section class="screen" id="screen-settings">
-    <div class="card">
-      <h2>Business Settings</h2>
-      <div class="row">
-        <div class="col"><label>Business Name</label><input id="setBusinessName"></div>
-        <div class="col"><label>Mobile</label><input id="setMobile"></div>
+    <!-- CUSTOMERS -->
+    <section class="screen" id="screen-customers">
+      <div class="card">
+        <div class="card-header">
+          <h2>Customer Directory</h2>
+          <button class="btn small" onclick="openCustomerModal()">+ Add Customer</button>
+        </div>
+        <div class="table-wrap" id="customerList"></div>
       </div>
-      <div class="row mt">
-        <div class="col"><label>Address</label><input id="setAddress"></div>
-        <div class="col"><label>Email</label><input id="setEmail"></div>
-      </div>
-      <div class="row mt">
-        <div class="col"><label>GSTIN</label><input id="setGstin"></div>
-        <div class="col"><label>Invoice Prefix</label><input id="setInvoicePrefix"></div>
-      </div>
-      <div class="row mt">
-        <div class="col"><label><input type="checkbox" id="setTaxEnabled" style="width:auto;margin-right:6px">Enable Tax/GST</label></div>
-        <div class="col"><label>Terms &amp; Conditions</label><input id="setTerms"></div>
-      </div>
-      <div class="actions"><button class="btn" onclick="saveSettings()">Save Settings</button></div>
-    </div>
-  </section>
-</main>
+    </section>
 
+    <!-- HISTORY -->
+    <section class="screen" id="screen-history">
+      <div class="card">
+        <div class="card-header">
+          <h2>All Invoices</h2>
+          <input type="text" id="historySearch" placeholder="Search invoice no, name or mobile..." style="max-width:300px">
+        </div>
+        <div class="table-wrap" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="screen" id="screen-settings">
+      <div class="card">
+        <div class="card-header"><h2>Business Profile</h2></div>
+        <div class="row">
+          <div class="col"><label>Business Name</label><input id="setBusinessName"></div>
+          <div class="col"><label>Mobile Number</label><input id="setMobile"></div>
+        </div>
+        <div class="row mt">
+          <div class="col"><label>Email</label><input id="setEmail"></div>
+          <div class="col"><label>GSTIN</label><input id="setGstin" placeholder="Optional"></div>
+        </div>
+        <div class="row mt">
+          <div class="col" style="flex:2"><label>Business Address</label><input id="setAddress"></div>
+          <div class="col"><label>Invoice Prefix</label><input id="setInvoicePrefix"></div>
+        </div>
+        <div class="row mt">
+          <div class="col" style="display:flex;align-items:center;gap:10px;padding-top:20px">
+            <input type="checkbox" id="setTaxEnabled" style="width:18px;height:18px;cursor:pointer">
+            <label for="setTaxEnabled" style="margin:0;cursor:pointer;font-size:13.5px;color:var(--text)">Enable Tax / GST Calculation on Bills</label>
+          </div>
+          <div class="col"><label>Invoice Terms & Footer Note</label><input id="setTerms"></div>
+        </div>
+        <div style="margin-top:18px">
+          <button class="btn" onclick="saveSettings()">Save Business Settings</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Data Backup & Restore</h2></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Apne saare bills, products aur customers ka safe backup download karein ya purana backup wapas upload karein.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn secondary" onclick="exportBackup()">Download Backup (JSON)</button>
+          <label class="btn secondary" style="margin:0;cursor:pointer">
+            Restore Backup
+            <input type="file" accept=".json" style="display:none" onchange="importBackup(event)">
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Mobile Bottom Nav -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" data-screen="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="bnav-btn" data-screen="newbill">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+    <span>New Bill</span>
+  </button>
+  <button class="bnav-btn" data-screen="products">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+    <span>Products</span>
+  </button>
+  <button class="bnav-btn" data-screen="history">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>History</span>
+  </button>
+  <button class="bnav-btn" data-screen="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4"/></svg>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<!-- Modals -->
 <div class="modal" id="productModal"><div class="modal-content">
-  <h3 id="productModalTitle">Add Product</h3>
+  <div class="modal-head"><h3 id="productModalTitle">Add Product</h3><button class="icon-btn" onclick="closeModal('productModal')">×</button></div>
   <input type="hidden" id="prodId">
-  <div class="row"><div class="col"><label>Name</label><input id="prodName"></div><div class="col"><label>SKU</label><input id="prodSku"></div></div>
-  <div class="row mt"><div class="col"><label>Category</label><input id="prodCategory"></div><div class="col"><label>Unit</label><select id="prodUnit"><option>pcs</option><option>kg</option><option>litre</option><option>box</option></select></div></div>
-  <div class="row mt"><div class="col"><label>Selling Price</label><input type="number" id="prodPrice" value="0"></div><div class="col"><label>GST %</label><input type="number" id="prodGst" value="0"></div></div>
-  <div class="row mt"><div class="col"><label>Stock (optional)</label><input type="number" id="prodStock" value="0"></div></div>
-  <div class="form-actions"><button class="btn secondary" onclick="closeModal('productModal')">Cancel</button><button class="btn" onclick="saveProduct()">Save</button></div>
+  <div class="row"><div class="col"><label>Product Name *</label><input id="prodName"></div><div class="col"><label>SKU / Code</label><input id="prodSku"></div></div>
+  <div class="row mt"><div class="col"><label>Category</label><input id="prodCategory"></div><div class="col"><label>Unit</label><select id="prodUnit"><option>pcs</option><option>kg</option><option>gram</option><option>litre</option><option>box</option><option>set</option></select></div></div>
+  <div class="row mt"><div class="col"><label>Selling Price (₹)</label><input type="number" id="prodPrice" value="0"></div><div class="col"><label>GST %</label><input type="number" id="prodGst" value="0"></div></div>
+  <div class="row mt"><div class="col"><label>Opening Stock</label><input type="number" id="prodStock" value="0"></div></div>
+  <div class="form-actions"><button class="btn secondary" onclick="closeModal('productModal')">Cancel</button><button class="btn" onclick="saveProduct()">Save Product</button></div>
 </div></div>
 
 <div class="modal" id="customerModal"><div class="modal-content">
-  <h3 id="customerModalTitle">Add Customer</h3>
+  <div class="modal-head"><h3 id="customerModalTitle">Add Customer</h3><button class="icon-btn" onclick="closeModal('customerModal')">×</button></div>
   <input type="hidden" id="custId">
-  <div class="row"><div class="col"><label>Name</label><input id="custName"></div><div class="col"><label>Mobile</label><input id="custMobile"></div></div>
+  <div class="row"><div class="col"><label>Customer Name *</label><input id="custName"></div><div class="col"><label>Mobile Number</label><input id="custMobile"></div></div>
   <div class="row mt"><div class="col"><label>Address</label><input id="custAddress"></div></div>
-  <div class="row mt"><div class="col"><label>GSTIN</label><input id="custGstin"></div><div class="col"><label>Type</label><select id="custType"><option>Walk-in</option><option>Regular</option><option>Wholesale</option></select></div></div>
-  <div class="form-actions"><button class="btn secondary" onclick="closeModal('customerModal')">Cancel</button><button class="btn" onclick="saveCustomer()">Save</button></div>
+  <div class="row mt"><div class="col"><label>GSTIN</label><input id="custGstin"></div><div class="col"><label>Customer Type</label><select id="custType"><option>Walk-in</option><option>Regular</option><option>Wholesale</option></select></div></div>
+  <div class="form-actions"><button class="btn secondary" onclick="closeModal('customerModal')">Cancel</button><button class="btn" onclick="saveCustomer()">Save Customer</button></div>
 </div></div>
 
 <div class="modal" id="billModal"><div class="modal-content">
-  <h3>Bill Preview</h3>
-  <div id="billPreviewContent" style="font-size:12px;border:1px solid var(--border);padding:12px;border-radius:6px;max-height:60vh;overflow-y:auto"></div>
+  <div class="modal-head"><h3>Invoice Preview</h3><button class="icon-btn" onclick="closeModal('billModal')">×</button></div>
+  <div id="billPreviewContent" style="border:1px solid var(--border);border-radius:12px;overflow:hidden;max-height:60vh;overflow-y:auto"></div>
   <div class="form-actions">
     <button class="btn secondary" onclick="closeModal('billModal')">Close</button>
-    <button class="btn" onclick="printBill()">Print</button>
-    <button class="btn" onclick="shareWhatsApp()">WhatsApp</button>
+    <button class="btn" onclick="printBill()">Print / PDF</button>
+    <button class="btn success" onclick="shareWhatsApp()">Share on WhatsApp</button>
   </div>
 </div></div>
 
 <div class="bill-print" id="billPrint"></div>
+<div id="toast">Saved!</div>
 
 <script>
 const LS = {
-  get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v===null||v===undefined?d:v}catch(e){return d}},
-  set(k,v){localStorage.setItem(k,JSON.stringify(v))}
+  get(k,d){ try { const v=JSON.parse(localStorage.getItem(k)); return v===null||v===undefined?d:v } catch(e){ return d } },
+  set(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
 };
-const DEFAULT_SETTINGS={businessName:'R Group',mobile:'',email:'',address:'',gstin:'',invoicePrefix:'RG-',taxEnabled:false,terms:'Thank you for your business!'};
-let state={
-  products:LS.get('rg_products',[]),
-  customers:LS.get('rg_customers',[]),
-  invoices:LS.get('rg_invoices',[]),
-  settings:LS.get('rg_settings',DEFAULT_SETTINGS),
-  counter:LS.get('rg_counter',0),
-  cart:[]
+const DEFAULT_SETTINGS = {
+  businessName: 'R Group',
+  mobile: '', email: '', address: '', gstin: '',
+  invoicePrefix: 'RG-', taxEnabled: false,
+  terms: 'Thank you for your business!'
 };
-function save(){LS.set('rg_products',state.products);LS.set('rg_customers',state.customers);LS.set('rg_invoices',state.invoices);LS.set('rg_settings',state.settings);LS.set('rg_counter',state.counter)}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function money(n){return '₹'+Number(n||0).toFixed(2)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showScreen(b.dataset.screen));
-function showScreen(name){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  document.getElementById('screen-'+name).classList.add('active');
-  document.querySelector('nav button[data-screen="'+name+'"]').classList.add('active');
-  if(name==='dashboard')renderDashboard();
-  if(name==='products')renderProducts();
-  if(name==='customers')renderCustomers();
-  if(name==='history')renderHistory();
-  if(name==='newbill')initNewBill();
-  if(name==='settings')loadSettings();
+let state = {
+  products: LS.get('rg_products', []),
+  customers: LS.get('rg_customers', []),
+  invoices: LS.get('rg_invoices', []),
+  settings: LS.get('rg_settings', DEFAULT_SETTINGS),
+  counter: LS.get('rg_counter', 0),
+  theme: LS.get('rg_theme', 'light'),
+  cart: []
+};
+function save() {
+  LS.set('rg_products', state.products);
+  LS.set('rg_customers', state.customers);
+  LS.set('rg_invoices', state.invoices);
+  LS.set('rg_settings', state.settings);
+  LS.set('rg_counter', state.counter);
+  LS.set('rg_theme', state.theme);
 }
-document.getElementById('quickNewBill').onclick=()=>showScreen('newbill');
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2300);
+}
+
+/* Theme Toggle */
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeIcon').innerHTML = state.theme === 'dark'
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+    : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+}
+document.getElementById('themeToggle').onclick = () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(); save();
+};
+
+/* Navigation */
+const PAGE_META = {
+  dashboard: ['Dashboard', 'Overview of your business sales & dues'],
+  newbill: ['Create Invoice', 'Add saved or manual items with auto calculation'],
+  products: ['Products', 'Manage your catalog, pricing & stock'],
+  customers: ['Customers', 'Your saved clients & contact directory'],
+  history: ['Bill History', 'Search, view, print & share past invoices'],
+  settings: ['Settings', 'Business profile, GST rules & backups']
+};
+document.querySelectorAll('[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
+document.getElementById('quickNewBill').onclick = () => showScreen('newbill');
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('[data-screen]').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll(`[data-screen="${name}"]`).forEach(b => b.classList.add('active'));
+  document.getElementById('topPageTitle').textContent = PAGE_META[name][0];
+  document.getElementById('topPageSub').textContent = PAGE_META[name][1];
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'products') renderProducts();
+  if (name === 'customers') renderCustomers();
+  if (name === 'history') renderHistory();
+  if (name === 'newbill') initNewBill();
+  if (name === 'settings') loadSettings();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
 
 /* Dashboard */
-function renderDashboard(){
-  const today=todayStr();
-  const ti=state.invoices.filter(i=>i.date===today);
-  const totalSale=ti.reduce((s,i)=>s+(i.grandTotal||0),0);
-  const todayDue=ti.reduce((s,i)=>s+(i.due||0),0);
-  const totalDue=state.invoices.reduce((s,i)=>s+(i.due||0),0);
-  document.getElementById('stats').innerHTML=`
-    <div class="stat"><div class="label">Today's Sale</div><div class="value">${money(totalSale)}</div></div>
-    <div class="stat"><div class="label">Today's Bills</div><div class="value">${ti.length}</div></div>
-    <div class="stat"><div class="label">Today's Due</div><div class="value">${money(todayDue)}</div></div>
-    <div class="stat"><div class="label">Total Outstanding</div><div class="value">${money(totalDue)}</div></div>`;
-  const recent=[...state.invoices].reverse().slice(0,10);
-  document.getElementById('recentBills').innerHTML=recent.length?renderBillTable(recent):'<div class="empty">No bills yet. Create your first bill!</div>';
+function renderDashboard() {
+  document.getElementById('sidebarBrandName').textContent = state.settings.businessName || 'R Group';
+  const today = todayStr();
+  const ti = state.invoices.filter(i => i.date === today);
+  const totalSale = ti.reduce((s, i) => s + (i.grandTotal || 0), 0);
+  const todayDue = ti.reduce((s, i) => s + (i.due || 0), 0);
+  const totalDue = state.invoices.reduce((s, i) => s + (i.due || 0), 0);
+
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card">
+      <div><div class="stat-label">Today's Revenue</div><div class="stat-val">${money(totalSale)}</div><div class="stat-sub">${ti.length} bill(s) created today</div></div>
+      <div class="stat-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-label">Total Bills</div><div class="stat-val">${state.invoices.length}</div><div class="stat-sub">${state.customers.length} saved customers</div></div>
+      <div class="stat-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-label">Today's Pending</div><div class="stat-val">${money(todayDue)}</div><div class="stat-sub">Unpaid from today</div></div>
+      <div class="stat-icon ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+    </div>
+    <div class="stat-card">
+      <div><div class="stat-label">Total Outstanding</div><div class="stat-val">${money(totalDue)}</div><div class="stat-sub">Overall market due</div></div>
+      <div class="stat-icon ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    </div>`;
+
+  // 7-day chart
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const amt = state.invoices.filter(inv => inv.date === ds).reduce((s, inv) => s + (inv.grandTotal || 0), 0);
+    days.push({ label: d.toLocaleDateString('en-IN', { weekday: 'short' }), amt });
+  }
+  const maxAmt = Math.max(...days.map(x => x.amt), 100);
+  const weekSum = days.reduce((s, x) => s + x.amt, 0);
+  document.getElementById('weekTotalBadge').textContent = 'Week: ' + money(weekSum);
+  document.getElementById('salesChart').innerHTML = days.map(d => {
+    const h = Math.max(6, Math.round((d.amt / maxAmt) * 105));
+    return `<div class="chart-col"><div class="chart-val">${d.amt > 0 ? '₹' + Math.round(d.amt) : ''}</div><div class="chart-bar" style="height:${h}px" title="${money(d.amt)}"></div><div class="chart-lbl">${d.label}</div></div>`;
+  }).join('');
+
+  const recent = [...state.invoices].reverse().slice(0, 8);
+  document.getElementById('recentBills').innerHTML = recent.length
+    ? renderBillTable(recent)
+    : `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg><div>No bills yet. Click "+ New Bill" to create your first invoice.</div></div>`;
 }
-function statusPill(inv){if(inv.due<=0)return '<span class="pill paid">Paid</span>';if(inv.paid>0)return '<span class="pill partial">Partial</span>';return '<span class="pill due">Due</span>'}
-function renderBillTable(list){
-  return `<table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Due</th><th>Status</th><th></th></tr></thead><tbody>`+
-  list.map(i=>`<tr><td><b>${esc(i.invoiceNo)}</b></td><td>${esc(i.date)}</td><td>${esc(i.customerName||'Walk-in')}</td>
-  <td class="num">${money(i.grandTotal)}</td><td class="num">${money(i.paid)}</td><td class="num">${money(i.due)}</td>
-  <td>${statusPill(i)}</td><td><button class="btn small secondary" onclick="viewBill('${i.id}')">View</button></td></tr>`).join('')+`</tbody></table>`;
+
+function statusPill(inv) {
+  if (inv.due <= 0) return '<span class="pill paid">Paid</span>';
+  if (inv.paid > 0) return '<span class="pill partial">Partial</span>';
+  return '<span class="pill due">Due</span>';
+}
+function renderBillTable(list) {
+  return `<table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Due</th><th>Status</th><th></th></tr></thead><tbody>` +
+    list.map(i => `<tr>
+      <td><b>${esc(i.invoiceNo)}</b></td>
+      <td>${esc(i.date)}</td>
+      <td>${esc(i.customerName || 'Walk-in')}</td>
+      <td class="num"><b>${money(i.grandTotal)}</b></td>
+      <td class="num" style="color:var(--success)">${money(i.paid)}</td>
+      <td class="num" style="color:${i.due > 0 ? 'var(--danger)' : 'var(--muted)'}">${money(i.due)}</td>
+      <td>${statusPill(i)}</td>
+      <td class="num"><button class="btn small secondary" onclick="viewBill('${i.id}')">View</button></td>
+    </tr>`).join('') + `</tbody></table>`;
 }
 
 /* Products */
-function renderProducts(){
-  const el=document.getElementById('productList');
-  if(!state.products.length){el.innerHTML='<div class="empty">No products yet. Add your first product.</div>';return}
-  el.innerHTML=`<table><thead><tr><th>Name</th><th>SKU</th><th>Category</th><th>Unit</th><th class="num">Price</th><th class="num">GST%</th><th class="num">Stock</th><th></th></tr></thead><tbody>`+
-  state.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.sku)}</td><td>${esc(p.category)}</td><td>${esc(p.unit)}</td>
-  <td class="num">${money(p.price)}</td><td class="num">${p.gst||0}</td><td class="num">${p.stock||0}</td>
-  <td><button class="btn small secondary" onclick="openProductModal('${p.id}')">Edit</button>
-  <button class="btn small danger" onclick="deleteProduct('${p.id}')">Del</button></td></tr>`).join('')+`</tbody></table>`;
+function renderProducts() {
+  const el = document.getElementById('productList');
+  if (!state.products.length) { el.innerHTML = '<div class="empty">No products added yet. Click "+ Add Product" to build your catalog.</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Name</th><th>SKU</th><th>Category</th><th>Unit</th><th class="num">Price</th><th class="num">GST%</th><th class="num">Stock</th><th></th></tr></thead><tbody>` +
+    state.products.map(p => `<tr>
+      <td><b>${esc(p.name)}</b></td><td>${esc(p.sku || '-')}</td><td>${esc(p.category || '-')}</td><td>${esc(p.unit)}</td>
+      <td class="num">${money(p.price)}</td><td class="num">${p.gst || 0}%</td><td class="num">${p.stock || 0}</td>
+      <td class="num">
+        <button class="btn small secondary" onclick="openProductModal('${p.id}')">Edit</button>
+        <button class="btn small danger" onclick="deleteProduct('${p.id}')">Del</button>
+      </td>
+    </tr>`).join('') + `</tbody></table>`;
 }
-function openProductModal(id){
-  const m=document.getElementById('productModal');
-  if(id){
-    const p=state.products.find(x=>x.id===id);
-    document.getElementById('productModalTitle').textContent='Edit Product';
-    document.getElementById('prodId').value=p.id;
-    document.getElementById('prodName').value=p.name||'';
-    document.getElementById('prodSku').value=p.sku||'';
-    document.getElementById('prodCategory').value=p.category||'';
-    document.getElementById('prodUnit').value=p.unit||'pcs';
-    document.getElementById('prodPrice').value=p.price||0;
-    document.getElementById('prodGst').value=p.gst||0;
-    document.getElementById('prodStock').value=p.stock||0;
-  }else{
-    document.getElementById('productModalTitle').textContent='Add Product';
-    ['prodId','prodName','prodSku','prodCategory'].forEach(i=>document.getElementById(i).value='');
-    document.getElementById('prodUnit').value='pcs';
-    document.getElementById('prodPrice').value=0;document.getElementById('prodGst').value=0;document.getElementById('prodStock').value=0;
+function openProductModal(id) {
+  if (id) {
+    const p = state.products.find(x => x.id === id);
+    document.getElementById('productModalTitle').textContent = 'Edit Product';
+    prodId.value = p.id; prodName.value = p.name || ''; prodSku.value = p.sku || '';
+    prodCategory.value = p.category || ''; prodUnit.value = p.unit || 'pcs';
+    prodPrice.value = p.price || 0; prodGst.value = p.gst || 0; prodStock.value = p.stock || 0;
+  } else {
+    document.getElementById('productModalTitle').textContent = 'Add Product';
+    ['prodId','prodName','prodSku','prodCategory'].forEach(i => document.getElementById(i).value = '');
+    prodUnit.value = 'pcs'; prodPrice.value = 0; prodGst.value = 0; prodStock.value = 0;
   }
-  m.classList.add('show');
+  productModal.classList.add('show');
 }
-function closeModal(id){document.getElementById(id).classList.remove('show')}
-function saveProduct(){
-  const id=document.getElementById('prodId').value;
-  const name=document.getElementById('prodName').value.trim();
-  if(!name){alert('Product name required');return}
-  const data={name,sku:document.getElementById('prodSku').value.trim(),category:document.getElementById('prodCategory').value.trim(),unit:document.getElementById('prodUnit').value,price:Number(document.getElementById('prodPrice').value)||0,gst:Number(document.getElementById('prodGst').value)||0,stock:Number(document.getElementById('prodStock').value)||0};
-  if(id){Object.assign(state.products.find(p=>p.id===id),data)}else{state.products.push({id:uid(),...data})}
-  save();closeModal('productModal');renderProducts();
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function saveProduct() {
+  const id = prodId.value, name = prodName.value.trim();
+  if (!name) { toast('Product name is required'); return; }
+  const data = { name, sku: prodSku.value.trim(), category: prodCategory.value.trim(), unit: prodUnit.value, price: Number(prodPrice.value) || 0, gst: Number(prodGst.value) || 0, stock: Number(prodStock.value) || 0 };
+  if (id) Object.assign(state.products.find(p => p.id === id), data);
+  else state.products.push({ id: uid(), ...data });
+  save(); closeModal('productModal'); renderProducts(); toast('Product saved');
 }
-function deleteProduct(id){if(!confirm('Delete this product?'))return;state.products=state.products.filter(p=>p.id!==id);save();renderProducts()}
+function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  state.products = state.products.filter(p => p.id !== id);
+  save(); renderProducts(); toast('Product deleted');
+}
 
 /* Customers */
-function renderCustomers(){
-  const el=document.getElementById('customerList');
-  if(!state.customers.length){el.innerHTML='<div class="empty">No customers yet.</div>';return}
-  el.innerHTML=`<table><thead><tr><th>Name</th><th>Mobile</th><th>Address</th><th>GSTIN</th><th>Type</th><th></th></tr></thead><tbody>`+
-  state.customers.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.mobile)}</td><td>${esc(c.address)}</td><td>${esc(c.gstin)}</td><td>${esc(c.type)}</td>
-  <td><button class="btn small secondary" onclick="openCustomerModal('${c.id}')">Edit</button>
-  <button class="btn small danger" onclick="deleteCustomer('${c.id}')">Del</button></td></tr>`).join('')+`</tbody></table>`;
+function renderCustomers() {
+  const el = document.getElementById('customerList');
+  if (!state.customers.length) { el.innerHTML = '<div class="empty">No customers saved yet.</div>'; return; }
+  el.innerHTML = `<table><thead><tr><th>Name</th><th>Mobile</th><th>Address</th><th>Type</th><th></th></tr></thead><tbody>` +
+    state.customers.map(c => `<tr>
+      <td><b>${esc(c.name)}</b></td><td>${esc(c.mobile || '-')}</td><td>${esc(c.address || '-')}</td><td><span class="badge-tag">${esc(c.type)}</span></td>
+      <td class="num">
+        <button class="btn small secondary" onclick="openCustomerModal('${c.id}')">Edit</button>
+        <button class="btn small danger" onclick="deleteCustomer('${c.id}')">Del</button>
+      </td>
+    </tr>`).join('') + `</tbody></table>`;
 }
-function openCustomerModal(id){
-  const m=document.getElementById('customerModal');
-  if(id){
-    const c=state.customers.find(x=>x.id===id);
-    document.getElementById('customerModalTitle').textContent='Edit Customer';
-    document.getElementById('custId').value=c.id;
-    document.getElementById('custName').value=c.name||'';
-    document.getElementById('custMobile').value=c.mobile||'';
-    document.getElementById('custAddress').value=c.address||'';
-    document.getElementById('custGstin').value=c.gstin||'';
-    document.getElementById('custType').value=c.type||'Walk-in';
-  }else{
-    document.getElementById('customerModalTitle').textContent='Add Customer';
-    ['custId','custName','custMobile','custAddress','custGstin'].forEach(i=>document.getElementById(i).value='');
-    document.getElementById('custType').value='Walk-in';
+function openCustomerModal(id) {
+  if (id) {
+    const c = state.customers.find(x => x.id === id);
+    customerModalTitle.textContent = 'Edit Customer';
+    custId.value = c.id; custName.value = c.name || ''; custMobile.value = c.mobile || '';
+    custAddress.value = c.address || ''; custGstin.value = c.gstin || ''; custType.value = c.type || 'Walk-in';
+  } else {
+    customerModalTitle.textContent = 'Add Customer';
+    ['custId','custName','custMobile','custAddress','custGstin'].forEach(i => document.getElementById(i).value = '');
+    custType.value = 'Walk-in';
   }
-  m.classList.add('show');
+  customerModal.classList.add('show');
 }
-function saveCustomer(){
-  const id=document.getElementById('custId').value;
-  const name=document.getElementById('custName').value.trim();
-  if(!name){alert('Name required');return}
-  const data={name,mobile:document.getElementById('custMobile').value.trim(),address:document.getElementById('custAddress').value.trim(),gstin:document.getElementById('custGstin').value.trim(),type:document.getElementById('custType').value};
-  if(id){Object.assign(state.customers.find(c=>c.id===id),data)}else{state.customers.push({id:uid(),...data})}
-  save();closeModal('customerModal');renderCustomers();initNewBill();
+function saveCustomer() {
+  const id = custId.value, name = custName.value.trim();
+  if (!name) { toast('Customer name is required'); return; }
+  const data = { name, mobile: custMobile.value.trim(), address: custAddress.value.trim(), gstin: custGstin.value.trim(), type: custType.value };
+  if (id) Object.assign(state.customers.find(c => c.id === id), data);
+  else state.customers.push({ id: uid(), ...data });
+  save(); closeModal('customerModal'); renderCustomers(); toast('Customer saved');
 }
-function deleteCustomer(id){if(!confirm('Delete this customer?'))return;state.customers=state.customers.filter(c=>c.id!==id);save();renderCustomers()}
+function deleteCustomer(id) {
+  if (!confirm('Delete this customer?')) return;
+  state.customers = state.customers.filter(c => c.id !== id);
+  save(); renderCustomers(); toast('Customer deleted');
+}
 
 /* New Bill */
-function initNewBill(){
-  const sel=document.getElementById('billCustomer');
-  sel.innerHTML='<option value="">Walk-in Customer</option>'+state.customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.mobile?' - '+esc(c.mobile):''}</option>`).join('');
-  document.getElementById('billNo').value=(state.settings.invoicePrefix||'RG-')+String(state.counter+1).padStart(4,'0');
-  document.getElementById('billDate').value=todayStr();
+function initNewBill() {
+  billCustomer.innerHTML = '<option value="">Walk-in Customer</option>' + state.customers.map(c => `<option value="${c.id}">${esc(c.name)}${c.mobile ? ' • ' + esc(c.mobile) : ''}</option>`).join('');
+  billNo.value = (state.settings.invoicePrefix || 'RG-') + String(state.counter + 1).padStart(4, '0');
+  billDate.value = todayStr();
+  taxStatusBadge.textContent = state.settings.taxEnabled ? 'GST Enabled' : 'GST Off';
   renderCart();
 }
-document.getElementById('productSearch').addEventListener('input',e=>{
-  const q=e.target.value.trim().toLowerCase();
-  const res=document.getElementById('productResults');
-  if(!q){res.style.display='none';return}
-  const matches=state.products.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.sku||'').toLowerCase().includes(q)).slice(0,8);
-  if(!matches.length){res.style.display='none';return}
-  res.innerHTML=matches.map(p=>`<div onclick="addToCart('${p.id}')"><b>${esc(p.name)}</b> ${p.sku?'('+esc(p.sku)+')':''} — ${money(p.price)}</div>`).join('');
-  res.style.display='block';
+productSearch.addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) { productResults.style.display = 'none'; return; }
+  const matches = state.products.filter(p => (p.name||'').toLowerCase().includes(q) || (p.sku||'').toLowerCase().includes(q)).slice(0, 8);
+  if (!matches.length) { productResults.style.display = 'none'; return; }
+  productResults.innerHTML = matches.map(p => `<div class="search-item" onclick="addToCart('${p.id}')"><div><b>${esc(p.name)}</b> <span style="color:var(--muted);font-size:11px">${p.sku ? '('+esc(p.sku)+')' : ''}</span></div><b>${money(p.price)}</b></div>`).join('');
+  productResults.style.display = 'block';
 });
-document.addEventListener('click',e=>{
-  if(!e.target.closest('#productSearch')&&!e.target.closest('#productResults')){
-    const r=document.getElementById('productResults');if(r)r.style.display='none';
+document.addEventListener('click', e => {
+  if (!e.target.closest('#productSearch') && !e.target.closest('#productResults')) productResults.style.display = 'none';
+});
+function addToCart(productId) {
+  const p = state.products.find(x => x.id === productId); if (!p) return;
+  const ex = state.cart.find(c => c.productId === productId);
+  if (ex) ex.qty += 1;
+  else state.cart.push({ productId: p.id, name: p.name, sku: p.sku, unit: p.unit, qty: 1, rate: p.price, disc: 0, gst: p.gst || 0 });
+  productSearch.value = ''; productResults.style.display = 'none';
+  renderCart(); toast(p.name + ' added');
+}
+function addManualItem() {
+  const name = manName.value.trim();
+  const qty = Number(manQty.value) || 1;
+  const rate = Number(manRate.value) || 0;
+  if (!name) { toast('Enter item name'); manName.focus(); return; }
+  state.cart.push({ productId: null, name, sku: '', unit: 'pcs', qty, rate, disc: 0, gst: 0 });
+  manName.value = ''; manQty.value = 1; manRate.value = '';
+  renderCart(); toast(name + ' added');
+}
+function renderCart() {
+  const taxOn = !!state.settings.taxEnabled;
+  cartCount.textContent = state.cart.length;
+  if (!state.cart.length) {
+    cartTable.innerHTML = '<div class="empty">No items added yet. Search a product or add a manual item above.</div>';
+    renderSummary(); return;
   }
-});
-function addToCart(productId){
-  const p=state.products.find(x=>x.id===productId);if(!p)return;
-  const ex=state.cart.find(c=>c.productId===productId);
-  if(ex){ex.qty+=1}else{state.cart.push({productId:p.id,name:p.name,sku:p.sku,unit:p.unit,qty:1,rate:p.price,disc:0,gst:p.gst||0})}
-  document.getElementById('productSearch').value='';
-  document.getElementById('productResults').style.display='none';
-  renderCart();
-}
-function renderCart(){
-  const el=document.getElementById('cartTable');
-  if(!state.cart.length){el.innerHTML='<div class="empty">No items added. Search and add products above.</div>';renderSummary();return}
-  el.innerHTML=`<table class="cart-table"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Disc%</th><th class="num">GST%</th><th class="num">Amount</th><th></th></tr></thead><tbody>`+
-  state.cart.map((it,idx)=>{
-    const base=it.qty*it.rate;
-    const discAmt=base*(it.disc||0)/100;
-    const taxable=base-discAmt;
-    const taxAmt=taxable*(it.gst||0)/100;
-    const amt=taxable+taxAmt;
-    return `<tr>
-      <td>${esc(it.name)}<div style="font-size:11px;color:#878787">${esc(it.unit||'')}</div></td>
-      <td class="num"><input type="number" min="0" step="any" value="${it.qty}" onchange="updateCart(${idx},'qty',this.value)"></td>
-      <td class="num"><input type="number" min="0" step="any" value="${it.rate}" onchange="updateCart(${idx},'rate',this.value)"></td>
-      <td class="num"><input type="number" min="0" max="100" step="any" value="${it.disc||0}" onchange="updateCart(${idx},'disc',this.value)"></td>
-      <td class="num"><input type="number" min="0" step="any" value="${it.gst||0}" onchange="updateCart(${idx},'gst',this.value)"></td>
-      <td class="num"><b>${money(amt)}</b></td>
-      <td><button class="btn small danger" onclick="removeCart(${idx})">×</button></td>
-    </tr>`;
-  }).join('')+`</tbody></table>`;
+  cartTable.innerHTML = `<table class="cart-table"><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate (₹)</th><th class="num">Disc%</th>${taxOn?'<th class="num">GST%</th>':''}<th class="num">Amount</th><th></th></tr></thead><tbody>` +
+    state.cart.map((it, idx) => {
+      const base = it.qty * it.rate;
+      const taxable = base - base * (it.disc || 0) / 100;
+      const amt = taxable + (taxOn ? taxable * (it.gst || 0) / 100 : 0);
+      return `<tr>
+        <td><b>${esc(it.name)}</b><div style="font-size:11px;color:var(--muted)">${esc(it.unit || 'pcs')}</div></td>
+        <td class="num"><div class="qty-box"><button onclick="stepQty(${idx},-1)">-</button><input type="number" min="0" step="any" value="${it.qty}" onchange="updateCart(${idx},'qty',this.value)"><button onclick="stepQty(${idx},1)">+</button></div></td>
+        <td class="num"><input type="number" min="0" step="any" value="${it.rate}" onchange="updateCart(${idx},'rate',this.value)"></td>
+        <td class="num"><input type="number" min="0" max="100" step="any" value="${it.disc||0}" onchange="updateCart(${idx},'disc',this.value)"></td>
+        ${taxOn?`<td class="num"><input type="number" min="0" step="any" value="${it.gst||0}" onchange="updateCart(${idx},'gst',this.value)"></td>`:''}
+        <td class="num"><b>${money(amt)}</b></td>
+        <td class="num"><button class="btn small danger" onclick="removeCart(${idx})">×</button></td>
+      </tr>`;
+    }).join('') + `</tbody></table>`;
   renderSummary();
 }
-function updateCart(idx,field,value){state.cart[idx][field]=Number(value)||0;renderCart()}
-function removeCart(idx){state.cart.splice(idx,1);renderCart()}
-document.getElementById('billDiscount').addEventListener('input',renderSummary);
-document.getElementById('paidAmount').addEventListener('input',renderSummary);
-function computeTotals(){
-  let subtotal=0,totalDisc=0,totalTax=0;
-  state.cart.forEach(it=>{
-    const base=it.qty*it.rate;
-    const discAmt=base*(it.disc||0)/100;
-    const taxable=base-discAmt;
-    const taxAmt=taxable*(it.gst||0)/100;
-    subtotal+=base;totalDisc+=discAmt;totalTax+=taxAmt;
+function stepQty(idx, d) { state.cart[idx].qty = Math.max(0, Number(state.cart[idx].qty) + d); renderCart(); }
+function updateCart(idx, field, value) { state.cart[idx][field] = Number(value) || 0; renderCart(); }
+function removeCart(idx) { state.cart.splice(idx, 1); renderCart(); }
+billDiscount.addEventListener('input', renderSummary);
+paidAmount.addEventListener('input', renderSummary);
+
+function computeTotals() {
+  const taxOn = !!state.settings.taxEnabled;
+  let subtotal = 0, totalDisc = 0, totalTax = 0;
+  state.cart.forEach(it => {
+    const base = it.qty * it.rate;
+    const discAmt = base * (it.disc || 0) / 100;
+    const taxable = base - discAmt;
+    const taxAmt = taxOn ? taxable * (it.gst || 0) / 100 : 0;
+    subtotal += base; totalDisc += discAmt; totalTax += taxAmt;
   });
-  const billDisc=Number(document.getElementById('billDiscount').value)||0;
-  const preRound=subtotal-totalDisc-billDisc+totalTax;
-  const grandTotal=Math.round(preRound*100)/100;
-  const roundOff=Math.round((grandTotal-preRound)*100)/100;
-  const paid=Number(document.getElementById('paidAmount').value)||0;
-  const due=Math.round((grandTotal-paid)*100)/100;
-  return{subtotal,totalDisc,totalTax,billDisc,grandTotal,roundOff,paid,due};
+  const billDisc = Number(billDiscount.value) || 0;
+  const preRound = subtotal - totalDisc - billDisc + totalTax;
+  const grandTotal = Math.round(preRound * 100) / 100;
+  const roundOff = Math.round((grandTotal - preRound) * 100) / 100;
+  const paid = Number(paidAmount.value) || 0;
+  const due = Math.round((grandTotal - paid) * 100) / 100;
+  return { subtotal, totalDisc, totalTax, billDisc, grandTotal, roundOff, paid, due, taxOn };
 }
-function renderSummary(){
-  const t=computeTotals();
-  document.getElementById('billSummary').innerHTML=`
-    <div class="summary-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
-    <div class="summary-row"><span>Item Discount</span><span>- ${money(t.totalDisc)}</span></div>
-    <div class="summary-row"><span>Bill Discount</span><span>- ${money(t.billDisc)}</span></div>
-    <div class="summary-row"><span>Total Tax</span><span>${money(t.totalTax)}</span></div>
-    <div class="summary-row"><span>Round Off</span><span>${money(t.roundOff)}</span></div>
-    <div class="summary-row total"><span>Grand Total</span><span>${money(t.grandTotal)}</span></div>
-    <div class="summary-row paid"><span>Paid</span><span>${money(t.paid)}</span></div>
-    <div class="summary-row due"><span>Due</span><span>${money(t.due)}</span></div>`;
+function fillFullPaid() {
+  paidAmount.value = computeTotals().grandTotal.toFixed(2);
+  renderSummary();
 }
-document.getElementById('saveBill').onclick=()=>{
-  if(!state.cart.length){alert('Add at least one item');return}
-  const t=computeTotals();
-  const custId=document.getElementById('billCustomer').value;
-  const cust=custId?state.customers.find(c=>c.id===custId):null;
-  state.counter+=1;
-  const invoiceNo=(state.settings.invoicePrefix||'RG-')+String(state.counter).padStart(4,'0');
-  const inv={
-    id:uid(),invoiceNo,
-    date:document.getElementById('billDate').value||todayStr(),
-    createdAt:new Date().toISOString(),
-    customerId:cust?cust.id:null,
-    customerName:cust?cust.name:'Walk-in',
-    customerMobile:cust?cust.mobile:'',
-    customerAddress:cust?cust.address:'',
-    customerGstin:cust?cust.gstin:'',
-    items:state.cart.map(it=>({...it})),
-    subtotal:t.subtotal,itemDiscount:t.totalDisc,billDiscount:t.billDisc,
-    tax:t.totalTax,roundOff:t.roundOff,grandTotal:t.grandTotal,
-    paid:t.paid,due:t.due,paymentMode:document.getElementById('paymentMode').value
+function renderSummary() {
+  const t = computeTotals();
+  billSummary.innerHTML = `
+    <div class="sum-row"><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+    <div class="sum-row"><span>Item Discount</span><span>- ${money(t.totalDisc)}</span></div>
+    <div class="sum-row"><span>Extra Discount</span><span>- ${money(t.billDisc)}</span></div>
+    ${t.taxOn ? `<div class="sum-row"><span>GST / Tax</span><span>${money(t.totalTax)}</span></div>` : ''}
+    <div class="sum-row total"><span>Grand Total</span><span>${money(t.grandTotal)}</span></div>
+    <div class="sum-row paid"><span>Paid</span><span>${money(t.paid)}</span></div>
+    <div class="sum-row due"><span>Balance Due</span><span>${money(t.due)}</span></div>`;
+}
+saveBill.onclick = () => {
+  if (!state.cart.length) { toast('Add at least one item to bill'); return; }
+  const t = computeTotals();
+  const cust = billCustomer.value ? state.customers.find(c => c.id === billCustomer.value) : null;
+  state.counter += 1;
+  const invoiceNo = (state.settings.invoicePrefix || 'RG-') + String(state.counter).padStart(4, '0');
+  const inv = {
+    id: uid(), invoiceNo,
+    date: billDate.value || todayStr(),
+    createdAt: new Date().toISOString(),
+    customerId: cust ? cust.id : null,
+    customerName: cust ? cust.name : 'Walk-in',
+    customerMobile: cust ? cust.mobile : '',
+    customerAddress: cust ? cust.address : '',
+    customerGstin: cust ? cust.gstin : '',
+    taxEnabled: t.taxOn,
+    items: state.cart.map(it => ({ ...it })),
+    subtotal: t.subtotal, itemDiscount: t.totalDisc, billDiscount: t.billDisc,
+    tax: t.totalTax, roundOff: t.roundOff, grandTotal: t.grandTotal,
+    paid: t.paid, due: t.due, paymentMode: paymentMode.value
   };
   state.invoices.push(inv);
   save();
-  state.cart=[];
-  document.getElementById('billDiscount').value=0;
-  document.getElementById('paidAmount').value=0;
-  document.getElementById('productSearch').value='';
-  renderCart();initNewBill();
+  state.cart = []; billDiscount.value = 0; paidAmount.value = 0; productSearch.value = '';
+  initNewBill(); toast('Invoice ' + invoiceNo + ' saved!');
   showBillPreview(inv);
 };
-document.getElementById('clearBill').onclick=()=>{
-  if(!confirm('Clear the current bill?'))return;
-  state.cart=[];document.getElementById('billDiscount').value=0;document.getElementById('paidAmount').value=0;renderCart();
+clearBill.onclick = () => {
+  if (!state.cart.length || confirm('Clear all items from current bill?')) {
+    state.cart = []; billDiscount.value = 0; paidAmount.value = 0; renderCart();
+  }
 };
 
 /* History */
-document.getElementById('historySearch').addEventListener('input',renderHistory);
-function renderHistory(){
-  const q=(document.getElementById('historySearch').value||'').trim().toLowerCase();
-  const list=[...state.invoices].reverse().filter(i=>{
-    if(!q)return true;
-    return (i.invoiceNo||'').toLowerCase().includes(q)||(i.customerName||'').toLowerCase().includes(q)||(i.customerMobile||'').includes(q);
-  });
-  document.getElementById('historyList').innerHTML=list.length?renderBillTable(list):'<div class="empty">No bills found.</div>';
+historySearch.addEventListener('input', renderHistory);
+function renderHistory() {
+  const q = (historySearch.value || '').trim().toLowerCase();
+  const list = [...state.invoices].reverse().filter(i => !q || (i.invoiceNo||'').toLowerCase().includes(q) || (i.customerName||'').toLowerCase().includes(q) || (i.customerMobile||'').includes(q));
+  historyList.innerHTML = list.length ? renderBillTable(list) : '<div class="empty">No matching invoices found.</div>';
 }
 
-/* Bill view / print */
-function buildBillHTML(inv){
-  const s=state.settings;
-  const rows=inv.items.map((it,i)=>{
-    const base=it.qty*it.rate;
-    const discAmt=base*(it.disc||0)/100;
-    const taxable=base-discAmt;
-    const taxAmt=taxable*(it.gst||0)/100;
-    const amt=taxable+taxAmt;
-    return `<tr><td>${i+1}</td><td>${esc(it.name)}</td><td class="num">${it.qty} ${esc(it.unit||'')}</td>
-    <td class="num">${money(it.rate)}</td><td class="num">${it.disc||0}%</td><td class="num">${it.gst||0}%</td><td class="num">${money(amt)}</td></tr>`;
+/* Preview, Print & WhatsApp */
+function buildBillHTML(inv) {
+  const s = state.settings;
+  const taxOn = inv.taxEnabled !== undefined ? inv.taxEnabled : !!s.taxEnabled;
+  const rows = inv.items.map((it, i) => {
+    const base = it.qty * it.rate;
+    const taxable = base - base * (it.disc || 0) / 100;
+    const amt = taxable + (taxOn ? taxable * (it.gst || 0) / 100 : 0);
+    return `<tr><td>${i+1}</td><td>${esc(it.name)}</td><td style="text-align:right">${it.qty} ${esc(it.unit||'')}</td><td style="text-align:right">${money(it.rate)}</td><td style="text-align:right">${it.disc||0}%</td>${taxOn?`<td style="text-align:right">${it.gst||0}%</td>`:''}<td style="text-align:right"><b>${money(amt)}</b></td></tr>`;
   }).join('');
-  return `
-    <h1>${esc(s.businessName||'R Group')}</h1>
-    <div class="header-info">${s.address?esc(s.address)+'<br>':''}${s.mobile?'Mobile: '+esc(s.mobile)+' ':''}${s.email?'| Email: '+esc(s.email):''}${s.gstin?'<br>GSTIN: '+esc(s.gstin):''}</div>
-    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px;border-top:1px solid #ddd;border-bottom:1px solid #ddd;padding:6px 0">
-      <div><b>Invoice:</b> ${esc(inv.invoiceNo)}<br><b>Date:</b> ${esc(inv.date)}</div>
-      <div style="text-align:right"><b>Bill To:</b> ${esc(inv.customerName||'Walk-in')}<br>${inv.customerMobile?esc(inv.customerMobile):''}${inv.customerGstin?'<br>GSTIN: '+esc(inv.customerGstin):''}</div>
+  return `<div class="inv-paper">
+    <div class="inv-top">
+      <div><h2>${esc(s.businessName || 'R Group')}</h2><div style="font-size:11.5px;color:#475569;margin-top:3px">${s.address?esc(s.address)+'<br>':''}${s.mobile?'Ph: '+esc(s.mobile)+' ':''}${s.email?'| '+esc(s.email):''}${s.gstin?'<br><b>GSTIN:</b> '+esc(s.gstin):''}</div></div>
+      <div style="text-align:right"><b>INVOICE</b><br><b>${esc(inv.invoiceNo)}</b><br>Date: ${esc(inv.date)}</div>
     </div>
-    <table><thead><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Disc</th><th class="num">GST</th><th class="num">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="totals">
-      <div class="row"><span>Subtotal</span><span>${money(inv.subtotal)}</span></div>
-      <div class="row"><span>Item Discount</span><span>- ${money(inv.itemDiscount)}</span></div>
-      <div class="row"><span>Bill Discount</span><span>- ${money(inv.billDiscount)}</span></div>
-      <div class="row"><span>Tax</span><span>${money(inv.tax)}</span></div>
-      <div class="row"><span>Round Off</span><span>${money(inv.roundOff)}</span></div>
-      <div class="row grand"><span>Grand Total</span><span>${money(inv.grandTotal)}</span></div>
-      <div class="row"><span>Paid (${esc(inv.paymentMode||'')})</span><span>${money(inv.paid)}</span></div>
-      <div class="row"><span><b>Due</b></span><span><b>${money(inv.due)}</b></span></div>
+    <div style="margin-bottom:10px;font-size:12px"><b>Bill To:</b> ${esc(inv.customerName || 'Walk-in')}${inv.customerMobile ? ' • ' + esc(inv.customerMobile) : ''}${inv.customerGstin ? '<br>GSTIN: ' + esc(inv.customerGstin) : ''}</div>
+    <table><thead><tr><th>#</th><th>Item</th><th style="text-align:right">Qty</th><th style="text-align:right">Rate</th><th style="text-align:right">Disc</th>${taxOn?'<th style="text-align:right">GST</th>':''}<th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="inv-totals">
+      <div><span>Subtotal</span><span>${money(inv.subtotal)}</span></div>
+      <div><span>Discount</span><span>- ${money((inv.itemDiscount||0) + (inv.billDiscount||0))}</span></div>
+      ${taxOn ? `<div><span>GST / Tax</span><span>${money(inv.tax)}</span></div>` : ''}
+      <div class="grand"><span>Grand Total</span><span>${money(inv.grandTotal)}</span></div>
+      <div><span>Paid (${esc(inv.paymentMode||'')})</span><span>${money(inv.paid)}</span></div>
+      <div><span><b>Balance Due</b></span><span><b>${money(inv.due)}</b></span></div>
     </div>
-    <div style="margin-top:14px;font-size:12px;color:#555">${esc(s.terms||'')}</div>`;
+    <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e2e8f0;font-size:11.5px;color:#64748b;text-align:center">${esc(s.terms || '')}</div>
+  </div>`;
 }
-function viewBill(id){
-  const inv=state.invoices.find(i=>i.id===id);if(!inv)return;
-  window._currentBill=inv;
-  document.getElementById('billPreviewContent').innerHTML=buildBillHTML(inv);
-  document.getElementById('billPrint').innerHTML=buildBillHTML(inv);
-  document.getElementById('billModal').classList.add('show');
+function viewBill(id) {
+  const inv = state.invoices.find(i => i.id === id); if (!inv) return;
+  showBillPreview(inv);
 }
-function showBillPreview(inv){
-  window._currentBill=inv;
-  document.getElementById('billPreviewContent').innerHTML=buildBillHTML(inv);
-  document.getElementById('billPrint').innerHTML=buildBillHTML(inv);
-  document.getElementById('billModal').classList.add('show');
+function showBillPreview(inv) {
+  window._currentBill = inv;
+  billPreviewContent.innerHTML = buildBillHTML(inv);
+  billPrint.innerHTML = buildBillHTML(inv);
+  billModal.classList.add('show');
 }
-function printBill(){
-  if(!window._currentBill)return;
-  document.getElementById('billPrint').innerHTML=buildBillHTML(window._currentBill);
-  window.print();
-}
-function shareWhatsApp(){
-  if(!window._currentBill)return;
-  const inv=window._currentBill,s=state.settings;
-  let text=`*${s.businessName||'R Group'}*\nInvoice: ${inv.invoiceNo}\nDate: ${inv.date}\nCustomer: ${inv.customerName||'Walk-in'}\n\n`;
-  inv.items.forEach(it=>{
-    const base=it.qty*it.rate;
-    const amt=base-base*(it.disc||0)/100;
-    const amtWithTax=amt+amt*(it.gst||0)/100;
-    text+=`- ${it.name} x ${it.qty} @ ${money(it.rate)} = ${money(amtWithTax)}\n`;
+function printBill() { if (window._currentBill) { billPrint.innerHTML = buildBillHTML(window._currentBill); window.print(); } }
+function shareWhatsApp() {
+  if (!window._currentBill) return;
+  const inv = window._currentBill, s = state.settings;
+  let text = `*${s.businessName || 'R Group'}*\nInvoice: ${inv.invoiceNo}\nDate: ${inv.date}\nCustomer: ${inv.customerName || 'Walk-in'}\n\n`;
+  inv.items.forEach(it => {
+    const base = it.qty * it.rate;
+    const taxable = base - base * (it.disc || 0) / 100;
+    const amt = taxable + (inv.taxEnabled ? taxable * (it.gst || 0) / 100 : 0);
+    text += `• ${it.name} x ${it.qty} @ ${money(it.rate)} = ${money(amt)}\n`;
   });
-  text+=`\nSubtotal: ${money(inv.subtotal)}\nDiscount: ${money(inv.itemDiscount+inv.billDiscount)}\nTax: ${money(inv.tax)}\n*Grand Total: ${money(inv.grandTotal)}*\nPaid: ${money(inv.paid)}\nDue: ${money(inv.due)}\n\n${s.terms||''}`;
-  const phone=(inv.customerMobile||'').replace(/\D/g,'');
-  const url=phone?`https://wa.me/91${phone}?text=${encodeURIComponent(text)}`:`https://wa.me/?text=${encodeURIComponent(text)}`;
-  window.open(url,'_blank');
+  text += `\n*Grand Total: ${money(inv.grandTotal)}*\nPaid: ${money(inv.paid)}\nBalance Due: ${money(inv.due)}\n\n${s.terms || ''}`;
+  const phone = (inv.customerMobile || '').replace(/\D/g, '');
+  const url = phone ? `https://wa.me/91${phone}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank');
 }
 
-/* Settings */
-function loadSettings(){
-  const s=state.settings;
-  document.getElementById('setBusinessName').value=s.businessName||'';
-  document.getElementById('setMobile').value=s.mobile||'';
-  document.getElementById('setAddress').value=s.address||'';
-  document.getElementById('setEmail').value=s.email||'';
-  document.getElementById('setGstin').value=s.gstin||'';
-  document.getElementById('setInvoicePrefix').value=s.invoicePrefix||'RG-';
-  document.getElementById('setTaxEnabled').checked=!!s.taxEnabled;
-  document.getElementById('setTerms').value=s.terms||'';
+/* Settings & Backup */
+function loadSettings() {
+  const s = state.settings;
+  setBusinessName.value = s.businessName || ''; setMobile.value = s.mobile || '';
+  setAddress.value = s.address || ''; setEmail.value = s.email || '';
+  setGstin.value = s.gstin || ''; setInvoicePrefix.value = s.invoicePrefix || 'RG-';
+  setTaxEnabled.checked = !!s.taxEnabled; setTerms.value = s.terms || '';
 }
-function saveSettings(){
-  state.settings={
+function saveSettings() {
+  state.settings = {
     ...state.settings,
-    businessName:document.getElementById('setBusinessName').value.trim()||'R Group',
-    mobile:document.getElementById('setMobile').value.trim(),
-    address:document.getElementById('setAddress').value.trim(),
-    email:document.getElementById('setEmail').value.trim(),
-    gstin:document.getElementById('setGstin').value.trim(),
-    invoicePrefix:document.getElementById('setInvoicePrefix').value.trim()||'RG-',
-    taxEnabled:document.getElementById('setTaxEnabled').checked,
-    terms:document.getElementById('setTerms').value.trim()
+    businessName: setBusinessName.value.trim() || 'R Group',
+    mobile: setMobile.value.trim(), address: setAddress.value.trim(),
+    email: setEmail.value.trim(), gstin: setGstin.value.trim(),
+    invoicePrefix: setInvoicePrefix.value.trim() || 'RG-',
+    taxEnabled: setTaxEnabled.checked, terms: setTerms.value.trim()
   };
-  save();alert('Settings saved!');initNewBill();
+  save(); renderDashboard(); toast('Settings updated!');
+}
+function exportBackup() {
+  const data = JSON.stringify({ products: state.products, customers: state.customers, invoices: state.invoices, settings: state.settings, counter: state.counter }, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = `r-group-backup-${todayStr()}.json`;
+  a.click(); toast('Backup downloaded');
+}
+function importBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.products) state.products = d.products;
+      if (d.customers) state.customers = d.customers;
+      if (d.invoices) state.invoices = d.invoices;
+      if (d.settings) state.settings = d.settings;
+      if (typeof d.counter === 'number') state.counter = d.counter;
+      save(); renderDashboard(); toast('Backup restored!');
+    } catch (err) { toast('Invalid backup file'); }
+  };
+  reader.readAsText(file);
 }
 
 /* Init */
+applyTheme();
 renderDashboard();
 initNewBill();
 </script>
