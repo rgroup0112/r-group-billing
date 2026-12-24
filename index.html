@@ -12,17 +12,17 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
-      --primary: #1e3a8a;
-      --primary-light: #3b82f6;
-      --accent: #0f766e;
-      --danger: #dc2626;
+      --primary: #111111;
+      --primary-light: #333333;
+      --accent: #111111;
+      --danger: #111111;
       --success: #16a34a;
-      --warning: #d97706;
+      --warning: #333333;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --muted: #555555;
+      --border: #d4d4d8;
       --radius: 14px;
     }
 
@@ -43,7 +43,7 @@
 
     /* Header */
     .app-header {
-      background: linear-gradient(135deg, #1e3a8a, #0f766e);
+      background: #111111;
       color: #fff;
       padding: 14px 16px;
       display: flex;
@@ -52,7 +52,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
     }
 
     .brand-row {
@@ -70,6 +70,7 @@
       object-fit: contain;
       padding: 2px;
       flex-shrink: 0;
+      filter: grayscale(100%);
     }
 
     .brand-text h1 {
@@ -92,7 +93,7 @@
     }
 
     .icon-btn {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.18);
       border: none;
       color: #fff;
       width: 38px;
@@ -139,7 +140,7 @@
     }
 
     .btn-primary {
-      background: var(--primary);
+      background: #111111;
       color: #fff;
     }
 
@@ -154,7 +155,7 @@
     }
 
     .btn-danger {
-      background: var(--danger);
+      background: #111111;
       color: #fff;
     }
 
@@ -208,24 +209,12 @@
     }
 
     .customer-card:hover {
-      border-color: var(--primary-light);
+      border-color: #111111;
     }
 
     .cust-info {
       flex: 1;
       min-width: 0;
-    }
-
-    .cust-greeting-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-      background: #f0fdfa;
-      border: 1px solid #ccfbf1;
-      padding: 1px 7px;
-      border-radius: 99px;
-      margin-bottom: 4px;
     }
 
     .cust-line-name {
@@ -249,7 +238,7 @@
     .dues-badge {
       font-size: 14px;
       font-weight: 700;
-      color: var(--danger);
+      color: #111111;
     }
 
     .dues-badge.clear {
@@ -319,7 +308,7 @@
     }
 
     .form-control:focus {
-      border-color: var(--primary);
+      border-color: #111111;
     }
 
     /* Item Row in Builder */
@@ -340,8 +329,8 @@
     }
 
     .remove-item-btn {
-      background: #fee2e2;
-      color: var(--danger);
+      background: #e5e7eb;
+      color: #111111;
       border: none;
       width: 32px;
       height: 32px;
@@ -394,8 +383,8 @@
     }
 
     .pill-due {
-      background: #fee2e2;
-      color: #991b1b;
+      background: #e5e7eb;
+      color: #111111;
     }
 
     /* Modal */
@@ -446,9 +435,9 @@
       cursor: pointer;
     }
 
-    /* UNIQUE INVOICE DESIGN (For PNG Export) */
+    /* BLACK & WHITE UNIQUE INVOICE DESIGN (For PNG Export) */
     .invoice-wrapper {
-      background: #cbd5e1;
+      background: #d4d4d8;
       padding: 10px;
       border-radius: 12px;
       overflow-x: auto;
@@ -459,17 +448,17 @@
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      border-radius: 6px;
+      border-radius: 4px;
       overflow: hidden;
-      border: 2px solid #1e3a8a;
+      border: 2px solid #000000;
       position: relative;
-      color: #0f172a;
+      color: #000000;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     }
 
     .inv-top-stripe {
-      height: 8px;
-      background: linear-gradient(90deg, #1e3a8a 0%, #0f766e 50%, #f59e0b 100%);
+      height: 6px;
+      background: #000000;
     }
 
     .inv-header {
@@ -477,19 +466,20 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      border-bottom: 2px solid #1e3a8a;
-      background: #f8fafc;
+      border-bottom: 2px solid #000000;
+      background: #ffffff;
     }
 
     .inv-logo {
       width: 62px;
       height: 62px;
       object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      border: 1.5px solid #000000;
       background: #fff;
       padding: 3px;
       flex-shrink: 0;
+      filter: grayscale(100%);
     }
 
     .inv-company {
@@ -499,13 +489,13 @@
     .inv-company h2 {
       font-size: 19px;
       font-weight: 800;
-      color: #1e3a8a;
+      color: #000000;
       line-height: 1.2;
     }
 
     .inv-company p {
       font-size: 12px;
-      color: #334155;
+      color: #222222;
       line-height: 1.35;
       margin-top: 2px;
     }
@@ -515,8 +505,8 @@
       justify-content: space-between;
       align-items: flex-start;
       padding: 12px 16px;
-      background: #eff6ff;
-      border-bottom: 1px solid #bfdbfe;
+      background: #f5f5f5;
+      border-bottom: 1.5px solid #000000;
       gap: 10px;
     }
 
@@ -524,36 +514,29 @@
       flex: 1;
     }
 
-    .inv-greeting {
-      font-size: 13px;
-      font-weight: 700;
-      color: #0f766e;
-      margin-bottom: 3px;
-    }
-
     .inv-cust-name {
       font-size: 15px;
       font-weight: 700;
-      color: #0f172a;
+      color: #000000;
       line-height: 1.35;
     }
 
     .inv-cust-addr {
       font-size: 13px;
       font-weight: 500;
-      color: #334155;
+      color: #222222;
       line-height: 1.35;
     }
 
     .inv-bill-info {
       text-align: right;
       font-size: 12.5px;
-      color: #1e293b;
+      color: #000000;
       flex-shrink: 0;
     }
 
     .inv-bill-info strong {
-      color: #1e3a8a;
+      color: #000000;
     }
 
     /* Watermark Area */
@@ -572,6 +555,7 @@
       height: 210px;
       object-fit: contain;
       opacity: 0.08;
+      filter: grayscale(100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -585,8 +569,8 @@
     }
 
     .inv-table th {
-      background: #1e3a8a;
-      color: #fff;
+      background: #000000;
+      color: #ffffff;
       padding: 7px 6px;
       font-weight: 600;
       text-align: left;
@@ -599,15 +583,16 @@
 
     .inv-table td {
       padding: 7px 6px;
-      border-bottom: 1px dashed #cbd5e1;
+      border-bottom: 1px dashed #666666;
       font-weight: 500;
+      color: #000000;
     }
 
     .inv-summary {
       position: relative;
       z-index: 1;
       margin-top: 12px;
-      border-top: 2px solid #1e3a8a;
+      border-top: 2px solid #000000;
       padding-top: 8px;
       font-size: 13.5px;
     }
@@ -619,13 +604,13 @@
     }
 
     .inv-prev-dues-box {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
+      background: #f5f5f5;
+      border: 1px solid #000000;
+      border-radius: 4px;
       padding: 7px 10px;
       margin: 8px 0;
       font-size: 12.5px;
-      color: #991b1b;
+      color: #000000;
     }
 
     .inv-prev-dues-box .due-title {
@@ -636,24 +621,24 @@
     .inv-grand-total {
       display: flex;
       justify-content: space-between;
-      background: #1e3a8a;
-      color: #fff;
+      background: #000000;
+      color: #ffffff;
       padding: 9px 12px;
-      border-radius: 6px;
+      border-radius: 4px;
       font-size: 16px;
       font-weight: 800;
       margin-top: 8px;
     }
 
     .inv-footer {
-      background: #f8fafc;
-      border-top: 1px solid #e2e8f0;
+      background: #f5f5f5;
+      border-top: 1.5px solid #000000;
       padding: 8px 16px;
       display: flex;
-      justify-content: space-between;
+      justify-content: flex-end;
       align-items: center;
       font-size: 11px;
-      color: #475569;
+      color: #000000;
     }
   </style>
 </head>
@@ -691,7 +676,6 @@
       <div class="back-bar">
         <button class="btn btn-outline" style="padding:8px 12px;" onclick="showView('viewHome')">← वापस</button>
         <div style="flex:1;">
-          <div id="dashGreeting" class="cust-greeting-tag">अस्सलाम अलैकुम</div>
           <div id="dashName" class="cust-line-name">नाम: हैदर भाई</div>
           <div id="dashAddr" class="cust-line-addr">पता: चेनारी, बिहार</div>
         </div>
@@ -699,11 +683,11 @@
 
       <div class="summary-grid">
         <div class="stat-box">
-          <div id="dashTotalBills" class="val" style="color:var(--primary);">0</div>
+          <div id="dashTotalBills" class="val" style="color:#111111;">0</div>
           <div class="lbl">कुल बिल</div>
         </div>
         <div class="stat-box">
-          <div id="dashPendingDues" class="val" style="color:var(--danger);">₹0</div>
+          <div id="dashPendingDues" class="val" style="color:#111111;">₹0</div>
           <div class="lbl">कुल पिछला बाकी</div>
         </div>
       </div>
@@ -730,7 +714,6 @@
       <div class="card">
         <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:10px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid var(--border);">
           <div>
-            <div id="bGreeting" style="color:var(--accent); font-weight:700; font-size:12px;"></div>
             <div id="bCustName" style="font-weight:700;"></div>
             <div id="bCustAddr" style="color:var(--muted); font-size:12px;"></div>
           </div>
@@ -742,7 +725,7 @@
 
         <div class="section-title">
           <span>सामान का विवरण</span>
-          <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="addItemRow()">+ सामान जोड़ें</button>
+          <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="addItemRow(true)">+ सामान जोड़ें</button>
         </div>
 
         <div style="display:grid; grid-template-columns:2fr 0.8fr 1fr auto; gap:6px; font-size:11px; color:var(--muted); margin-bottom:4px; padding:0 2px;">
@@ -753,17 +736,20 @@
         </div>
 
         <div id="itemsContainer"></div>
+        <p style="font-size:11.5px; color:var(--muted); margin-top:4px;">
+          टिप: नाम, मात्रा या रेट लिखकर <strong>Enter</strong> दबाएं — अगली लाइन अपने आप खुल जाएगी।
+        </p>
 
         <div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:14px;">
           <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
             <span>आज के सामान का कुल:</span>
             <strong id="bSubtotal">₹0</strong>
           </div>
-          <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:var(--danger); margin-bottom:6px;">
+          <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:#111111; margin-bottom:6px;">
             <span>पिछला बाकी (ऑटोमेटिक जुड़ेगा):</span>
             <strong id="bPrevDueAmt">₹0</strong>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:var(--primary); margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#111111; margin-bottom:10px;">
             <span>कुल देय राशि (Total):</span>
             <span id="bGrandTotal">₹0</span>
           </div>
@@ -802,7 +788,6 @@
 
           <div class="inv-meta-bar">
             <div class="inv-customer-box">
-              <div id="invGreeting" class="inv-greeting">अस्सलाम अलैकुम</div>
               <div id="invCustName" class="inv-cust-name">नाम: हैदर भाई</div>
               <div id="invCustAddr" class="inv-cust-addr">पता: चेनारी, बिहार</div>
             </div>
@@ -844,11 +829,11 @@
                 <span id="invGrandTotal">₹0</span>
               </div>
 
-              <div class="inv-sum-row" style="margin-top:8px; color:#166534;">
+              <div class="inv-sum-row" style="margin-top:8px; color:#000000;">
                 <span>इस बिल में जमा:</span>
                 <strong id="invPaid">₹0</strong>
               </div>
-              <div class="inv-sum-row" style="color:#dc2626; font-weight:700;">
+              <div class="inv-sum-row" style="color:#000000; font-weight:800;">
                 <span>शेष बाकी राशि:</span>
                 <strong id="invBalance">₹0</strong>
               </div>
@@ -856,7 +841,6 @@
           </div>
 
           <div class="inv-footer">
-            <span>धन्यवाद! फिर पधारें</span>
             <span>कंप्यूटर जनरेटेड बिल</span>
           </div>
         </div>
@@ -909,13 +893,6 @@
         <button class="close-btn" onclick="closeModal('addCustomerModal')">×</button>
       </div>
       <div class="form-group">
-        <label>अभिवादन चुनें</label>
-        <select id="newCustGreeting" class="form-control">
-          <option value="अस्सलाम अलैकुम">अस्सलाम अलैकुम</option>
-          <option value="नमस्ते">नमस्ते</option>
-        </select>
-      </div>
-      <div class="form-group">
         <label>ग्राहक का नाम (जैसे: राजेश भाई)</label>
         <input type="text" id="newCustName" class="form-control" placeholder="नाम लिखें..." />
       </div>
@@ -944,16 +921,16 @@
   </div>
 
   <script>
-    // Default SVG Logo (used until user uploads their own)
+    // Default SVG Logo (Black & White)
     const DEFAULT_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-        <rect width="120" height="120" rx="22" fill="#1e3a8a"/>
-        <circle cx="60" cy="60" r="44" fill="none" stroke="#f59e0b" stroke-width="5"/>
+        <rect width="120" height="120" rx="22" fill="#111111"/>
+        <circle cx="60" cy="60" r="44" fill="none" stroke="#ffffff" stroke-width="5"/>
         <text x="60" y="72" font-size="44" font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff" text-anchor="middle">B</text>
       </svg>`
     );
 
-    const STORAGE_KEY = 'hindi_billing_app_v2';
+    const STORAGE_KEY = 'hindi_billing_app_bw_v1';
 
     const DEFAULT_DATA = {
       company: {
@@ -963,10 +940,10 @@
         logo: DEFAULT_LOGO
       },
       customers: [
-        { id: 'c1', greeting: 'अस्सलाम अलैकुम', name: 'हैदर भाई', address: 'चेनारी, बिहार' },
-        { id: 'c2', greeting: 'नमस्ते', name: 'पप्पू भाई', address: 'विंध्याचल, यूपी' },
-        { id: 'c3', greeting: 'अस्सलाम अलैकुम', name: 'इमरान भाई', address: 'कुदरा, बिहार' },
-        { id: 'c4', greeting: 'नमस्ते', name: 'अमरजीत भाई', address: 'कुदरा, बिहार' }
+        { id: 'c1', name: 'हैदर भाई', address: 'चेनारी, बिहार' },
+        { id: 'c2', name: 'पप्पू भाई', address: 'विंध्याचल, यूपी' },
+        { id: 'c3', name: 'इमरान भाई', address: 'कुदरा, बिहार' },
+        { id: 'c4', name: 'अमरजीत भाई', address: 'कुदरा, बिहार' }
       ],
       bills: [],
       nextBillSeq: 1
@@ -1049,7 +1026,6 @@
         card.onclick = () => openCustomer(c.id);
         card.innerHTML = `
           <div class="cust-info">
-            <div class="cust-greeting-tag">${c.greeting}</div>
             <div class="cust-line-name">नाम: ${c.name}</div>
             <div class="cust-line-addr">पता: ${c.address}</div>
           </div>
@@ -1067,7 +1043,6 @@
       const c = appData.customers.find(x => x.id === custId);
       if (!c) return;
 
-      document.getElementById('dashGreeting').textContent = c.greeting;
       document.getElementById('dashName').textContent = 'नाम: ' + c.name;
       document.getElementById('dashAddr').textContent = 'पता: ' + c.address;
 
@@ -1109,7 +1084,6 @@
       const c = appData.customers.find(x => x.id === currentCustomerId);
       if (!c) return;
 
-      document.getElementById('bGreeting').textContent = c.greeting;
       document.getElementById('bCustName').textContent = 'नाम: ' + c.name;
       document.getElementById('bCustAddr').textContent = 'पता: ' + c.address;
       document.getElementById('bBillNo').textContent = padBillNo(appData.nextBillSeq);
@@ -1118,23 +1092,41 @@
 
       const itemsContainer = document.getElementById('itemsContainer');
       itemsContainer.innerHTML = '';
-      addItemRow();
+      addItemRow(true);
 
       updateBillTotals();
       showView('viewBillBuilder');
     }
 
-    function addItemRow() {
+    function addItemRow(focusName = false) {
       const container = document.getElementById('itemsContainer');
       const div = document.createElement('div');
       div.className = 'item-row';
       div.innerHTML = `
         <input type="text" placeholder="जैसे: सीमेंट / सामान" class="item-name" />
-        <input type="number" placeholder="मात्रा" class="item-qty" value="1" min="0" step="any" oninput="updateBillTotals()" />
-        <input type="number" placeholder="रेट" class="item-rate" value="0" min="0" step="any" oninput="updateBillTotals()" />
-        <button class="remove-item-btn" onclick="this.parentElement.remove(); updateBillTotals();">×</button>
+        <input type="number" placeholder="मात्रा" class="item-qty" min="0" step="any" oninput="updateBillTotals()" />
+        <input type="number" placeholder="रेट" class="item-rate" min="0" step="any" oninput="updateBillTotals()" />
+        <button type="button" class="remove-item-btn" onclick="this.parentElement.remove(); updateBillTotals();">×</button>
       `;
       container.appendChild(div);
+
+      const nameInput = div.querySelector('.item-name');
+      const qtyInput = div.querySelector('.item-qty');
+      const rateInput = div.querySelector('.item-rate');
+
+      // Enter दबाने पर अगली लाइन पर जाएं
+      [nameInput, qtyInput, rateInput].forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addItemRow(true);
+          }
+        });
+      });
+
+      if (focusName) {
+        setTimeout(() => nameInput.focus(), 10);
+      }
     }
 
     function getBuilderItems() {
@@ -1220,7 +1212,6 @@
       document.getElementById('invCompPhone').textContent = 'मो: ' + appData.company.phone;
       document.getElementById('invCompAddr').textContent = 'पता: ' + appData.company.address;
 
-      document.getElementById('invGreeting').textContent = c.greeting;
       document.getElementById('invCustName').textContent = 'नाम: ' + c.name;
       document.getElementById('invCustAddr').textContent = 'पता: ' + c.address;
       document.getElementById('invBillNo').textContent = b.billNo;
@@ -1284,7 +1275,7 @@
       const c = appData.customers.find(x => x.id === b.customerId);
       const canvas = await generateInvoiceCanvas();
 
-      const msgText = `${c.greeting}\nनाम: ${c.name}\nपता: ${c.address}\nबिल नं: ${b.billNo}\nतारीख: ${b.date}\nकृपया अपना बिल देखें। धन्यवाद!`;
+      const msgText = `नाम: ${c.name}\nपता: ${c.address}\nबिल नं: ${b.billNo}\nतारीख: ${b.date}`;
 
       canvas.toBlob(async (blob) => {
         const file = new File([blob], `Bill_${b.billNo}.png`, { type: 'image/png' });
@@ -1298,7 +1289,6 @@
             return;
           } catch (e) {}
         }
-        // Fallback: Download PNG and open WhatsApp text
         const link = document.createElement('a');
         link.download = `Bill_${b.billNo}.png`;
         link.href = canvas.toDataURL('image/png');
@@ -1368,7 +1358,6 @@
     }
 
     function addCustomer() {
-      const greeting = document.getElementById('newCustGreeting').value;
       const name = document.getElementById('newCustName').value.trim();
       const address = document.getElementById('newCustAddr').value.trim();
       if (!name || !address) {
@@ -1377,7 +1366,6 @@
       }
       appData.customers.push({
         id: 'c_' + Date.now(),
-        greeting,
         name,
         address
       });
