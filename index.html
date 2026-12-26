@@ -947,6 +947,13 @@
       goPage('pageBillPreview');
     }
 
+    function normalizePhone(raw) {
+      const d = String(raw || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d.length === 10) return '91' + d;
+      return d;
+    }
+
     async function captureBillData() {
       const canvas = await html2canvas(document.getElementById('invoiceCapture'), { scale: 2, backgroundColor: '#fff' });
       const dataUrl = canvas.toDataURL('image/png');
@@ -957,29 +964,43 @@
     }
 
     async function downloadBillPNG() {
-      const { file, fileName } = await captureBillData();
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url; a.download = fileName;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('PNG डाउनलोड हुआ');
+      const { file, fileName, dataUrl } = await captureBillData();
+      const capFs = window.Capacitor?.Plugins?.Filesystem;
+      try {
+        if (capFs) {
+          await capFs.writeFile({ path: fileName, data: dataUrl.split(',')[1], directory: 'DOCUMENTS' });
+          showToast('PNG सेव हुआ');
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast('PNG डाउनलोड हुआ');
+      } catch (e) {
+        const a = document.createElement('a');
+        a.href = dataUrl; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast('PNG डाउनलोड हुआ');
+      }
     }
 
-    // सिर्फ़ PNG शेयर — कोई टेक्स्ट/मैसेज नहीं
     async function shareBillPNGOnly() {
+      const b = appData.bills.find(x => x.id === currentBillId);
+      const c = b ? appData.customers.find(x => x.id === b.customerId) : null;
+      const phone = normalizePhone(c?.phone);
+
       const { file, fileName, dataUrl } = await captureBillData();
       const capShare = window.Capacitor?.Plugins?.Share;
       const capFs = window.Capacitor?.Plugins?.Filesystem;
 
       try {
         if (capShare && capFs) {
-          const base64 = dataUrl.split(',')[1];
-          const saved = await capFs.writeFile({
-            path: fileName,
-            data: base64,
-            directory: 'CACHE'
-          });
+          const saved = await capFs.writeFile({ path: fileName, data: dataUrl.split(',')[1], directory: 'CACHE' });
           await capShare.share({ files: [saved.uri] });
           return;
         }
@@ -996,18 +1017,12 @@
         if (e?.name === 'AbortError') return;
       }
 
-      // फ़ॉलबैक: PNG डाउनलोड + WhatsApp intent (बिना टेक्स्ट के)
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url; a.download = fileName;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-      showToast('PNG सेव हुआ — WhatsApp खुल रहा है');
-      if (/android/i.test(navigator.userAgent)) {
-        setTimeout(() => {
-          location.href = 'intent://send#Intent;scheme=smsto;package=com.whatsapp;end';
-        }, 450);
+      // डाउनलोड + डायरेक्ट WhatsApp चैट (बिना किसी टेक्स्ट के)
+      await downloadBillPNG();
+      if (phone) {
+        location.href = `whatsapp://send?phone=${phone}`;
+      } else if (/android/i.test(navigator.userAgent)) {
+        location.href = 'whatsapp://send';
       }
     }
 
