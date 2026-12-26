@@ -48,7 +48,7 @@ jobs:
       - name: Setup Capacitor Android (Live URL Auto-Update)
         run: |
           npm init -y
-          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/share@6 @capacitor/filesystem@6 sharp
           cat <<'EOF' > capacitor.config.json
           {
             "appId": "com.rgroup.billing",
@@ -74,7 +74,6 @@ jobs:
               process.exit(0);
             }
             const resRoot = "android/app/src/main/res";
-            // Remove adaptive anydpi overrides that shrink/mask legacy icons
             for (const entry of fs.readdirSync(resRoot)) {
               if (entry.startsWith("mipmap-anydpi")) {
                 fs.rmSync(path.join(resRoot, entry), { recursive: true, force: true });
@@ -91,7 +90,6 @@ jobs:
               for (const [dir, px] of Object.entries(sizes)) {
                 const outDir = path.join(resRoot, dir);
                 fs.mkdirSync(outDir, { recursive: true });
-                // Crop center square if needed, then fill full canvas with zero padding
                 const meta = await sharp(src).metadata();
                 const side = Math.min(meta.width || px, meta.height || px);
                 const left = Math.max(0, Math.floor(((meta.width || side) - side) / 2));
