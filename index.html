@@ -655,7 +655,17 @@
   <div id="expenseModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header"><h3>आज का नया खर्च</h3><button class="close-btn" onclick="closeModal('expenseModal')">×</button></div>
-      <div class="form-group"><label>विवरण</label><input type="text" id="expNote" class="form-control" /></div>
+      <div class="form-group">
+        <label>कैटेगरी चुनें (Extra खर्च)</label>
+        <div class="filter-row" style="padding-top:4px;flex-wrap:wrap;" id="expCatRow">
+          <button type="button" class="chip active" data-cat="ट्रैवल" onclick="selectExpCat(this)">🚗 ट्रैवल</button>
+          <button type="button" class="chip" data-cat="मोबाइल" onclick="selectExpCat(this)">📱 मोबाइल</button>
+          <button type="button" class="chip" data-cat="घर" onclick="selectExpCat(this)">🏠 घर</button>
+          <button type="button" class="chip" data-cat="अन्य" onclick="selectExpCat(this)">📝 अन्य</button>
+        </div>
+        <input type="hidden" id="expCatVal" value="ट्रैवल" />
+      </div>
+      <div class="form-group"><label>विवरण (वैकल्पिक)</label><input type="text" id="expNote" class="form-control" placeholder="जैसे: रिचार्ज, पेट्रोल, राशन..." /></div>
       <div class="form-group"><label>राशि (₹)</label><input type="number" id="expAmt" class="form-control" min="0" /></div>
       <button class="btn btn-success btn-block" onclick="saveExpense()">सेव करें</button>
     </div>
@@ -762,15 +772,16 @@
           if (/^[A-Za-z]+$/.test(w)) { parts[idx] = await transliterateWord(w); nameInp.value = parts.join(' '); }
         });
       }
+      if (!history.state || !history.state.rgAnchor) {
+        history.replaceState({ page: 'pageHome', rgAnchor: true }, '');
+      }
       const capApp = window.Capacitor?.Plugins?.App;
       if (capApp && typeof capApp.addListener === 'function') {
         capApp.addListener('backButton', () => {
-          const openOverlay = document.querySelector('.dp-overlay.active');
-          if (openOverlay) { openOverlay.classList.remove('active'); return; }
-          const openModal = document.querySelector('.modal-overlay.active');
-          if (openModal) { openModal.classList.remove('active'); return; }
-          if (pageHistory.length > 1) appBack();
-          else capApp.minimizeApp?.();
+          const handled = handleAppBackPress();
+          if (!handled && typeof capApp.minimizeApp === 'function') {
+            capApp.minimizeApp();
+          }
         });
       }
     });
@@ -783,9 +794,9 @@
     function normalizePhone(raw) { const d = String(raw || '').replace(/\D/g, ''); if (!d) return ''; return d.length === 10 ? '91' + d : d; }
     function saveData() { window.appData = appData; localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); renderAll(); }
 
-    function openLogoDP() { document.getElementById('dpLogoOverlay').classList.add('active'); history.pushState({ overlay: 'dpLogoOverlay' }, ''); }
+    function openLogoDP() { document.getElementById('dpLogoOverlay').classList.add('active'); }
     function closeOverlay(id) { document.getElementById(id).classList.remove('active'); }
-    function openModal(id) { document.getElementById(id).classList.add('active'); history.pushState({ modal: id }, ''); }
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
     function openContextSettings() {
@@ -844,10 +855,32 @@
       if (pageHistory.length > 1) { pageHistory.pop(); goPage(pageHistory[pageHistory.length - 1], true); }
       else goPage('pageHome', true);
     }
+    function handleAppBackPress() {
+      const openOverlay = document.querySelector('.dp-overlay.active');
+      if (openOverlay) { openOverlay.classList.remove('active'); return true; }
+      const openModal = document.querySelector('.modal-overlay.active');
+      if (openModal) { openModal.classList.remove('active'); return true; }
+      if (pageHistory.length > 1) {
+        pageHistory.pop();
+        const prevPage = pageHistory[pageHistory.length - 1] || 'pageHome';
+        goPage(prevPage, true);
+        return true;
+      }
+      if (activePage !== 'pageHome') {
+        pageHistory.length = 0;
+        pageHistory.push('pageHome');
+        goPage('pageHome', true);
+        return true;
+      }
+      return false;
+    }
     window.addEventListener('popstate', () => {
-      const openModals = document.querySelectorAll('.modal-overlay.active, .dp-overlay.active');
-      if (openModals.length) { openModals.forEach(m => m.classList.remove('active')); return; }
-      if (pageHistory.length > 1) { pageHistory.pop(); goPage(pageHistory[pageHistory.length - 1], true); }
+      const handled = handleAppBackPress();
+      if (handled) {
+        history.pushState({ page: activePage, rgGuard: true }, '');
+      } else if (window.Capacitor?.Plugins?.App?.minimizeApp) {
+        window.Capacitor.Plugins.App.minimizeApp();
+      }
     });
 
     function handleFabClick() {
@@ -1140,11 +1173,25 @@
       appData.customers = appData.customers.filter(x => x.id !== editingCustId); saveData(); closeModal('customerModal'); goPage('pageCustomers'); showToast('ग्राहक हटाया गया');
     }
 
-    function openExpenseModal() { document.getElementById('expNote').value = ''; document.getElementById('expAmt').value = ''; openModal('expenseModal'); }
+    function selectExpCat(btn) {
+      document.querySelectorAll('#expCatRow .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('expCatVal').value = btn.getAttribute('data-cat') || 'अन्य';
+    }
+    function openExpenseModal() {
+      document.getElementById('expNote').value = '';
+      document.getElementById('expAmt').value = '';
+      const firstChip = document.querySelector('#expCatRow .chip');
+      if (firstChip) selectExpCat(firstChip);
+      openModal('expenseModal');
+    }
     function saveExpense() {
-      const note = document.getElementById('expNote').value.trim() || 'खर्च', amount = parseFloat(document.getElementById('expAmt').value) || 0;
+      const category = document.getElementById('expCatVal')?.value || 'अन्य';
+      const noteText = document.getElementById('expNote').value.trim();
+      const note = noteText ? `${category} — ${noteText}` : category;
+      const amount = parseFloat(document.getElementById('expAmt').value) || 0;
       if (!amount) return showToast('राशि डालें');
-      appData.expenses.push({ id: 'e_' + Date.now(), note, amount, date: isoToDisp(todayISO()), time: nowTimeStr() });
+      appData.expenses.push({ id: 'e_' + Date.now(), category, note, amount, date: isoToDisp(todayISO()), time: nowTimeStr() });
       saveData(); closeModal('expenseModal'); showToast('खर्च दर्ज हुआ');
     }
     function confirmDeleteExpense(id) { if (!confirm('यह खर्च हटाना है?')) return; appData.expenses = appData.expenses.filter(x => x.id !== id); saveData(); showToast('खर्च हटाया गया'); }
