@@ -62,15 +62,23 @@ jobs:
           EOF
           npx cap add android
 
-      - name: Apply custom PNG icon (icon.png only)
+      - name: Apply full-bleed custom PNG icon (icon.png only)
         run: |
           node -e '
             const sharp = require("sharp");
             const fs = require("fs");
+            const path = require("path");
             const src = fs.existsSync("icon.png") ? "icon.png" : null;
             if (!src) {
               console.log("icon.png not found, skipping icon generation");
               process.exit(0);
+            }
+            const resRoot = "android/app/src/main/res";
+            // Remove adaptive anydpi overrides that shrink/mask legacy icons
+            for (const entry of fs.readdirSync(resRoot)) {
+              if (entry.startsWith("mipmap-anydpi")) {
+                fs.rmSync(path.join(resRoot, entry), { recursive: true, force: true });
+              }
             }
             const sizes = {
               "mipmap-mdpi": 48,
@@ -81,19 +89,27 @@ jobs:
             };
             (async () => {
               for (const [dir, px] of Object.entries(sizes)) {
-                const outDir = `android/app/src/main/res/${dir}`;
+                const outDir = path.join(resRoot, dir);
                 fs.mkdirSync(outDir, { recursive: true });
-                await sharp(src).resize(px, px, { fit: "cover" }).png().toFile(`${outDir}/ic_launcher.png`);
-                await sharp(src).resize(px, px, { fit: "cover" }).png().toFile(`${outDir}/ic_launcher_round.png`);
-                await sharp(src).resize(px, px, { fit: "cover" }).png().toFile(`${outDir}/ic_launcher_foreground.png`);
+                // Crop center square if needed, then fill full canvas with zero padding
+                const meta = await sharp(src).metadata();
+                const side = Math.min(meta.width || px, meta.height || px);
+                const left = Math.max(0, Math.floor(((meta.width || side) - side) / 2));
+                const top = Math.max(0, Math.floor(((meta.height || side) - side) / 2));
+                const base = sharp(src).extract({ left, top, width: side, height: side }).resize(px, px, { fit: "fill" }).png();
+                await base.clone().toFile(path.join(outDir, "ic_launcher.png"));
+                await base.clone().toFile(path.join(outDir, "ic_launcher_round.png"));
+                await base.clone().toFile(path.join(outDir, "ic_launcher_foreground.png"));
               }
             })();
           '
 
-      - name: Ensure Internet Permission & HTTPS Config
+      - name: Force AndroidManifest to use full-bleed mipmap icon
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if [ -f "$MANIFEST" ]; then
+            sed -i 's|android:icon="@mipmap/[^"]*"|android:icon="@mipmap/ic_launcher"|g' "$MANIFEST"
+            sed -i 's|android:roundIcon="@mipmap/[^"]*"|android:roundIcon="@mipmap/ic_launcher_round"|g' "$MANIFEST"
             grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i '/<application/i <uses-permission android:name="android.permission.INTERNET" />' "$MANIFEST"
             sed -i 's/android:usesCleartextTraffic="true"/android:usesCleartextTraffic="false"/g' "$MANIFEST"
           fi
