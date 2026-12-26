@@ -391,7 +391,7 @@
       <div class="emi-summary-card tabular-nums">
         <div class="emi-summary-head">
           <span style="font-size:12.5px;font-weight:700;color:var(--gold-light);">● 3 तारीख से 28 तारीख EMI लक्ष्य</span>
-          <span class="emi-pill" id="emiFormulaPill">₹0 ÷ 25 दिन</span>
+          <span class="emi-pill" id="emiFormulaPill">₹0 ÷ 27 दिन</span>
         </div>
         <div class="kpi-grid" style="margin-bottom:8px;">
           <div class="kpi-card" style="padding:10px;"><strong id="loanSumMonthly">₹0</strong><span>कुल मासिक EMI</span></div>
@@ -400,14 +400,14 @@
           <div class="kpi-card red" style="padding:10px;"><strong id="loanRemainAmt">₹0</strong><span>शेष लक्ष्य</span></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:11px;color:#a1a1aa;margin-bottom:4px;">
-          <span id="loanDaysLabel">0 / 25 दिन पूरे (3–27 जन)</span>
+          <span id="loanDaysLabel">0 / 27 दिन पूरे</span>
           <span id="loanPctLabel">0%</span>
         </div>
         <div class="progress-wrap" style="margin-top:0;"><div class="progress-fill" id="loanProgFill" style="width:0%"></div></div>
       </div>
 
       <div class="emi-strip-thin tabular-nums" onclick="openEmiCalendarModal()">
-        <span id="emiStripText">बचत के लिए यहाँ क्लिक करें • ₹0 / दिन (3–27 जन)</span>
+        <span id="emiStripText">बचत के लिए यहाँ क्लिक करें • ₹0 / दिन (27 दिन)</span>
         <span>›</span>
       </div>
 
@@ -575,7 +575,7 @@
   <div id="emiCalModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header">
-        <h3>25-दिन EMI बचत (3–27 जन)</h3>
+        <h3>27-दिन EMI बचत (3–29 जन)</h3>
         <button class="close-btn" onclick="closeModal('emiCalModal')">×</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#d4d4d8;" class="tabular-nums">
@@ -584,10 +584,10 @@
       </div>
       <div class="progress-wrap"><div class="progress-fill" id="calProgFill" style="width:0%"></div></div>
       <div id="calGrid" class="cal-grid tabular-nums"></div>
-      <div id="clear28Card" class="clear-28-card">⏳ 28 तारीख — फुल पेमेंट पेंडिंग</div>
+      <div id="clear28Card" class="clear-28-card">⏳ 2 तारीख ड्यू — फुल पेमेंट पेंडिंग</div>
       <div class="grid-2" style="margin-top:12px;">
         <button class="btn btn-outline btn-sm" onclick="clearAllEmiTicks()">रीसेट करें</button>
-        <button class="btn btn-success btn-sm" onclick="tickAllEmiDays()">✓ सभी 25 दिन टिक करें</button>
+        <button class="btn btn-success btn-sm" onclick="tickAllEmiDays()">✓ सभी 27 दिन टिक करें</button>
       </div>
     </div>
   </div>
@@ -693,7 +693,10 @@
       ],
       bills: [],
       loans: [
-        { id: 'l1', title: 'Kotak Loan', monthlyAmt: 3500, totalTerms: 24, doneTerms: 1, paidMonth: 0, dueDate: '2027-01-02' }
+        { id: 'l1', title: 'Kotak Loan', monthlyAmt: 3500, totalTerms: 24, doneTerms: 1, paidMonth: 0, dueDate: '2027-01-02', permanent: true },
+        { id: 'l2', title: 'Battery Loan', monthlyAmt: 2500, totalTerms: 6, doneTerms: 0, paidMonth: 0, dueDate: '2027-01-02', permanent: true },
+        { id: 'l3', title: 'Investment', monthlyAmt: 3000, totalTerms: 60, doneTerms: 1, paidMonth: 0, dueDate: '2027-01-02', permanent: true },
+        { id: 'l4', title: 'Jewellery Loan', monthlyAmt: 1200, totalTerms: 24, doneTerms: 1, paidMonth: 0, dueDate: '2027-01-02', permanent: true }
       ],
       emiTicks: {},
       purchases: [],
@@ -705,10 +708,17 @@
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('rgroup_billing_v15_local') || localStorage.getItem('rgroup_billing_v14_local');
         if (raw) {
           const parsed = JSON.parse(raw);
+          const existingLoans = Array.isArray(parsed.loans) ? parsed.loans : [];
+          DEFAULT_DATA.loans.forEach(defL => {
+            if (!existingLoans.some(x => x.title && x.title.toLowerCase() === defL.title.toLowerCase())) {
+              existingLoans.push({ ...defL });
+            }
+          });
           return {
             ...DEFAULT_DATA,
             ...parsed,
             company: { ...DEFAULT_DATA.company, ...(parsed.company || {}) },
+            loans: existingLoans,
             emiTicks: parsed.emiTicks || {},
             purchases: parsed.purchases || []
           };
@@ -807,7 +817,7 @@
       if (activePage === 'pageLoans') {
         titleEl.textContent = 'लोन / EMI सेटिंग्स';
         rows += `<div class="setting-row" onclick="closeModal('settingsModal');openAddLoanModal()"><div class="setting-left"><div class="setting-ico">➕</div><div><div class="setting-title">नया लोन जोड़ें</div><div class="setting-sub">मासिक EMI और कुल महीने सेट करें</div></div></div><span>›</span></div>`;
-        rows += `<div class="setting-row" onclick="closeModal('settingsModal');openEmiCalendarModal()"><div class="setting-left"><div class="setting-ico">📅</div><div><div class="setting-title">25-दिन बचत कैलेंडर</div><div class="setting-sub">3 से 27 तारीख तक टिक-बॉक्स</div></div></div><span>›</span></div>`;
+        rows += `<div class="setting-row" onclick="closeModal('settingsModal');openEmiCalendarModal()"><div class="setting-left"><div class="setting-ico">📅</div><div><div class="setting-title">27-दिन बचत कैलेंडर</div><div class="setting-sub">3 से 27 तारीख तक टिक-बॉक्स</div></div></div><span>›</span></div>`;
       } else if (activePage === 'pagePurchases') {
         titleEl.textContent = 'खरीदारी सेटिंग्स';
         rows += `<div class="setting-row" onclick="closeModal('settingsModal');openPurchaseModal()"><div class="setting-left"><div class="setting-ico">🛒</div><div><div class="setting-title">नई खरीदारी लिखें</div><div class="setting-sub">आज की तारीख में स्टॉक/माल जोड़ें</div></div></div><span>›</span></div>`;
@@ -904,17 +914,17 @@
     function renderEmiCalendar() {
       const loans = appData.loans || [];
       const emiSum = loans.reduce((s, l) => s + Number(l.monthlyAmt || 0), 0);
-      const daily = Math.round(emiSum / 25);
+      const daily = Math.round(emiSum / 27);
       const ticks = getCycleTicks();
       const saved = Math.min(emiSum, ticks.length * daily);
-      const pct = Math.min(100, Math.round((ticks.length / 25) * 100));
+      const pct = Math.min(100, Math.round((ticks.length / 27) * 100));
 
       document.getElementById('calDailyInfo').textContent = `प्रति दिन: ${formatINR(daily)}`;
       document.getElementById('calSavedInfo').textContent = `बचाया: ${formatINR(saved)}`;
       document.getElementById('calProgFill').style.width = `${pct}%`;
 
       let html = '';
-      for (let day = 3; day <= 27; day++) {
+      for (let day = 3; day <= 29; day++) {
         const isDone = ticks.includes(day);
         html += `<div class="cal-day ${isDone ? 'checked' : ''}" onclick="toggleEmiDay(${day})">
           <div class="d-lbl">${day} जन</div>
@@ -925,12 +935,12 @@
       document.getElementById('calGrid').innerHTML = html;
 
       const card28 = document.getElementById('clear28Card');
-      if (ticks.length >= 25 && emiSum > 0) {
+      if (ticks.length >= 27 && emiSum > 0) {
         card28.classList.add('done');
-        card28.textContent = `✅ 28 तारीख — फुल पेमेंट क्लीयर (${formatINR(emiSum)})`;
+        card28.textContent = `✅ फुल पेमेंट क्लीयर (${formatINR(emiSum)})`;
       } else {
         card28.classList.remove('done');
-        card28.textContent = `⏳ 28 तारीख — ${25 - ticks.length} दिन शेष`;
+        card28.textContent = `⏳ 2 तारीख ड्यू — ${27 - ticks.length} दिन शेष`;
       }
     }
     function toggleEmiDay(day) {
@@ -941,9 +951,9 @@
     }
     function tickAllEmiDays() {
       const k = currentCycleKey(); const all = [];
-      for (let d = 3; d <= 27; d++) all.push(d);
+      for (let d = 3; d <= 29; d++) all.push(d);
       appData.emiTicks[k] = all; saveData(); renderEmiCalendar();
-      showToast('25 दिन पूरे — 28 तारीख क्लीयर!');
+      showToast('27 दिन पूरे — फुल पेमेंट क्लीयर!');
     }
     function clearAllEmiTicks() { appData.emiTicks[currentCycleKey()] = []; saveData(); renderEmiCalendar(); }
 
@@ -961,11 +971,11 @@
 
       const loans = appData.loans || [];
       const emiSum = loans.reduce((s, l) => s + Number(l.monthlyAmt || 0), 0);
-      const dailyEmi = Math.round(emiSum / 25);
+      const dailyEmi = Math.round(emiSum / 27);
       const ticks = getCycleTicks();
       const savedEmi = Math.min(emiSum, ticks.length * dailyEmi);
       const remainEmi = Math.max(0, emiSum - savedEmi);
-      const pctEmi = Math.min(100, Math.round((ticks.length / 25) * 100));
+      const pctEmi = Math.min(100, Math.round((ticks.length / 27) * 100));
 
       const purs = appData.purchases || [];
       const purMonthSum = purs.filter(p => (p.date || '').endsWith(ym)).reduce((s, p) => s + Number(p.amount || 0), 0);
@@ -983,17 +993,17 @@
       document.getElementById('homeExpMonth').textContent = formatINR(expMonthSum);
 
       /* Loan/EMI 25-day Summary & Strip */
-      document.getElementById('emiFormulaPill').textContent = `${formatINR(emiSum)} ÷ 25 दिन`;
+      document.getElementById('emiFormulaPill').textContent = `${formatINR(emiSum)} ÷ 27 दिन`;
       document.getElementById('loanSumMonthly').textContent = formatINR(emiSum);
       document.getElementById('loanDailyTarget').textContent = formatINR(dailyEmi);
       document.getElementById('loanSavedAmt').textContent = formatINR(savedEmi);
       document.getElementById('loanRemainAmt').textContent = formatINR(remainEmi);
-      document.getElementById('loanDaysLabel').textContent = `${ticks.length} / 25 दिन पूरे (3–27 जन)`;
+      document.getElementById('loanDaysLabel').textContent = `${ticks.length} / 27 दिन पूरे`;
       document.getElementById('loanPctLabel').textContent = `${pctEmi}%`;
       document.getElementById('loanProgFill').style.width = `${pctEmi}%`;
-      document.getElementById('emiStripText').textContent = ticks.length >= 25 && emiSum > 0
-        ? `✅ 28 तारीख फुल पेमेंट क्लीयर (${formatINR(emiSum)})`
-        : `बचत के लिए यहाँ क्लिक करें • ${formatINR(dailyEmi)} / दिन (3–27 जन)`;
+      document.getElementById('emiStripText').textContent = ticks.length >= 27 && emiSum > 0
+        ? `✅ फुल पेमेंट क्लीयर (${formatINR(emiSum)})`
+        : `बचत के लिए यहाँ क्लिक करें • ${formatINR(dailyEmi)} / दिन (27 दिन)`;
 
       const dueSoon = loans.filter(l => { if (!l.dueDate) return false; const diff = (new Date(l.dueDate) - new Date(todayISO())) / 86400000; return diff >= 0 && diff <= 3; });
       const banner = document.getElementById('emiAlertBanner');
@@ -1002,7 +1012,7 @@
       /* Loans as 2-Column Bento Tiles */
       document.getElementById('loansList').innerHTML = loans.length ? loans.map(l => {
         const tot = Math.max(1, Number(l.totalTerms || 12)), done = Number(l.doneTerms || 0), pct = Math.min(100, Math.round((done / tot) * 100));
-        const perDay = Math.round(Number(l.monthlyAmt || 0) / 25);
+        const perDay = Math.round(Number(l.monthlyAmt || 0) / 27);
         return `<div class="bento-tile bento-amber" style="padding:14px;">
           <div class="tile-top-row">
             <div class="bento-tag" style="margin-bottom:4px;color:#f9fafb;"><span class="bento-dot dot-gold"></span>${l.title}</div>
@@ -1039,17 +1049,18 @@
           </div>`).join('') + `</div>`;
       }).join('') : `<div class="card" style="text-align:center;color:var(--muted);">कोई खरीदारी दर्ज नहीं है। नीचे ＋ दबाएं।</div>`;
 
-      /* Expenses Tab */
-      document.getElementById('expTodayTotal').textContent = formatINR(expTodaySum);
-      document.getElementById('expMonthTotal').textContent = formatINR(expMonthSum);
+      /* Expenses Tab (Includes Fixed Daily EMI Kharch ₹378/day + Extra Kharch) */
+      document.getElementById('expTodayTotal').textContent = formatINR(expTodaySum + dailyEmi);
+      document.getElementById('expMonthTotal').textContent = formatINR(expMonthSum + emiSum);
       const groups = {};
       exps.slice().reverse().forEach(e => { const k = e.date || tDisp; (groups[k] = groups[k] || []).push(e); });
       const dayKeys = Object.keys(groups);
-      document.getElementById('expensesList').innerHTML = dayKeys.length ? dayKeys.map(day => {
+      const fixedEmiCard = `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(226,190,93,0.42);background:linear-gradient(135deg,#1b1710 0%,#121215 100%);"><div><strong style="font-size:13.5px;color:var(--gold-light);">● रोज़ का फिक्स EMI खर्च</strong><div class="cust-addr">${formatINR(emiSum)} ÷ 27 दिन • 4 लोन/इन्वेस्टमेंट</div></div><strong style="color:var(--gold-light);font-size:15px;">${formatINR(dailyEmi)}</strong></div>`;
+      document.getElementById('expensesList').innerHTML = fixedEmiCard + (dayKeys.length ? dayKeys.map(day => {
         const dSum = groups[day].reduce((s, e) => s + Number(e.amount || 0), 0);
         return `<div class="day-hdr"><span>${day === tDisp ? `आज (${day})` : day}</span><span class="day-total tabular-nums">${formatINR(dSum)}</span></div>` +
           groups[day].map(e => `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;margin-bottom:7px;"><div><strong style="font-size:13.5px;">${e.note}</strong><div class="cust-addr">${e.time || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#f87171;">${formatINR(e.amount)}</strong><button class="btn btn-danger btn-sm" onclick="confirmDeleteExpense('${e.id}')">×</button></div></div>`).join('');
-      }).join('') : `<div class="card" style="text-align:center;color:var(--muted);">आज का खर्च ₹0 है। नीचे ＋ दबाएं।</div>`;
+      }) .join('') : `<div class="card" style="text-align:center;color:var(--muted);">आज कोई एक्स्ट्रा खर्च (ट्रैवल, मोबाइल, घर) नहीं है। नीचे ＋ दबाएं।</div>`);
 
       renderCustomers(); renderDues();
     }
@@ -1207,7 +1218,7 @@
       document.getElementById('detTotalBills').textContent = bills.length; document.getElementById('detTotalDue').textContent = formatINR(due);
       document.getElementById('detBillsList').innerHTML = bills.length ? bills.map(b => {
         const bal = getBillBal(b);
-        return `<div class="bill-item tabular-nums"><div class="bill-top"><div><strong>बिल #${b.billNo}</strong> (${b.date})<br><span style="font-size:12px;color:var(--muted);">कुल: ${formatINR(b.subtotal)}</span>${getBillPaid(b) > 0 ? ` <span style="font-size:12px;color:var(--muted);">| जमा: ${formatINR(getBillPaid(b))}</span>` : ''}${bal > 0 ? `<br><span class="pill pill-due">बाकी: ${formatINR(bal)}</span>` : `<br><span class="pill pill-ok">चुका</span>`}</div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="viewBill('${b.id}')">देखें</button><button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')">एडिट</button><button class="btn btn-danger btn-sm" onclick="deleteBill('${b.id}')">×</button></div></div></div>`;
+        return `<div class="bill-item tabular-nums" style="cursor:pointer;" onclick="viewBill('${b.id}')"><div class="bill-top"><div style="flex:1;min-width:0;"><strong>बिल #${b.billNo}</strong> (${b.date})<br><span style="font-size:12px;color:var(--muted);">कुल: ${formatINR(b.subtotal)}</span>${getBillPaid(b) > 0 ? ` <span style="font-size:12px;color:var(--muted);">| जमा: ${formatINR(getBillPaid(b))}</span>` : ''}${bal > 0 ? `<br><span class="pill pill-due">बाकी: ${formatINR(bal)}</span>` : `<br><span class="pill pill-ok">चुका</span>`}</div><div style="display:flex;gap:5px;flex-wrap:wrap;" onclick="event.stopPropagation();"><button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')">एडिट</button><button class="btn btn-danger btn-sm" onclick="deleteBill('${b.id}')">×</button></div></div></div>`;
       }).join('') : `<p style="text-align:center;color:var(--muted);font-size:13px;">कोई बिल नहीं है।</p>`;
       goPage('pageCustomerDetail');
     }
@@ -1422,6 +1433,11 @@
     const origSave = window.saveData;
     window.saveData = function() { origSave(); clearTimeout(pushTimer); pushTimer = setTimeout(pushCloudNow, 350); };
     window.syncPersonalVault = pushCloudNow;
+    window.addEventListener('online', () => {
+      setOnlineDot(true);
+      pushCloudNow();
+    });
+    window.addEventListener('offline', () => setOnlineDot(false));
 
     onSnapshot(VAULT_DOC, (snap) => {
       const raw = snap.data()?.payload; setOnlineDot(true); if (!raw) return; applyingRemote = true;
