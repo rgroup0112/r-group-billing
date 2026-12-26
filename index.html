@@ -332,7 +332,7 @@
           <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:#7c5812;"><span>छूट (<span id="bDiscPctLabel">0</span>%):</span><strong id="bDiscAmt">-₹0</strong></div>
           <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>इस बिल का कुल:</span><strong id="bSubtotal">₹0</strong></div>
           <div id="bPrevDueInfo" style="display:none; justify-content:space-between; color:#7c5812; margin-bottom:4px;"><span>पिछला बाकी:</span><strong id="bPrevDueAmt">₹0</strong></div>
-          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; margin:6px 0 10px;"><span>कुल देय राशि:</span><span id="bGrandTotal">₹0</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; margin:6px 0 10px;"><span>कुल देय राशि:</span><span id="bGrandTotal">₹0</span></div>
         </div>
         <div class="grid-2">
           <div class="form-group"><label>शुरुआती जमा (₹)</label><input type="number" id="bPaidInput" class="form-control" value="0" min="0" oninput="updateBillTotals()" /></div>
@@ -447,12 +447,13 @@
     }
 
     let appData = loadData();
+    window.appData = appData;
     let currentCustomerId = null, currentBillId = null, editingBillId = null, editingCustomerId = null, activeFilter = 'all', isExporting = false, previewLang = 'hi', inkSaver = false, highPng = true, currentHandBillDataUrl = '';
 
     function registerServiceWorker() { if (appData.company.enablePwa && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {}); }
     function mirrorToIndexedDB(payload) { if (!('indexedDB' in window)) return; try { const req = indexedDB.open(DB_NAME, 1); req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME); }; req.onsuccess = () => { req.result.transaction(STORE_NAME, 'readwrite').objectStore(STORE_NAME).put(payload, 'latest'); }; } catch (e) {} }
     function flashSaved() { const el = document.getElementById('savedFlash'); el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1200); }
-    function saveData(markDirty = true) { if (markDirty) appData.dirtySinceSync = true; localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); mirrorToIndexedDB(appData); flashSaved(); updateSyncUI(); renderReports(); renderEmiSection(); }
+    function saveData(markDirty = true) { if (markDirty) appData.dirtySinceSync = true; window.appData = appData; localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); mirrorToIndexedDB(appData); flashSaved(); updateSyncUI(); renderReports(); renderEmiSection(); }
     function handleLogoError(img, fbId) { img.style.display = 'none'; const fb = document.getElementById(fbId); if (fb) fb.style.display = 'flex'; }
     function copyCompanyPhone() { navigator.clipboard?.writeText(appData.company.phone); alert('मोबाइल नंबर कॉपी हो गया।'); }
     function formatINR(num) { return '₹' + Number(num || 0).toLocaleString('en-IN'); }
@@ -547,8 +548,7 @@
       document.getElementById('kpiNetAfterEmi').textContent = formatINR(monthCollected - emiDue);
     }
 
-    function updateSyncUI() { const el = document.getElementById('syncStatusText'); if (!navigator.onLine) { el.textContent = 'ऑफ़लाइन मोड'; el.className = 'sync-pill offline'; } else if (appData.dirtySinceSync) { el.textContent = 'सिंक बाकी'; el.className = 'sync-pill offline'; } else { el.textContent = 'ऑफ़लाइन व सिंक अपडेटेड'; el.className = 'sync-pill'; } const days = (Date.now() - (appData.lastBackupAt || 0)) / 86400000; document.getElementById('backupReminderDot').classList.toggle('show', days > 7 || !appData.lastBackupAt); }
-    async function syncPersonalVault() { mirrorToIndexedDB(appData); const url = (appData.company.syncUrl || '').trim(); if (!navigator.onLine) { alert('इंटरनेट नहीं है; लोकल डेटा सुरक्षित है।'); return; } if (!url) { appData.dirtySinceSync = false; saveData(false); alert('लोकल सिंक हो गया।'); return; } try { const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appData) }); if (!res.ok) throw new Error(); appData.dirtySinceSync = false; saveData(false); alert('सिंक पूरा!'); } catch (e) { alert('सिंक विफल; लोकल सुरक्षित।'); } }
+    function updateSyncUI() { const el = document.getElementById('syncStatusText'); if (!navigator.onLine) { el.textContent = 'ऑफ़लाइन मोड'; el.className = 'sync-pill offline'; } else if (appData.dirtySinceSync) { el.textContent = 'सिंक बाकी'; el.className = 'sync-pill offline'; } else { el.textContent = 'क्लाउड लाइव सिंक'; el.className = 'sync-pill'; } const days = (Date.now() - (appData.lastBackupAt || 0)) / 86400000; document.getElementById('backupReminderDot').classList.toggle('show', days > 7 || !appData.lastBackupAt); }
     function showView(id) { document.querySelectorAll('.view').forEach(v => v.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0, 0); }
     function setFilter(mode) { activeFilter = mode; ['all','due','over','follow','inactive','recycle'].forEach(m => document.getElementById('tab' + m[0].toUpperCase() + m.slice(1)).classList.toggle('active', mode === m)); document.getElementById('activeCustomersSection').style.display = mode === 'recycle' ? 'none' : 'block'; document.getElementById('recycleBinSection').style.display = mode === 'recycle' ? 'block' : 'none'; if (mode === 'recycle') renderRecycleBin(); else renderCustomers(); }
     function renderHeader() { document.getElementById('hdrLogo').src = appData.company.logo || LOGO_PATH; document.getElementById('hdrCompanyName').textContent = appData.company.name; document.getElementById('hdrCompanyPhone').textContent = 'मो: ' + appData.company.phone; const ch = (appData.company.name || 'R').trim()[0] || 'R'; document.getElementById('hdrFallback').textContent = ch; document.getElementById('invFallback').textContent = ch; }
@@ -634,8 +634,8 @@
     function saveSettings() { Object.assign(appData.company, { name: document.getElementById('setCompName').value.trim() || appData.company.name, phone: document.getElementById('setCompPhone').value.trim() || appData.company.phone, address: document.getElementById('setCompAddr').value.trim() || appData.company.address, billPrefix: document.getElementById('setBillPrefix').value.trim(), taxId: document.getElementById('setCompTax').value.trim(), upiText: document.getElementById('setUpiText').value.trim(), payRefNote: document.getElementById('setPayRefNote').value.trim(), creditLimit: Math.max(0, parseFloat(document.getElementById('setCreditLimit').value) || 10000), showSign: document.getElementById('setShowSign').checked, enablePwa: document.getElementById('setEnablePwa').checked, syncUrl: document.getElementById('setSyncUrl').value.trim(), wmOpacity: (parseInt(document.getElementById('setWmOpacity').value, 10) || 10) / 100 }); saveData(); renderHeader(); renderCustomers(); registerServiceWorker(); closeModal('settingsModal'); }
     function exportBackupJSON() { appData.lastBackupAt = Date.now(); saveData(false); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' })); a.download = `RGroup_Backup_${todayISO()}.json`; a.click(); }
     function exportCSV() { const rows = [['BillNo','Date','Customer','Address','Subtotal','Paid','Balance','Deleted']]; appData.bills.forEach(b => { const c = appData.customers.find(x => x.id === b.customerId); rows.push([b.billNo,b.date,c?.name||'',c?.address||'',b.subtotal,getBillPaidTotal(b),getBillBalance(b),b.deleted?'YES':'NO']); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = `RGroup_Bills_${todayISO()}.csv`; a.click(); }
-    function previewAndImportBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = migrateData(JSON.parse(ev.target.result)); if (!confirm(`बैकअप में ${p.customers.length} ग्राहक और ${p.bills.length} बिल हैं। रिस्टोर करें?`)) return; appData = p; saveData(false); renderHeader(); renderCustomers(); closeModal('settingsModal'); alert('रिस्टोर पूरा!'); } catch (err) { alert('अमान्य फ़ाइल।'); } }; r.readAsText(f); }
-    function safeLocalReset() { if (!confirm('पहले JSON बैकअप डाउनलोड होगा, फिर लोकल डेटा रीसेट होगा। आगे बढ़ें?')) return; exportBackupJSON(); localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DRAFT_KEY); appData = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveData(false); renderHeader(); renderCustomers(); closeModal('settingsModal'); showView('viewHome'); }
+    function previewAndImportBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = migrateData(JSON.parse(ev.target.result)); if (!confirm(`बैकअप में ${p.customers.length} ग्राहक और ${p.bills.length} बिल हैं। रिस्टोर करें?`)) return; appData = p; window.appData = appData; saveData(false); renderHeader(); renderCustomers(); closeModal('settingsModal'); alert('रिस्टोर पूरा!'); } catch (err) { alert('अमान्य फ़ाइल।'); } }; r.readAsText(f); }
+    function safeLocalReset() { if (!confirm('पहले JSON बैकअप डाउनलोड होगा, फिर लोकल डेटा रीसेट होगा। आगे बढ़ें?')) return; exportBackupJSON(); localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(DRAFT_KEY); appData = JSON.parse(JSON.stringify(DEFAULT_DATA)); window.appData = appData; saveData(false); renderHeader(); renderCustomers(); closeModal('settingsModal'); showView('viewHome'); }
     function openAddCustomerModal() { editingCustomerId = null; document.getElementById('custModalTitle').textContent = 'नया ग्राहक'; ['newCustName','newCustAddr','newCustPhone','newCustPromise'].forEach(id => document.getElementById(id).value = ''); document.getElementById('addCustomerModal').classList.add('active'); }
     function openEditCustomerModal() { const c = appData.customers.find(x => x.id === currentCustomerId); if (!c) return; editingCustomerId = c.id; document.getElementById('custModalTitle').textContent = 'ग्राहक सुधारें'; document.getElementById('newCustName').value = c.name; document.getElementById('newCustAddr').value = c.address; document.getElementById('newCustPhone').value = c.phone || ''; document.getElementById('newCustPromise').value = c.promiseDate || ''; document.getElementById('addCustomerModal').classList.add('active'); }
     function saveCustomerForm() { const name = document.getElementById('newCustName').value.trim(), address = document.getElementById('newCustAddr').value.trim(), phone = document.getElementById('newCustPhone').value.trim(), promiseDate = document.getElementById('newCustPromise').value; if (!name || !address) { alert('नाम और पता लिखें।'); return; } if (editingCustomerId) { const c = appData.customers.find(x => x.id === editingCustomerId); if (c) Object.assign(c, { name, address, phone, promiseDate }); saveData(); closeModal('addCustomerModal'); openCustomer(editingCustomerId); } else { appData.customers.push({ id: 'c_' + Date.now(), name, address, phone, promiseDate }); saveData(); closeModal('addCustomerModal'); renderCustomers(); } }
@@ -645,6 +645,80 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
 
     renderHeader(); renderCustomers(); updateSyncUI(); renderReports(); renderEmiSection(); registerServiceWorker();
+  </script>
+
+  <!-- Firebase Firestore Live Sync (Open Team Access) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCf6Z19JOZbrGClrrTZtFtjDYK0Wp2dAmk",
+      authDomain: "r-group-billing.firebaseapp.com",
+      projectId: "r-group-billing",
+      storageBucket: "r-group-billing.firebasestorage.app",
+      messagingSenderId: "861968493087",
+      appId: "1:861968493087:web:a86a933941cebccacdc32a",
+      measurementId: "G-J8NCN4V4TW"
+    };
+
+    const db = getFirestore(initializeApp(firebaseConfig));
+    const VAULT_DOC = doc(db, "rgroup_vaults", "rgroup-main");
+    enableIndexedDbPersistence(db).catch(() => {});
+
+    let applyingRemote = false;
+    let pushTimer = null;
+
+    function pushCloudNow() {
+      if (applyingRemote || !window.appData) return;
+      const copy = JSON.parse(JSON.stringify(window.appData));
+      copy.dirtySinceSync = false;
+      setDoc(VAULT_DOC, { payload: JSON.stringify(copy), updatedAt: Date.now() }, { merge: true })
+        .then(() => {
+          window.appData.dirtySinceSync = false;
+          if (typeof updateSyncUI === "function") updateSyncUI();
+        })
+        .catch(() => {});
+    }
+
+    const origSaveData = window.saveData;
+    window.saveData = function(markDirty = true) {
+      if (typeof origSaveData === "function") origSaveData(markDirty);
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(pushCloudNow, 350);
+    };
+
+    window.syncPersonalVault = function() {
+      pushCloudNow();
+    };
+
+    onSnapshot(VAULT_DOC, (snap) => {
+      if (!snap.exists()) {
+        if (window.appData && (window.appData.bills?.length || window.appData.emis?.length)) {
+          pushCloudNow();
+        }
+        return;
+      }
+      const rawPayload = snap.data()?.payload;
+      if (!rawPayload) return;
+      applyingRemote = true;
+      try {
+        const remoteData = migrateData(JSON.parse(rawPayload));
+        remoteData.dirtySinceSync = false;
+        if (JSON.stringify(remoteData) !== JSON.stringify(window.appData)) {
+          window.appData = remoteData;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData));
+          mirrorToIndexedDB(remoteData);
+          if (typeof renderHeader === "function") renderHeader();
+          if (typeof renderCustomers === "function") renderCustomers();
+          if (typeof renderReports === "function") renderReports();
+          if (typeof renderEmiSection === "function") renderEmiSection();
+          if (typeof updateSyncUI === "function") updateSyncUI();
+        }
+      } finally {
+        applyingRemote = false;
+      }
+    });
   </script>
 </body>
 </html>
