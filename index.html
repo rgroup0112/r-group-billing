@@ -51,7 +51,6 @@
     }
     .sync-dot.online { background: #22c55e; }
 
-    /* DP-Style Full Logo Viewer */
     .dp-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 300;
       align-items: center; justify-content: center; padding: 24px; cursor: pointer;
@@ -80,7 +79,6 @@
     .nav-btn .ico { font-size: 18px; line-height: 1.1; }
     .nav-btn.active { color: var(--gold-light); }
 
-    /* Floating Action Button (+) */
     .fab {
       position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom));
       width: 54px; height: 54px; border-radius: 50%; background: #141414; color: var(--gold-light);
@@ -140,7 +138,6 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    /* Direct Print-Ready Bill Sheet */
     .bill-sheet {
       position: relative; background: #fff; border: 2px solid var(--gold);
       border-radius: 10px; padding: 14px; overflow: hidden;
@@ -206,12 +203,10 @@
 </head>
 <body>
 
-  <!-- DP-Style Logo Viewer -->
   <div id="dpLogoOverlay" class="dp-overlay" onclick="this.classList.remove('active')">
     <img src="logo.png" alt="R Group Logo" />
   </div>
 
-  <!-- Clean Header (Logo + Sync + Settings) -->
   <header class="app-header">
     <div class="brand-row">
       <img
@@ -239,7 +234,6 @@
   <div class="container">
     <div id="emiAlertBanner" class="alert-banner"></div>
 
-    <!-- 1. होम (सिर्फ़ 4 KPI कार्ड) -->
     <section id="pageHome" class="page-view active">
       <div class="kpi-grid kpi-4 tabular-nums">
         <div class="kpi-card gold"><strong id="homeMonthSales">₹0</strong><span>इस माह बिल</span></div>
@@ -249,7 +243,6 @@
       </div>
     </section>
 
-    <!-- 2. लोन / EMI -->
     <section id="pageLoans" class="page-view">
       <div class="kpi-grid tabular-nums">
         <div class="kpi-card gold"><strong id="loanSumMonthly">₹0</strong><span>कुल मासिक EMI</span></div>
@@ -258,7 +251,6 @@
       <div id="loansList"></div>
     </section>
 
-    <!-- 3. ग्राहक -->
     <section id="pageCustomers" class="page-view">
       <div class="sticky-bar">
         <input type="text" id="custSearch" class="search-box" placeholder="नाम, पता या मोबाइल खोजें..." oninput="renderCustomers()" />
@@ -267,7 +259,6 @@
       <div id="customerList"></div>
     </section>
 
-    <!-- 4. बाकी / तकादा -->
     <section id="pageDues" class="page-view">
       <div class="sticky-bar">
         <div class="filter-row" style="padding-top:0;">
@@ -283,7 +274,6 @@
       <div id="duesList"></div>
     </section>
 
-    <!-- 5. खर्च (नया 5वाँ टैब) -->
     <section id="pageExpenses" class="page-view">
       <div class="kpi-card gold tabular-nums" style="margin-bottom:12px;">
         <strong id="expMonthTotal">₹0</strong>
@@ -292,7 +282,6 @@
       <div id="expensesList"></div>
     </section>
 
-    <!-- 6. ग्राहक डिटेल -->
     <section id="pageCustomerDetail" class="page-view">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="goPage('pageCustomers')">← वापस</button>
@@ -315,7 +304,6 @@
       </div>
     </section>
 
-    <!-- 7. नया बिल — डायरेक्ट प्रिंट-रेडी बिल शीट (No OCR) -->
     <section id="pageBillBuilder" class="page-view">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openCustomerDetail(currentCustomerId)">← वापस</button>
@@ -395,7 +383,6 @@
       </div>
     </section>
 
-    <!-- 8. बिल प्रीव्यू (PNG-only WhatsApp) -->
     <section id="pageBillPreview" class="page-view">
       <div class="back-bar">
         <button class="btn btn-outline btn-sm" onclick="openCustomerDetail(currentCustomerId)">← वापस</button>
@@ -436,10 +423,8 @@
     </section>
   </div>
 
-  <!-- Floating Action Button (+) -->
   <button id="appFab" class="fab" onclick="handleFabClick()" aria-label="नया जोड़ें">＋</button>
 
-  <!-- 5-Tab Bottom Navigation -->
   <nav class="bottom-nav">
     <button id="navHome" class="nav-btn active" onclick="goPage('pageHome')"><span class="ico">🏠</span><span>होम</span></button>
     <button id="navLoans" class="nav-btn" onclick="goPage('pageLoans')"><span class="ico">🏦</span><span>लोन/EMI</span></button>
@@ -448,7 +433,6 @@
     <button id="navExpenses" class="nav-btn" onclick="goPage('pageExpenses')"><span class="ico">💸</span><span>खर्च</span></button>
   </nav>
 
-  <!-- Modals -->
   <div id="addCustomerModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header"><h3>नया ग्राहक</h3><button class="close-btn" onclick="closeModal('addCustomerModal')">×</button></div>
@@ -534,13 +518,11 @@
     window.appData = appData;
     let activePage = 'pageHome', currentCustomerId = null, currentBillId = null, editingBillId = null, selectedArea = 'सभी', dueFilter = 'all';
 
-    function openLogoDP() {
-      document.getElementById('dpLogoOverlay').classList.add('active');
-    }
+    function openLogoDP() { document.getElementById('dpLogoOverlay').classList.add('active'); }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.add('show');
-      clearTimeout(window._toastT); window._toastT = setTimeout(() => t.classList.remove('show'), 2000);
+      clearTimeout(window._toastT); window._toastT = setTimeout(() => t.classList.remove('show'), 2200);
     }
     function formatINR(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
     function todayISO() { return new Date().toISOString().slice(0, 10); }
@@ -619,7 +601,6 @@
         banner.textContent = `⚠️ EMI अलर्ट: ${dueSoon.map(l => `${l.title} (${formatINR(l.monthlyAmt)})`).join(', ')}`;
       } else banner.style.display = 'none';
 
-      // Loans
       document.getElementById('loanSumMonthly').textContent = formatINR(emiSum);
       document.getElementById('loanSumPaid').textContent = formatINR(emiPaid);
       document.getElementById('loansList').innerHTML = loans.length ? loans.map(l => {
@@ -638,7 +619,6 @@
         </div>`;
       }).join('') : `<div class="card" style="text-align:center;color:var(--muted);">कोई लोन नहीं जुड़ा है। नीचे ＋ दबाएं।</div>`;
 
-      // Expenses page
       document.getElementById('expMonthTotal').textContent = formatINR(expSum);
       const exps = (appData.expenses || []).slice().reverse();
       document.getElementById('expensesList').innerHTML = exps.length ? exps.map(e => `
@@ -947,7 +927,6 @@
       document.getElementById('invCustName').textContent = c?.name || '';
       document.getElementById('invCustAddr').textContent = c?.address || '';
 
-      // सामान लाइनें + भाड़ा उसी लाइन के एंड में
       let rowsHtml = b.items.map((it, i) => `<tr><td>${i+1}</td><td>${it.name}</td><td class="num">${it.qty}</td><td class="num">₹${it.rate}</td><td class="num"><strong>₹${it.amount}</strong></td></tr>`).join('');
       rowsHtml += `<tr><td></td><td colspan="3"><strong>भाड़ा</strong></td><td class="num"><strong>${formatINR(b.freight || 0)}</strong></td></tr>`;
       if (b.packing > 0) rowsHtml += `<tr><td></td><td colspan="3">पैकिंग</td><td class="num">${formatINR(b.packing)}</td></tr>`;
@@ -968,25 +947,67 @@
       goPage('pageBillPreview');
     }
 
-    async function captureBillFile() {
+    async function captureBillData() {
       const canvas = await html2canvas(document.getElementById('invoiceCapture'), { scale: 2, backgroundColor: '#fff' });
+      const dataUrl = canvas.toDataURL('image/png');
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      return new File([blob], `RGroup_Bill_${Date.now()}.png`, { type: 'image/png' });
+      const fileName = `RGroup_Bill_${Date.now()}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+      return { blob, file, fileName, dataUrl };
     }
+
     async function downloadBillPNG() {
-      const file = await captureBillFile();
+      const { file, fileName } = await captureBillData();
+      const url = URL.createObjectURL(file);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast('PNG डाउनलोड हुआ');
     }
+
+    // सिर्फ़ PNG शेयर — कोई टेक्स्ट/मैसेज नहीं
     async function shareBillPNGOnly() {
-      const file = await captureBillFile();
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file] });
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-        showToast('PNG सेव हुआ — WhatsApp में अटैच करें');
+      const { file, fileName, dataUrl } = await captureBillData();
+      const capShare = window.Capacitor?.Plugins?.Share;
+      const capFs = window.Capacitor?.Plugins?.Filesystem;
+
+      try {
+        if (capShare && capFs) {
+          const base64 = dataUrl.split(',')[1];
+          const saved = await capFs.writeFile({
+            path: fileName,
+            data: base64,
+            directory: 'CACHE'
+          });
+          await capShare.share({ files: [saved.uri] });
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        if (navigator.share) {
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file] });
+            return;
+          }
+        }
+      } catch (e) {
+        if (e?.name === 'AbortError') return;
+      }
+
+      // फ़ॉलबैक: PNG डाउनलोड + WhatsApp intent (बिना टेक्स्ट के)
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+      showToast('PNG सेव हुआ — WhatsApp खुल रहा है');
+      if (/android/i.test(navigator.userAgent)) {
+        setTimeout(() => {
+          location.href = 'intent://send#Intent;scheme=smsto;package=com.whatsapp;end';
+        }, 450);
       }
     }
 
