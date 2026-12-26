@@ -22,7 +22,6 @@
       --danger-light: #f87171;
       --bg: #0c0c0e;
       --card: #151518;
-      --card-2: #1c1c20;
       --text: #f9fafb;
       --muted: #a1a1aa;
       --border: rgba(255, 255, 255, 0.09);
@@ -37,7 +36,7 @@
       background: radial-gradient(circle at top center, #1b1710 0%, #09090b 62%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: calc(108px + env(safe-area-inset-bottom));
+      padding-bottom: calc(116px + env(safe-area-inset-bottom));
     }
 
     /* Header */
@@ -73,35 +72,43 @@
     .page-view.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Home Bento Grid (Non-clickable Display Tiles) */
-    .bento-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 6px; }
-    .bento-tile { border-radius: 22px; padding: 20px 18px; position: relative; overflow: hidden; pointer-events: none; user-select: none; }
-    .bento-tile.span-2 { grid-column: 1 / -1; padding: 24px 20px; }
+    /* Unified Obsidian-Gold Bento Grid */
+    .bento-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-top: 6px; }
+    .bento-tile { border-radius: 20px; padding: 16px 15px; position: relative; overflow: hidden; }
+    .bento-tile.static { pointer-events: none; user-select: none; }
+    .bento-tile.clickable { cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
+    .bento-tile.clickable:active { transform: scale(0.98); }
+    .bento-tile.span-2 { grid-column: 1 / -1; padding: 20px 18px; }
+
     .bento-hero { background: linear-gradient(135deg, #1b1710 0%, #0f0e0c 55%, #241d10 100%); border: 1px solid rgba(226,190,93,0.48); box-shadow: 0 12px 30px rgba(0,0,0,0.42), inset 0 1px 0 rgba(226,190,93,0.22); }
-    .bento-hero::after { content: ""; position: absolute; right: -25px; top: -25px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, rgba(226,190,93,0.2) 0%, rgba(226,190,93,0) 70%); }
+    .bento-hero::after { content: ""; position: absolute; right: -25px; top: -25px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, rgba(226,190,93,0.2) 0%, rgba(226,190,93,0) 70%); pointer-events: none; }
     .bento-obsidian { background: linear-gradient(145deg, #161618 0%, #0f0f11 100%); border: 1px solid rgba(255,255,255,0.09); box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
     .bento-emerald { background: linear-gradient(145deg, #0d1f16 0%, #0a1510 100%); border: 1px solid rgba(74,222,128,0.28); box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
     .bento-amber { background: linear-gradient(145deg, #1e180c 0%, #120f08 100%); border: 1px solid rgba(226,190,93,0.32); box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
-    .bento-crimson { background: linear-gradient(145deg, #211011 0%, #140b0c 100%); border: 1px solid rgba(248,113,113,0.28); box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
+    .bento-crimson { background: linear-gradient(145deg, #211011 0%, #140b0c 100%); border: 1px solid rgba(248,113,113,0.32); box-shadow: 0 8px 20px rgba(0,0,0,0.32); }
 
-    .bento-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: #a1a1aa; margin-bottom: 10px; }
+    .bento-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: #a1a1aa; margin-bottom: 8px; }
     .bento-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .dot-gold { background: var(--gold-light); box-shadow: 0 0 8px rgba(226,190,93,0.65); }
     .dot-green { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.55); }
     .dot-red { background: #f87171; box-shadow: 0 0 8px rgba(248,113,113,0.55); }
     .dot-slate { background: #94a3b8; }
 
-    .bento-val { font-size: 23px; font-weight: 900; color: #f9fafb; line-height: 1.15; position: relative; z-index: 1; }
-    .bento-hero .bento-val { font-size: 32px; color: var(--gold-light); }
+    .bento-val { font-size: 21px; font-weight: 900; color: #f9fafb; line-height: 1.15; position: relative; z-index: 1; }
+    .bento-hero .bento-val { font-size: 30px; color: var(--gold-light); }
     .bento-emerald .bento-val { color: #4ade80; }
     .bento-amber .bento-val { color: var(--gold-light); }
     .bento-crimson .bento-val { color: #f87171; }
 
-    /* Unified Dark Cards for Inner Pages */
+    .bento-sub { font-size: 11px; color: var(--muted); margin-top: 3px; position: relative; z-index: 1; }
+    .bento-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; position: relative; z-index: 1; }
+    .tile-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; position: relative; z-index: 1; }
+
+    /* Unified Dark Cards for Other Views */
     .card { background: linear-gradient(145deg, #16161a 0%, #111114 100%); color: var(--text); border-radius: var(--radius); padding: 14px; margin-bottom: 11px; border: 1px solid var(--border); box-shadow: 0 6px 18px rgba(0,0,0,0.28); }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    .kpi-card { background: linear-gradient(145deg, #16161a 0%, #101013 100%); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px; text-align: center; }
-    .kpi-card strong { display: block; font-size: 18.5px; font-weight: 800; color: #f9fafb; margin-bottom: 3px; }
+    .kpi-card { background: linear-gradient(145deg, #16161a 0%, #101013 100%); color: var(--text); border: 1px solid var(--border); border-radius: 16px; padding: 13px 12px; text-align: center; }
+    .kpi-card strong { display: block; font-size: 18px; font-weight: 800; color: #f9fafb; margin-bottom: 2px; }
     .kpi-card span { font-size: 11px; color: var(--muted); font-weight: 600; }
     .kpi-card.gold { background: linear-gradient(145deg, #1e180c 0%, #130f08 100%); border-color: var(--border-gold); }
     .kpi-card.gold strong { color: var(--gold-light); }
@@ -120,7 +127,7 @@
       box-shadow: 0 10px 26px rgba(0,0,0,0.35);
     }
     .emi-summary-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-    .emi-pill { font-size: 10.5px; font-weight: 700; color: var(--gold-light); background: rgba(226,190,93,0.12); border: 1px solid rgba(226,190,93,0.35); padding: 3px 9px; border-radius: 99px; }
+    .emi-pill { font-size: 10px; font-weight: 700; color: var(--gold-light); background: rgba(226,190,93,0.12); border: 1px solid rgba(226,190,93,0.35); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
     .emi-strip-thin {
       display: flex;
       align-items: center;
@@ -130,7 +137,7 @@
       border: 1px solid rgba(226,190,93,0.42);
       border-radius: 13px;
       padding: 10px 14px;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       cursor: pointer;
       font-size: 12.5px;
       font-weight: 700;
@@ -140,16 +147,7 @@
 
     /* 25-Day Calendar Grid inside Modal */
     .cal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 12px 0; }
-    .cal-day {
-      background: #141417;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 11px;
-      padding: 8px 4px;
-      text-align: center;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
-    }
+    .cal-day { background: #141417; border: 1px solid rgba(255,255,255,0.12); border-radius: 11px; padding: 8px 4px; text-align: center; cursor: pointer; user-select: none; transition: all 0.15s ease; }
     .cal-day .d-lbl { font-size: 10px; color: #a1a1aa; font-weight: 600; }
     .cal-day .d-amt { font-size: 11px; color: #f9fafb; font-weight: 800; margin-top: 2px; }
     .cal-day .d-chk { font-size: 11px; margin-top: 2px; color: #52525b; }
@@ -158,22 +156,8 @@
     .cal-day.checked .d-amt { color: #4ade80; }
     .cal-day.checked .d-chk { color: #4ade80; }
 
-    .clear-28-card {
-      background: linear-gradient(135deg, #0f1012 0%, #161619 100%);
-      border: 1.5px dashed rgba(255,255,255,0.2);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: #a1a1aa;
-      margin-top: 6px;
-    }
-    .clear-28-card.done {
-      background: linear-gradient(135deg, #0d2b1c 0%, #092014 100%);
-      border: 1.5px solid #4ade80;
-      color: #4ade80;
-    }
+    .clear-28-card { background: linear-gradient(135deg, #0f1012 0%, #161619 100%); border: 1.5px dashed rgba(255,255,255,0.2); border-radius: 14px; padding: 12px; text-align: center; font-size: 13px; font-weight: 700; color: #a1a1aa; margin-top: 6px; }
+    .clear-28-card.done { background: linear-gradient(135deg, #0d2b1c 0%, #092014 100%); border: 1.5px solid #4ade80; color: #4ade80; }
 
     .alert-banner { background: rgba(220,38,38,0.14); border: 1px solid rgba(248,113,113,0.4); color: #fca5a5; border-radius: 12px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; display: none; }
 
@@ -183,7 +167,7 @@
     .btn-danger { background: rgba(220,38,38,0.16); color: #f87171; border: 1px solid rgba(248,113,113,0.35); }
     .btn-whatsapp { background: #16a34a; color: #fff; }
     .btn-outline { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid rgba(255,255,255,0.14); }
-    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
     .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--text); }
@@ -196,18 +180,15 @@
 
     .customer-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
     .cust-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .avatar { width: 40px; height: 40px; border-radius: 12px; background: #1d180d; color: var(--gold-light); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+    .avatar { width: 38px; height: 38px; border-radius: 11px; background: #1d180d; color: var(--gold-light); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14.5px; flex-shrink: 0; }
     .cust-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f9fafb; }
-    .cust-addr { font-size: 11.5px; color: var(--muted); }
+    .cust-addr { font-size: 11px; color: var(--muted); }
     .dues-badge { font-size: 14.5px; font-weight: 800; color: var(--gold-light); text-align: right; }
     .dues-badge.over { color: #f87171; }
     .dues-badge.clear { color: #4ade80; }
 
-    .loan-card { border-left: 3.5px solid var(--gold-light); }
     .progress-wrap { height: 7px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 8px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, #b88a2a, #e2be5d); }
-    .loan-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
-    .loan-meta strong { color: #f9fafb; }
 
     .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 4px; border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer; gap: 10px; color: var(--text); }
     .setting-row:last-child { border-bottom: none; }
@@ -225,7 +206,7 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    /* Bill Builder & Preview kept crisp light for clear reading/printing */
+    /* Bill Builder & Preview kept crisp white for reading/printing */
     .bill-sheet { position: relative; background: #fff; color: #111827; border: 2px solid var(--gold); border-radius: 12px; padding: 14px; overflow: hidden; }
     .sheet-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0; }
     .sheet-watermark img { width: 200px; max-width: 55%; opacity: 0.06; object-fit: contain; }
@@ -259,27 +240,36 @@
     .inv-table th { background: #141414; color: var(--gold-light); padding: 7px 5px; text-align: left; }
     .inv-table td { padding: 7px 5px; border-bottom: 1px dashed var(--gold); }
 
-    /* Inside-App '+' Action Button (Centered with app container, NOT pinned to far screen corner) */
-    .in-app-fab-wrap {
+    /* Fixed '+' FAB aligned neatly inside app container right above floating dock */
+    .fab-overlay {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(86px + env(safe-area-inset-bottom));
+      width: 100%;
+      max-width: 780px;
+      padding: 0 18px;
       display: none;
       justify-content: flex-end;
-      margin: 14px 0 6px;
+      pointer-events: none;
+      z-index: 55;
     }
-    .in-app-fab-wrap.show { display: flex; }
-    .in-app-fab {
-      width: 48px;
-      height: 48px;
+    .fab-overlay.show { display: flex; }
+    .fab-btn {
+      pointer-events: auto;
+      width: 50px;
+      height: 50px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #272013 0%, #101012 100%);
+      background: linear-gradient(135deg, #2b2313 0%, #101012 100%);
       color: var(--gold-light);
       border: 1.5px solid var(--gold-light);
-      font-size: 26px;
+      font-size: 27px;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.48);
     }
 
     /* Floating Pill Bottom Nav (6 Tabs) */
@@ -370,33 +360,33 @@
   <div class="container">
     <div id="emiAlertBanner" class="alert-banner"></div>
 
-    <!-- होम: सिर्फ़ 5 नॉन-क्लिकेबल ऑब्सिडियन-गोल्ड बेंटो टाइल्स -->
+    <!-- होम: सिर्फ़ 5 नॉन-क्लिकेबल बेंटो टाइल्स -->
     <section id="pageHome" class="page-view active">
       <div class="bento-wrap tabular-nums">
-        <div class="bento-tile bento-hero span-2">
+        <div class="bento-tile bento-hero static span-2">
           <div class="bento-tag"><span class="bento-dot dot-gold"></span>हमारी सेल</div>
           <div class="bento-val" id="homeMonthSales">₹0</div>
         </div>
-        <div class="bento-tile bento-obsidian">
+        <div class="bento-tile bento-obsidian static">
           <div class="bento-tag"><span class="bento-dot dot-slate"></span>खरीदारी</div>
           <div class="bento-val" id="homeTotalPurchase">₹0</div>
         </div>
-        <div class="bento-tile bento-emerald">
+        <div class="bento-tile bento-emerald static">
           <div class="bento-tag"><span class="bento-dot dot-green"></span>सेविंग / बचत</div>
           <div class="bento-val" id="homeNetProfit">₹0</div>
         </div>
-        <div class="bento-tile bento-amber">
+        <div class="bento-tile bento-amber static">
           <div class="bento-tag"><span class="bento-dot dot-gold"></span>EMI देना है</div>
           <div class="bento-val" id="homeEmiDue">₹0</div>
         </div>
-        <div class="bento-tile bento-crimson">
+        <div class="bento-tile bento-crimson static">
           <div class="bento-tag"><span class="bento-dot dot-red"></span>खर्च</div>
           <div class="bento-val" id="homeExpMonth">₹0</div>
         </div>
       </div>
     </section>
 
-    <!-- लोन / EMI (सीधा समरी बॉक्स + पतली क्लिकेबल लाइन + लोन कार्ड्स) -->
+    <!-- लोन / EMI (समरी + पतली लाइन + 2-कॉलम बेंटो लोन टाइल्स) -->
     <section id="pageLoans" class="page-view">
       <div class="emi-summary-card tabular-nums">
         <div class="emi-summary-head">
@@ -421,10 +411,10 @@
         <span>›</span>
       </div>
 
-      <div id="loansList"></div>
+      <div id="loansList" class="bento-wrap tabular-nums"></div>
     </section>
 
-    <!-- खरीदारी (नया टैब) -->
+    <!-- खरीदारी (बेंटो ग्रिड) -->
     <section id="pagePurchases" class="page-view">
       <div class="kpi-grid tabular-nums">
         <div class="kpi-card gold"><strong id="purTodayTotal">₹0</strong><span>आज की खरीदारी</span></div>
@@ -433,12 +423,16 @@
       <div id="purchasesList"></div>
     </section>
 
-    <!-- ग्राहक -->
+    <!-- ग्राहक (बेंटो ग्रिड: टॉप बकायादार फ़ुल-विड्थ क्रिमसन + बाकी 2-कॉलम एमराल्ड/ऑब्सिडियन) -->
     <section id="pageCustomers" class="page-view">
       <div class="sticky-bar">
         <input type="text" id="custSearch" class="search-box" placeholder="नाम, पता या मोबाइल खोजें..." oninput="renderCustomers()" />
       </div>
-      <div id="customerList"></div>
+      <div class="kpi-grid tabular-nums">
+        <div class="kpi-card"><strong id="custSumCount">0</strong><span>कुल ग्राहक</span></div>
+        <div class="kpi-card red"><strong id="custSumDue">₹0</strong><span>कुल बाकी</span></div>
+      </div>
+      <div id="customerList" class="bento-wrap tabular-nums"></div>
     </section>
 
     <!-- बाकी -->
@@ -558,11 +552,11 @@
         <button class="btn btn-primary" onclick="downloadBillPNG()">⬇️ A4 PNG डाउनलोड</button>
       </div>
     </section>
+  </div>
 
-    <!-- Inside-App '+' Action Button (inside container, right below list) -->
-    <div id="inAppFabWrap" class="in-app-fab-wrap">
-      <button class="in-app-fab" onclick="handleFabClick()" aria-label="नया जोड़ें">＋</button>
-    </div>
+  <!-- Fixed '+' FAB aligned neatly inside app container right above floating dock -->
+  <div id="fabOverlay" class="fab-overlay">
+    <button class="fab-btn" onclick="handleFabClick()" aria-label="नया जोड़ें">＋</button>
   </div>
 
   <!-- फ़्लोटिंग डॉक नेविगेशन (6 टैब) -->
@@ -691,7 +685,7 @@
       loans: [
         { id: 'l1', title: 'Kotak Loan', monthlyAmt: 3500, totalTerms: 24, doneTerms: 1, paidMonth: 0, dueDate: '2027-01-02' }
       ],
-      emiTicks: {}, // { '2026-12': [3,4,5,...] }
+      emiTicks: {},
       purchases: [],
       expenses: [], bin: [], nextBillSeq: 1
     };
@@ -718,27 +712,15 @@
     let activePage = 'pageHome', currentCustomerId = null, currentBillId = null, editingBillId = null, editingCustId = null, editingLoanId = null, dueFilter = 'all';
     const pageHistory = ['pageHome'];
 
-    function currentCycleKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-    }
-    function getCycleTicks() {
-      const k = currentCycleKey();
-      if (!appData.emiTicks) appData.emiTicks = {};
-      if (!Array.isArray(appData.emiTicks[k])) appData.emiTicks[k] = [];
-      return appData.emiTicks[k];
-    }
+    function currentCycleKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; }
+    function getCycleTicks() { const k = currentCycleKey(); if (!appData.emiTicks) appData.emiTicks = {}; if (!Array.isArray(appData.emiTicks[k])) appData.emiTicks[k] = []; return appData.emiTicks[k]; }
 
     function numberToHindiWords(num) {
       num = Math.round(Number(num || 0));
       if (num === 0) return 'शून्य रुपये मात्र';
       const ones = ['', 'एक', 'दो', 'तीन', 'चार', 'पाँच', 'छह', 'सात', 'आठ', 'नौ', 'दस', 'ग्यारह', 'बारह', 'तेरह', 'चौदह', 'पंद्रह', 'सोलह', 'सत्रह', 'अठारह', 'उन्नीस'];
       const tens = ['', '', 'बीस', 'तीस', 'चालीस', 'पचास', 'साठ', 'सत्तर', 'अस्सी', 'नब्बे'];
-      function twoDigit(n) {
-        if (n < 20) return ones[n];
-        const t = Math.floor(n / 10), u = n % 10;
-        return (tens[t] + ' ' + ones[u]).trim();
-      }
+      function twoDigit(n) { if (n < 20) return ones[n]; const t = Math.floor(n / 10), u = n % 10; return (tens[t] + ' ' + ones[u]).trim(); }
       let out = '';
       const crore = Math.floor(num / 10000000); num %= 10000000;
       const lakh = Math.floor(num / 100000); num %= 100000;
@@ -806,7 +788,6 @@
     function openModal(id) { document.getElementById(id).classList.add('active'); history.pushState({ modal: id }, ''); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-    /* Context-aware Settings Modal */
     function openContextSettings() {
       const titleEl = document.getElementById('ctxSetTitle');
       const bodyEl = document.getElementById('ctxSetBody');
@@ -853,7 +834,7 @@
       if (pageId === 'pageDues') document.getElementById('navDues').classList.add('active');
       if (pageId === 'pageExpenses') document.getElementById('navExpenses').classList.add('active');
 
-      document.getElementById('inAppFabWrap').classList.toggle('show', ['pageLoans','pagePurchases','pageCustomers','pageDues','pageExpenses'].includes(pageId));
+      document.getElementById('fabOverlay').classList.toggle('show', ['pageLoans','pagePurchases','pageCustomers','pageDues','pageExpenses'].includes(pageId));
       if (!fromBack && pageHistory[pageHistory.length - 1] !== pageId) { pageHistory.push(pageId); history.pushState({ page: pageId }, ''); }
       window.scrollTo(0, 0); renderAll();
     }
@@ -886,10 +867,7 @@
     function getCustBills(id) { return (appData.bills || []).filter(b => b.customerId === id && !b.deleted); }
     function getCustDue(id) { return getCustBills(id).reduce((s, b) => s + getBillBal(b), 0); }
 
-    function openEmiCalendarModal() {
-      renderEmiCalendar();
-      openModal('emiCalModal');
-    }
+    function openEmiCalendarModal() { renderEmiCalendar(); openModal('emiCalModal'); }
     function renderEmiCalendar() {
       const loans = appData.loans || [];
       const emiSum = loans.reduce((s, l) => s + Number(l.monthlyAmt || 0), 0);
@@ -923,30 +901,18 @@
       }
     }
     function toggleEmiDay(day) {
-      const k = currentCycleKey();
-      const ticks = getCycleTicks();
+      const k = currentCycleKey(); const ticks = getCycleTicks();
       const idx = ticks.indexOf(day);
-      if (idx > -1) ticks.splice(idx, 1);
-      else ticks.push(day);
-      appData.emiTicks[k] = ticks;
-      saveData();
-      renderEmiCalendar();
+      if (idx > -1) ticks.splice(idx, 1); else ticks.push(day);
+      appData.emiTicks[k] = ticks; saveData(); renderEmiCalendar();
     }
     function tickAllEmiDays() {
-      const k = currentCycleKey();
-      const all = [];
+      const k = currentCycleKey(); const all = [];
       for (let d = 3; d <= 27; d++) all.push(d);
-      appData.emiTicks[k] = all;
-      saveData();
-      renderEmiCalendar();
+      appData.emiTicks[k] = all; saveData(); renderEmiCalendar();
       showToast('25 दिन पूरे — 28 तारीख क्लीयर!');
     }
-    function clearAllEmiTicks() {
-      const k = currentCycleKey();
-      appData.emiTicks[k] = [];
-      saveData();
-      renderEmiCalendar();
-    }
+    function clearAllEmiTicks() { appData.emiTicks[currentCycleKey()] = []; saveData(); renderEmiCalendar(); }
 
     function renderAll() {
       document.getElementById('hdrName').textContent = appData.company?.name || 'R Group';
@@ -1000,25 +966,27 @@
       const banner = document.getElementById('emiAlertBanner');
       if (activePage !== 'pageHome' && dueSoon.length) { banner.style.display = 'block'; banner.textContent = `⚠️ EMI अलर्ट: ${dueSoon.map(l => `${l.title} (${formatINR(l.monthlyAmt)})`).join(', ')}`; } else banner.style.display = 'none';
 
+      /* Loans as 2-Column Bento Tiles */
       document.getElementById('loansList').innerHTML = loans.length ? loans.map(l => {
         const tot = Math.max(1, Number(l.totalTerms || 12)), done = Number(l.doneTerms || 0), pct = Math.min(100, Math.round((done / tot) * 100));
         const perDay = Math.round(Number(l.monthlyAmt || 0) / 25);
-        return `<div class="card loan-card tabular-nums">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong style="font-size:14.5px;color:#f9fafb;">${l.title}</strong>
-            <div style="display:flex;gap:5px;align-items:center;">
-              <span class="emi-pill">${formatINR(perDay)}/दिन</span>
-              <button class="btn btn-success btn-sm" onclick="payLoanEmi('${l.id}')">किस्त</button>
-              <button class="btn btn-outline btn-sm" onclick="openEditLoanModal('${l.id}')">एडिट</button>
-              <button class="btn btn-danger btn-sm" onclick="confirmDeleteLoan('${l.id}')">×</button>
-            </div>
+        return `<div class="bento-tile bento-amber" style="padding:14px;">
+          <div class="tile-top-row">
+            <div class="bento-tag" style="margin-bottom:4px;color:#f9fafb;"><span class="bento-dot dot-gold"></span>${l.title}</div>
+            <span class="emi-pill">${formatINR(perDay)}/दिन</span>
           </div>
-          <div class="loan-meta">मासिक EMI: <strong>${formatINR(l.monthlyAmt)}</strong> • किस्तें: <strong>${done}/${tot}</strong>${l.dueDate ? ` • ड्यू: <strong>${isoToDisp(l.dueDate)}</strong>` : ''}</div>
-          <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="bento-val" style="font-size:20px;">${formatINR(l.monthlyAmt)}</div>
+          <div class="bento-sub">किस्तें: ${done}/${tot}${l.dueDate ? ` • ${isoToDisp(l.dueDate)}` : ''}</div>
+          <div class="progress-wrap" style="margin-top:8px;height:5px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="bento-actions">
+            <button class="btn btn-success btn-sm" onclick="payLoanEmi('${l.id}')">किस्त</button>
+            <button class="btn btn-outline btn-sm" onclick="openEditLoanModal('${l.id}')">एडिट</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDeleteLoan('${l.id}')">×</button>
+          </div>
         </div>`;
-      }).join('') : `<div class="card" style="text-align:center;color:var(--muted);">कोई लोन नहीं जुड़ा। नीचे ＋ दबाएं।</div>`;
+      }).join('') : `<div class="card span-2" style="grid-column:1/-1;text-align:center;color:var(--muted);">कोई लोन नहीं जुड़ा। नीचे ＋ दबाएं।</div>`;
 
-      /* Purchases Tab */
+      /* Purchases as Day-Grouped 2-Column Bento Tiles */
       document.getElementById('purTodayTotal').textContent = formatINR(purTodaySum);
       document.getElementById('purMonthTotal').textContent = formatINR(purMonthSum);
       const pGroups = {};
@@ -1026,8 +994,16 @@
       const pDays = Object.keys(pGroups);
       document.getElementById('purchasesList').innerHTML = pDays.length ? pDays.map(day => {
         const dSum = pGroups[day].reduce((s, p) => s + Number(p.amount || 0), 0);
-        return `<div class="day-hdr"><span>${day === tDisp ? `आज (${day})` : day}</span><span class="day-total tabular-nums">${formatINR(dSum)}</span></div>` +
-          pGroups[day].map(p => `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;margin-bottom:7px;"><div><strong style="font-size:13.5px;">${p.note}</strong><div class="cust-addr">${p.time || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><strong style="color:var(--gold-light);">${formatINR(p.amount)}</strong><button class="btn btn-danger btn-sm" onclick="confirmDeletePurchase('${p.id}')">×</button></div></div>`).join('');
+        return `<div class="day-hdr"><span>${day === tDisp ? `आज (${day})` : day}</span><span class="day-total tabular-nums">${formatINR(dSum)}</span></div>
+          <div class="bento-wrap tabular-nums" style="margin-top:0;margin-bottom:8px;">` +
+          pGroups[day].map(p => `<div class="bento-tile bento-obsidian" style="padding:14px;">
+            <div class="tile-top-row">
+              <div class="bento-tag" style="margin-bottom:4px;color:#e4e4e7;"><span class="bento-dot dot-gold"></span>${p.note}</div>
+              <button class="btn btn-danger btn-sm" style="padding:2px 6px;" onclick="confirmDeletePurchase('${p.id}')">×</button>
+            </div>
+            <div class="bento-val" style="font-size:19px;color:var(--gold-light);">${formatINR(p.amount)}</div>
+            <div class="bento-sub">${p.time || ''}</div>
+          </div>`).join('') + `</div>`;
       }).join('') : `<div class="card" style="text-align:center;color:var(--muted);">कोई खरीदारी दर्ज नहीं है। नीचे ＋ दबाएं।</div>`;
 
       /* Expenses Tab */
@@ -1101,14 +1077,39 @@
       appData.loans = appData.loans.filter(x => x.id !== id); saveData(); showToast('लोन बिन में गया');
     }
 
+    /* Customers as Bento Grid (Highest Due Featured Full-Width Crimson, Others 2-Col Emerald/Amber) */
     function renderCustomers() {
       const q = (document.getElementById('custSearch').value || '').toLowerCase();
-      const list = (appData.customers || []).filter(c => c.name.toLowerCase().includes(q) || (c.address || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
-      document.getElementById('customerList').innerHTML = list.map(c => {
-        const d = getCustDue(c.id), init = (c.name || 'R').trim()[0];
-        return `<div class="card customer-card" onclick="openCustomerDetail('${c.id}')"><div class="cust-left"><div class="avatar">${init}</div><div><div class="cust-name">${c.name}</div><div class="cust-addr">${c.address || '-'}</div></div></div><div class="dues-badge tabular-nums ${d === 0 ? 'clear' : (d > 10000 ? 'over' : '')}">${formatINR(d)}</div></div>`;
-      }).join('') || `<div class="card" style="text-align:center;color:var(--muted);">कोई ग्राहक नहीं। नीचे ＋ दबाएं।</div>`;
+      const all = (appData.customers || []).map(c => ({ ...c, due: getCustDue(c.id) }));
+      const totalDueAll = all.reduce((s, c) => s + c.due, 0);
+      document.getElementById('custSumCount').textContent = all.length;
+      document.getElementById('custSumDue').textContent = formatINR(totalDueAll);
+
+      const list = all
+        .filter(c => c.name.toLowerCase().includes(q) || (c.address || '').toLowerCase().includes(q) || (c.phone || '').includes(q))
+        .sort((a, b) => b.due - a.due);
+
+      document.getElementById('customerList').innerHTML = list.length ? list.map((c, idx) => {
+        const init = (c.name || 'R').trim()[0];
+        const isTopDue = idx === 0 && c.due > 0 && !q;
+        const themeClass = isTopDue ? 'bento-crimson span-2' : (c.due > 0 ? 'bento-amber' : 'bento-emerald');
+        const dotClass = isTopDue ? 'dot-red' : (c.due > 0 ? 'dot-gold' : 'dot-green');
+        return `<div class="bento-tile clickable ${themeClass}" style="padding:${isTopDue ? '18px' : '14px'};" onclick="openCustomerDetail('${c.id}')">
+          <div class="tile-top-row" style="align-items:center;">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div class="avatar" style="width:${isTopDue ? '40px' : '32px'};height:${isTopDue ? '40px' : '32px'};font-size:${isTopDue ? '15px' : '13px'};">${init}</div>
+              <div style="min-width:0;">
+                <div class="cust-name" style="font-size:${isTopDue ? '15.5px' : '13.5px'};">${c.name}</div>
+                <div class="cust-addr">${c.address || '-'}</div>
+              </div>
+            </div>
+            <span class="bento-dot ${dotClass}"></span>
+          </div>
+          <div class="bento-val" style="margin-top:10px;font-size:${isTopDue ? '24px' : '18.5px'};">${formatINR(c.due)}</div>
+        </div>`;
+      }).join('') : `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">कोई ग्राहक नहीं। नीचे ＋ दबाएं।</div>`;
     }
+
     function setDueFilter(f) { dueFilter = f; document.getElementById('dueChipAll').classList.toggle('active', f === 'all'); document.getElementById('dueChipOver').classList.toggle('active', f === 'over'); renderDues(); }
     function renderDues() {
       let list = (appData.customers || []).filter(c => getCustDue(c.id) > 0);
