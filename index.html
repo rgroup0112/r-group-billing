@@ -28,7 +28,11 @@
       border-bottom: 1px solid var(--gold-light);
     }
     .brand-row { display: flex; align-items: center; gap: 10px; }
-    .logo-fallback { display: flex; width: 38px; height: 38px; border-radius: 10px; background: #141414; color: var(--gold-light); border: 1px solid var(--gold-light); font-weight: 900; font-size: 18px; align-items: center; justify-content: center; }
+    .hdr-logo-img {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: contain;
+      background: #141414; border: 1px solid var(--gold-light); padding: 2px; flex-shrink: 0;
+    }
+    .logo-fallback { display: flex; width: 38px; height: 38px; border-radius: 10px; background: #141414; color: var(--gold-light); border: 1px solid var(--gold-light); font-weight: 900; font-size: 18px; align-items: center; justify-content: center; flex-shrink: 0; }
     .brand-text h1 { font-size: 17px; font-weight: 900; color: var(--gold-light); line-height: 1.15; }
     .brand-text p { font-size: 11px; opacity: 0.9; }
     .header-actions { display: flex; gap: 7px; }
@@ -155,7 +159,14 @@
 
   <header class="app-header">
     <div class="brand-row">
-      <div class="logo-fallback brand-script">R</div>
+      <img
+        id="hdrLogo"
+        class="hdr-logo-img"
+        src="logo.png"
+        alt="R Group Logo"
+        onerror="this.style.display='none';document.getElementById('hdrFallback').style.display='flex';"
+      />
+      <div id="hdrFallback" class="logo-fallback brand-script" style="display:none;">R</div>
       <div class="brand-text">
         <h1 class="brand-script">R Group</h1>
         <p id="hdrPhone">मो: +91 7654759543</p>
