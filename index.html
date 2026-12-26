@@ -245,7 +245,7 @@
       position: fixed;
       left: 50%;
       transform: translateX(-50%);
-      bottom: calc(86px + env(safe-area-inset-bottom));
+      bottom: calc(80px + env(safe-area-inset-bottom));
       width: 100%;
       max-width: 780px;
       padding: 0 18px;
@@ -257,19 +257,26 @@
     .fab-overlay.show { display: flex; }
     .fab-btn {
       pointer-events: auto;
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #2b2313 0%, #101012 100%);
+      width: 42px;
+      height: 42px;
+      border-radius: 0;
+      background: transparent;
       color: var(--gold-light);
-      border: 1.5px solid var(--gold-light);
-      font-size: 27px;
+      border: none;
+      font-size: 32px;
+      font-weight: 400;
       line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.48);
+      padding: 0;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.75);
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .fab-btn:active {
+      transform: scale(0.88);
+      opacity: 0.75;
     }
 
     /* Floating Pill Bottom Nav (6 Tabs) */
@@ -526,26 +533,35 @@
       </div>
     </section>
 
-    <!-- बिल प्रीव्यू -->
+    <!-- बिल प्रीव्यू (पूरा A4 साइज + ऊपर एडिट/डिलीट आइकन + नीचे किनारे अमाउंट) -->
     <section id="pageBillPreview" class="page-view">
-      <div id="invoiceCapture" class="invoice-preview-box">
-        <div class="invoice-watermark"><img src="logo.png" alt="" onerror="this.style.display='none';" /></div>
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--gold);padding-bottom:10px;gap:6px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img class="inv-logo-sm" src="logo.png" alt="Logo" onerror="this.style.display='none';" />
-            <div>
-              <h2 class="brand-script" style="font-size:19px;line-height:1.1;">R Group</h2>
-              <p style="font-size:11px;color:#555;">मो: +91 7654759543</p>
-            </div>
-          </div>
-          <div style="text-align:right;font-size:12px;"><div>बिल नं: <strong id="invBillNo"></strong></div><div>तारीख: <strong id="invDate"></strong></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+        <span style="font-size:13px;font-weight:700;color:var(--gold-light);">A4 बिल प्रीव्यू</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="icon-btn" style="width:36px;height:36px;border-radius:10px;" title="बिल एडिट करें" onclick="if(currentBillId) editBill(currentBillId)">✏️</button>
+          <button class="icon-btn" style="width:36px;height:36px;border-radius:10px;border-color:rgba(248,113,113,0.45);background:rgba(220,38,38,0.14);color:#f87171;" title="बिल डिलीट करें" onclick="if(currentBillId) deleteBill(currentBillId)">🗑️</button>
         </div>
-        <div style="margin-top:9px;font-size:13px;"><strong>नाम:</strong> <span id="invCustName"></span> &nbsp;|&nbsp; <span id="invCustAddr"></span></div>
-        <table class="inv-table tabular-nums">
-          <thead><tr><th style="width:10%;">क्र.</th><th style="width:38%;">सामान</th><th class="num" style="width:15%;">मात्रा</th><th class="num" style="width:17%;">रेट</th><th class="num" style="width:20%;">राशि</th></tr></thead>
-          <tbody id="invItemsBody"></tbody>
-        </table>
-        <div style="margin-top:12px;text-align:right;font-size:13.5px;line-height:1.75;" class="tabular-nums" id="invSummaryBlock"></div>
+      </div>
+      <div id="invoiceCapture" class="invoice-preview-box" style="aspect-ratio:210/297;display:flex;flex-direction:column;justify-content:space-between;min-height:460px;">
+        <div class="invoice-watermark"><img src="logo.png" alt="" onerror="this.style.display='none';" /></div>
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--gold);padding-bottom:10px;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img class="inv-logo-sm" src="logo.png" alt="Logo" onerror="this.style.display='none';" />
+              <div>
+                <h2 class="brand-script" style="font-size:19px;line-height:1.1;">R Group</h2>
+                <p style="font-size:11px;color:#555;">मो: +91 7654759543</p>
+              </div>
+            </div>
+            <div style="text-align:right;font-size:12px;"><div>बिल नं: <strong id="invBillNo"></strong></div><div>तारीख: <strong id="invDate"></strong></div></div>
+          </div>
+          <div style="margin-top:9px;font-size:13px;"><strong>नाम:</strong> <span id="invCustName"></span> &nbsp;|&nbsp; <span id="invCustAddr"></span></div>
+          <table class="inv-table tabular-nums">
+            <thead><tr><th style="width:10%;">क्र.</th><th style="width:38%;">सामान</th><th class="num" style="width:15%;">मात्रा</th><th class="num" style="width:17%;">रेट</th><th class="num" style="width:20%;">राशि</th></tr></thead>
+            <tbody id="invItemsBody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:auto;padding-top:14px;text-align:right;font-size:13.5px;line-height:1.75;" class="tabular-nums" id="invSummaryBlock"></div>
       </div>
       <div class="grid-2" style="margin-top:12px;">
         <button class="btn btn-whatsapp" onclick="shareBillPNGOnly()">📤 WhatsApp (A4 PNG)</button>
@@ -556,7 +572,7 @@
 
   <!-- Fixed '+' FAB aligned neatly inside app container right above floating dock -->
   <div id="fabOverlay" class="fab-overlay">
-    <button class="fab-btn" onclick="handleFabClick()" aria-label="नया जोड़ें">＋</button>
+    <button class="fab-btn" onclick="handleFabClick()" aria-label="नया जोड़ें">+</button>
   </div>
 
   <!-- फ़्लोटिंग डॉक नेविगेशन (6 टैब) -->
@@ -1218,7 +1234,14 @@
       document.getElementById('detTotalBills').textContent = bills.length; document.getElementById('detTotalDue').textContent = formatINR(due);
       document.getElementById('detBillsList').innerHTML = bills.length ? bills.map(b => {
         const bal = getBillBal(b);
-        return `<div class="bill-item tabular-nums" style="cursor:pointer;" onclick="viewBill('${b.id}')"><div class="bill-top"><div style="flex:1;min-width:0;"><strong>बिल #${b.billNo}</strong> (${b.date})<br><span style="font-size:12px;color:var(--muted);">कुल: ${formatINR(b.subtotal)}</span>${getBillPaid(b) > 0 ? ` <span style="font-size:12px;color:var(--muted);">| जमा: ${formatINR(getBillPaid(b))}</span>` : ''}${bal > 0 ? `<br><span class="pill pill-due">बाकी: ${formatINR(bal)}</span>` : `<br><span class="pill pill-ok">चुका</span>`}</div><div style="display:flex;gap:5px;flex-wrap:wrap;" onclick="event.stopPropagation();"><button class="btn btn-outline btn-sm" onclick="editBill('${b.id}')">एडिट</button><button class="btn btn-danger btn-sm" onclick="deleteBill('${b.id}')">×</button></div></div></div>`;
+        return `<div class="bill-item tabular-nums" style="cursor:pointer;padding:12px 2px;display:flex;justify-content:space-between;align-items:center;gap:10px;" onclick="viewBill('${b.id}')">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="bento-dot ${bal > 0 ? 'dot-gold' : 'dot-green'}"></span>
+            <strong style="font-size:13.5px;color:#f9fafb;white-space:nowrap;">बिल #${b.billNo}</strong>
+            <span style="font-size:11.5px;color:var(--muted);white-space:nowrap;">• ${b.date}</span>
+          </div>
+          <strong style="font-size:14.5px;color:${bal > 0 ? 'var(--gold-light)' : '#4ade80'};white-space:nowrap;">${formatINR(b.subtotal)}</strong>
+        </div>`;
       }).join('') : `<p style="text-align:center;color:var(--muted);font-size:13px;">कोई बिल नहीं है।</p>`;
       goPage('pageCustomerDetail');
     }
