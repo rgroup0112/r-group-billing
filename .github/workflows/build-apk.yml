@@ -45,7 +45,7 @@ jobs:
           [ -f logo.png ] && cp logo.png www/ || true
           [ -f icon.png ] && cp icon.png www/ || true
 
-      - name: Setup Capacitor Android
+      - name: Setup Capacitor Android (Live URL Auto-Update)
         run: |
           npm init -y
           npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
@@ -53,18 +53,25 @@ jobs:
           {
             "appId": "com.rgroup.billing",
             "appName": "R Group",
-            "webDir": "www"
+            "webDir": "www",
+            "server": {
+              "url": "https://rgroup0112.github.io/r-group-billing/",
+              "cleartext": false
+            }
           }
           EOF
           npx cap add android
 
-      - name: Apply custom PNG icon
+      - name: Apply custom PNG icon (icon.png only)
         run: |
           node -e '
             const sharp = require("sharp");
             const fs = require("fs");
-            const src = fs.existsSync("icon.png") ? "icon.png" : (fs.existsSync("logo.png") ? "logo.png" : null);
-            if (!src) process.exit(0);
+            const src = fs.existsSync("icon.png") ? "icon.png" : null;
+            if (!src) {
+              console.log("icon.png not found, skipping icon generation");
+              process.exit(0);
+            }
             const sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -83,9 +90,17 @@ jobs:
             })();
           '
 
-      - name: Build & Rename APK
+      - name: Ensure Internet Permission & HTTPS Config
         run: |
-          npx cap copy android
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            grep -q 'android.permission.INTERNET' "$MANIFEST" || sed -i '/<application/i <uses-permission android:name="android.permission.INTERNET" />' "$MANIFEST"
+            sed -i 's/android:usesCleartextTraffic="true"/android:usesCleartextTraffic="false"/g' "$MANIFEST"
+          fi
+
+      - name: Sync & Build APK
+        run: |
+          npx cap sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon --stacktrace
