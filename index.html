@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f0f11" />
+  <meta name="theme-color" content="#09090b" />
   <link rel="manifest" href="manifest.json" />
   <title>R Group - बिलिंग और खाता</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,16 +12,16 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
-      --primary: #0f0f11;
-      --primary-soft: #1c1a15;
+      --primary: #09090b;
       --gold: #b88a2a;
       --gold-light: #e2be5d;
       --gold-soft: #fcf8ee;
       --success: #16a34a;
       --danger: #dc2626;
-      --bg: #f1f2f5;
-      --card: #ffffff;
-      --text: #111827;
+      --bg: #0c0c0e;
+      --card-light: #ffffff;
+      --text-light: #f9fafb;
+      --text-dark: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
       --radius: 18px;
@@ -29,16 +29,22 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; -webkit-tap-highlight-color: transparent; }
     .brand-script { font-family: 'Cinzel Decorative', Georgia, serif; letter-spacing: 0.8px; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
+
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: #f1f2f5;
+      color: var(--text-dark);
       min-height: 100vh;
       padding-bottom: calc(104px + env(safe-area-inset-bottom));
+    }
+    body.home-dark {
+      background: radial-gradient(circle at top center, #1b1710 0%, #09090b 65%);
+      color: var(--text-light);
     }
 
     /* Header */
     .app-header {
-      background: linear-gradient(135deg, #0b0b0d 0%, #1d1912 100%);
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(12px);
       color: #fff;
       padding: 12px 16px;
       display: flex;
@@ -47,17 +53,16 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      border-bottom: 1px solid rgba(226,190,93,0.4);
-      box-shadow: 0 4px 18px rgba(0,0,0,0.18);
+      border-bottom: 1px solid rgba(226,190,93,0.32);
     }
     .brand-row { display: flex; align-items: center; gap: 11px; }
     .hdr-logo-img { width: 42px; height: 42px; border-radius: 12px; object-fit: contain; cursor: pointer; background: #141414; border: 1.5px solid var(--gold-light); padding: 2px; flex-shrink: 0; }
     .logo-fallback { display: none; width: 42px; height: 42px; border-radius: 12px; background: #141414; color: var(--gold-light); border: 1.5px solid var(--gold-light); font-weight: 900; font-size: 18px; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
     .brand-text h1 { font-size: 17px; font-weight: 900; color: var(--gold-light); line-height: 1.15; }
-    .brand-text p { font-size: 11px; color: #d4d4d8; }
+    .brand-text p { font-size: 11px; color: #a1a1aa; }
     .header-actions { display: flex; gap: 8px; align-items: center; }
-    .icon-btn { position: relative; background: rgba(226,190,93,0.12); border: 1px solid rgba(226,190,93,0.45); color: var(--gold-light); width: 38px; height: 38px; border-radius: 12px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .sync-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; border: 1.5px solid #0f0f11; }
+    .icon-btn { position: relative; background: rgba(226,190,93,0.1); border: 1px solid rgba(226,190,93,0.38); color: var(--gold-light); width: 38px; height: 38px; border-radius: 12px; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .sync-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; border: 1.5px solid #09090b; }
     .sync-dot.online { background: #22c55e; }
 
     .dp-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.93); z-index: 300; align-items: center; justify-content: center; padding: 24px; cursor: pointer; }
@@ -68,6 +73,81 @@
     .page-view { display: none; }
     .page-view.active { display: block; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Obsidian-Dark Brushed-Gold Bento Grid (Home Only - Non-clickable Display Tiles) */
+    .bento-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+    .bento-tile {
+      border-radius: 22px;
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+      pointer-events: none; /* No touch action, no hover/toast */
+      user-select: none;
+    }
+    .bento-tile.span-2 { grid-column: 1 / -1; padding: 24px 20px; }
+
+    .bento-hero {
+      background: linear-gradient(135deg, #1b1710 0%, #0f0e0c 55%, #241d10 100%);
+      border: 1px solid rgba(226,190,93,0.48);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.42), inset 0 1px 0 rgba(226,190,93,0.22);
+    }
+    .bento-hero::after {
+      content: "";
+      position: absolute;
+      right: -25px;
+      top: -25px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226,190,93,0.2) 0%, rgba(226,190,93,0) 70%);
+    }
+    .bento-obsidian {
+      background: linear-gradient(145deg, #161618 0%, #0f0f11 100%);
+      border: 1px solid rgba(255,255,255,0.09);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    }
+    .bento-emerald {
+      background: linear-gradient(145deg, #0d1f16 0%, #0a1510 100%);
+      border: 1px solid rgba(74,222,128,0.28);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    }
+    .bento-amber {
+      background: linear-gradient(145deg, #1e180c 0%, #120f08 100%);
+      border: 1px solid rgba(226,190,93,0.32);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    }
+    .bento-crimson {
+      background: linear-gradient(145deg, #211011 0%, #140b0c 100%);
+      border: 1px solid rgba(248,113,113,0.28);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    }
+
+    .bento-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #a1a1aa;
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+    .bento-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dot-gold { background: var(--gold-light); box-shadow: 0 0 8px rgba(226,190,93,0.65); }
+    .dot-green { background: #4ade80; box-shadow: 0 0 8px rgba(74,222,128,0.55); }
+    .dot-red { background: #f87171; box-shadow: 0 0 8px rgba(248,113,113,0.55); }
+    .dot-slate { background: #94a3b8; }
+
+    .bento-val { font-size: 23px; font-weight: 900; color: #f9fafb; line-height: 1.15; position: relative; z-index: 1; }
+    .bento-hero .bento-val { font-size: 32px; color: var(--gold-light); }
+    .bento-emerald .bento-val { color: #4ade80; }
+    .bento-amber .bento-val { color: var(--gold-light); }
+    .bento-crimson .bento-val { color: #f87171; }
 
     /* Floating Pill Bottom Nav */
     .bottom-nav-wrap {
@@ -86,13 +166,13 @@
       max-width: 520px;
       min-height: 64px;
       background: rgba(15, 15, 17, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226,190,93,0.45);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(226,190,93,0.42);
       border-radius: 24px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       padding: 6px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.32);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
     .nav-btn {
       background: none;
@@ -128,116 +208,10 @@
     }
     .fab.show { display: flex; }
 
-    /* Hero Summary Card (New Home UI) */
-    .hero-card {
-      background: linear-gradient(135deg, #0f0f11 0%, #231d12 58%, #342811 100%);
-      color: #fff;
-      border-radius: 22px;
-      padding: 18px 16px;
-      margin-bottom: 14px;
-      border: 1.5px solid rgba(226,190,93,0.65);
-      box-shadow: 0 12px 28px rgba(15,15,17,0.22);
-      position: relative;
-      overflow: hidden;
-    }
-    .hero-card::after {
-      content: "";
-      position: absolute;
-      right: -30px;
-      top: -30px;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(226,190,93,0.22) 0%, rgba(226,190,93,0) 70%);
-      pointer-events: none;
-    }
-    .hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; position: relative; z-index: 1; }
-    .hero-label { font-size: 11.5px; color: #e5e7eb; font-weight: 600; opacity: 0.9; }
-    .hero-main-val { font-size: 28px; font-weight: 900; color: var(--gold-light); line-height: 1.15; margin-top: 2px; }
-    .hero-net-pill {
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(226,190,93,0.45);
-      border-radius: 12px;
-      padding: 6px 10px;
-      text-align: right;
-    }
-    .hero-net-pill span { display: block; font-size: 10px; color: #d4d4d8; }
-    .hero-net-pill strong { font-size: 14px; color: #4ade80; font-weight: 800; }
-
-    .hero-stats-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px dashed rgba(226,190,93,0.35);
-      position: relative;
-      z-index: 1;
-    }
-    .hero-mini span { display: block; font-size: 11px; color: #d1d5db; }
-    .hero-mini strong { font-size: 16px; color: #fff; font-weight: 800; }
-
-    .gauge-wrap { margin-top: 14px; position: relative; z-index: 1; }
-    .gauge-labels { display: flex; justify-content: space-between; font-size: 11px; color: #e5e7eb; margin-bottom: 5px; font-weight: 600; }
-    .gauge-track { height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
-    .gauge-fill { height: 100%; background: linear-gradient(90deg, #b88a2a, #e2be5d, #4ade80); border-radius: 99px; transition: width 0.4s ease; }
-
-    /* Quick Actions Grid */
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 9px;
-      margin-bottom: 14px;
-    }
-    .quick-btn {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-    }
-    .quick-btn:active { transform: scale(0.97); }
-    .quick-ico {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--gold-soft);
-      border: 1px solid rgba(226,190,93,0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 17px;
-    }
-    .quick-btn span { font-size: 11px; font-weight: 700; color: #1f2937; text-align: center; line-height: 1.15; }
-
-    /* Smart EMI Strip */
-    .emi-strip {
-      background: linear-gradient(135deg, #fcf8ee 0%, #f6e9c8 100%);
-      border: 1.5px solid #d8b55d;
-      border-radius: 16px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      cursor: pointer;
-    }
-    .emi-strip-left { display: flex; align-items: center; gap: 10px; }
-    .emi-strip-ico { width: 38px; height: 38px; border-radius: 12px; background: #141414; color: var(--gold-light); display: flex; align-items: center; justify-content: center; font-size: 18px; }
-    .emi-strip-title { font-size: 12px; color: #714e0b; font-weight: 700; }
-    .emi-strip-val { font-size: 18px; font-weight: 900; color: #111827; line-height: 1.2; }
-    .emi-strip-cta { background: #141414; color: var(--gold-light); font-size: 11px; font-weight: 700; padding: 7px 11px; border-radius: 99px; white-space: nowrap; }
-
-    /* Cards & Grids */
-    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 11px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+    /* Inner Pages (Light Clean Cards) */
+    .card { background: var(--card-light); color: var(--text-dark); border-radius: var(--radius); padding: 14px; margin-bottom: 11px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
-    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 14px 12px; text-align: center; }
+    .kpi-card { background: #fff; color: var(--text-dark); border: 1px solid var(--border); border-radius: 15px; padding: 14px 12px; text-align: center; }
     .kpi-card strong { display: block; font-size: 18.5px; font-weight: 800; color: #111827; margin-bottom: 3px; }
     .kpi-card span { font-size: 11.5px; color: var(--muted); font-weight: 500; }
     .kpi-card.gold { background: linear-gradient(180deg, #fcf8ee 0%, #f7eed6 100%); border-color: #d8b55d; }
@@ -250,22 +224,21 @@
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
     .btn-whatsapp { background: #22c55e; color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline { background: #fff; color: var(--text-dark); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
     .btn-block { width: 100%; }
 
     .section-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #111827; }
-    .section-link { font-size: 11.5px; font-weight: 700; color: var(--gold); cursor: pointer; }
-    .sticky-bar { position: sticky; top: 64px; z-index: 20; background: var(--bg); padding: 4px 0 8px; }
-    .search-box { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; font-size: 13.5px; outline: none; background: #fff; }
+    .sticky-bar { position: sticky; top: 64px; z-index: 20; background: #f1f2f5; padding: 4px 0 8px; }
+    .search-box { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; font-size: 13.5px; outline: none; background: #fff; color: #111827; }
     .filter-row { display: flex; gap: 7px; overflow-x: auto; padding-top: 8px; }
-    .chip { padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .chip { padding: 6px 13px; border-radius: 99px; border: 1px solid var(--border); background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; color: #111827; }
     .chip.active { background: #141414; color: var(--gold-light); border-color: #141414; }
 
     .customer-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
     .cust-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .avatar { width: 40px; height: 40px; border-radius: 12px; background: #141414; color: var(--gold-light); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
-    .cust-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cust-name { font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #111827; }
     .cust-addr { font-size: 11.5px; color: var(--muted); }
     .dues-badge { font-size: 14.5px; font-weight: 800; color: var(--gold); text-align: right; }
     .dues-badge.over { color: var(--danger); }
@@ -276,7 +249,7 @@
     .progress-fill { height: 100%; background: linear-gradient(90deg, #b88a2a, #e2be5d); }
     .loan-meta { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.55; }
 
-    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 4px; border-bottom: 1px solid #f1f5f9; cursor: pointer; gap: 10px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 4px; border-bottom: 1px solid #f1f5f9; cursor: pointer; gap: 10px; color: #111827; }
     .setting-row:last-child { border-bottom: none; }
     .setting-left { display: flex; align-items: center; gap: 12px; }
     .setting-ico { width: 36px; height: 36px; border-radius: 10px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; font-size: 17px; }
@@ -288,11 +261,11 @@
 
     .form-group { margin-bottom: 10px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
-    .form-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 13.5px; outline: none; background: #fff; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px; font-size: 13.5px; outline: none; background: #fff; color: #111827; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
-    .bill-sheet { position: relative; background: #fff; border: 2px solid var(--gold); border-radius: 12px; padding: 14px; overflow: hidden; }
+    .bill-sheet { position: relative; background: #fff; color: #111827; border: 2px solid var(--gold); border-radius: 12px; padding: 14px; overflow: hidden; }
     .sheet-watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0; }
     .sheet-watermark img { width: 200px; max-width: 55%; opacity: 0.06; object-fit: contain; }
     .bill-sheet > *:not(.sheet-watermark) { position: relative; z-index: 1; }
@@ -301,7 +274,7 @@
     .sheet-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13px; }
     .sheet-table th { background: #141414; color: var(--gold-light); padding: 7px 5px; text-align: left; font-size: 11.5px; }
     .sheet-table td { border-bottom: 1px dashed #d4d4d8; padding: 3px 2px; }
-    .sheet-table input { width: 100%; border: none; outline: none; background: transparent; padding: 6px 3px; font-size: 13px; }
+    .sheet-table input { width: 100%; border: none; outline: none; background: transparent; padding: 6px 3px; font-size: 13px; color: #111827; }
     .sheet-table input:focus { background: #fcf8ee; border-radius: 4px; }
     .num { text-align: right !important; }
     .toggle-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 10px 0 6px; font-size: 12.5px; font-weight: 600; }
@@ -326,9 +299,9 @@
     .inv-table th { background: #141414; color: var(--gold-light); padding: 7px 5px; text-align: left; }
     .inv-table td { padding: 7px 5px; border-bottom: 1px dashed var(--gold); }
 
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,15,17,0.62); z-index: 100; align-items: center; justify-content: center; padding: 14px; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,15,17,0.68); z-index: 100; align-items: center; justify-content: center; padding: 14px; }
     .modal-overlay.active { display: flex; }
-    .modal { background: #fff; width: 100%; max-width: 440px; border-radius: 20px; padding: 16px; max-height: 88vh; overflow-y: auto; }
+    .modal { background: #fff; color: #111827; width: 100%; max-width: 440px; border-radius: 20px; padding: 16px; max-height: 88vh; overflow-y: auto; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: #f3f4f6; border: none; width: 32px; height: 32px; border-radius: 9px; font-size: 18px; cursor: pointer; }
 
@@ -336,7 +309,7 @@
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
-<body>
+<body class="home-dark">
 
   <div id="a4RenderHost" style="position:fixed;left:-9999px;top:0;width:794px;background:#fff;pointer-events:none;z-index:-1;"></div>
 
@@ -356,95 +329,40 @@
     </div>
     <div class="header-actions">
       <button class="icon-btn" title="क्लाउड सिंक" onclick="syncPersonalVault()">🔄<span id="syncDot" class="sync-dot"></span></button>
-      <button class="icon-btn" title="कॉन्टेक्स्ट सेटिंग्स" onclick="openContextSettings()">⚙️</button>
+      <button class="icon-btn" title="सेटिंग्स" onclick="openContextSettings()">⚙️</button>
     </div>
   </header>
 
   <div class="container">
     <div id="emiAlertBanner" class="alert-banner"></div>
 
-    <!-- होम (नया प्रीमियम डार्क-गोल्ड UI) -->
+    <!-- होम: ऑब्सिडियन-डार्क ब्रश्ड-गोल्ड बेंटो ग्रिड (सिर्फ़ 5 नॉन-क्लिकेबल टाइल्स) -->
     <section id="pageHome" class="page-view active">
-      <div class="hero-card tabular-nums">
-        <div class="hero-top">
-          <div>
-            <div class="hero-label">कुल बाकी (Outstanding)</div>
-            <div class="hero-main-val" id="homeTotalDue">₹0</div>
-          </div>
-          <div class="hero-net-pill">
-            <span>नेट (खर्च/EMI बाद)</span>
-            <strong id="homeNetProfit">₹0</strong>
-          </div>
+      <div class="bento-wrap tabular-nums">
+        <div class="bento-tile bento-hero span-2">
+          <div class="bento-tag"><span class="bento-dot dot-gold"></span>हमारी सेल</div>
+          <div class="bento-val" id="homeMonthSales">₹0</div>
         </div>
-        <div class="hero-stats-row">
-          <div class="hero-mini">
-            <span>इस माह बिल</span>
-            <strong id="homeMonthSales">₹0</strong>
-          </div>
-          <div class="hero-mini" style="text-align:right;">
-            <span>इस माह वसूली</span>
-            <strong id="homeMonthCollected" style="color:#4ade80;">₹0</strong>
-          </div>
-        </div>
-        <div class="gauge-wrap">
-          <div class="gauge-labels">
-            <span>वसूली बनाम बिल</span>
-            <span id="homeGaugePct">0% वसूली</span>
-          </div>
-          <div class="gauge-track">
-            <div class="gauge-fill" id="homeGaugeFill" style="width:0%"></div>
-          </div>
-        </div>
-      </div>
 
-      <!-- क्विक एक्शन बटन्स -->
-      <div class="quick-grid">
-        <button class="quick-btn" onclick="quickNewBill()">
-          <div class="quick-ico">🧾</div>
-          <span>नया बिल</span>
-        </button>
-        <button class="quick-btn" onclick="goPage('pageDues')">
-          <div class="quick-ico">💵</div>
-          <span>पेमेंट लें</span>
-        </button>
-        <button class="quick-btn" onclick="openExpenseModal()">
-          <div class="quick-ico">💸</div>
-          <span>खर्च लिखें</span>
-        </button>
-        <button class="quick-btn" onclick="goPage('pageLoans')">
-          <div class="quick-ico">🏦</div>
-          <span>EMI जमा</span>
-        </button>
-      </div>
-
-      <!-- EMI स्मार्ट स्ट्रिप -->
-      <div class="emi-strip tabular-nums" onclick="goPage('pageLoans')">
-        <div class="emi-strip-left">
-          <div class="emi-strip-ico">🏦</div>
-          <div>
-            <div class="emi-strip-title">EMI में देना है</div>
-            <div class="emi-strip-val" id="homeEmiDue">₹0</div>
-          </div>
+        <div class="bento-tile bento-obsidian">
+          <div class="bento-tag"><span class="bento-dot dot-slate"></span>खरीदारी</div>
+          <div class="bento-val" id="homeTotalPurchase">₹0</div>
         </div>
-        <span class="emi-strip-cta">देखें ›</span>
-      </div>
 
-      <!-- टॉप बकायादार -->
-      <div class="card">
-        <div class="section-title">
-          <span>टॉप बकायादार</span>
-          <span class="section-link" onclick="goPage('pageDues')">सभी देखें ›</span>
+        <div class="bento-tile bento-emerald">
+          <div class="bento-tag"><span class="bento-dot dot-green"></span>सेविंग / बचत</div>
+          <div class="bento-val" id="homeNetProfit">₹0</div>
         </div>
-        <div id="homeTopDues"></div>
-      </div>
 
-      <!-- हालिया बिल -->
-      <div class="card">
-        <div class="section-title">
-          <span>हालिया बिल</span>
-          <span class="section-link" onclick="goPage('pageCustomers')">ग्राहक ›</span>
+        <div class="bento-tile bento-amber">
+          <div class="bento-tag"><span class="bento-dot dot-gold"></span>EMI देना है</div>
+          <div class="bento-val" id="homeEmiDue">₹0</div>
         </div>
-        <div id="homeRecentBills"></div>
+
+        <div class="bento-tile bento-crimson">
+          <div class="bento-tag"><span class="bento-dot dot-red"></span>खर्च</div>
+          <div class="bento-val" id="homeExpMonth">₹0</div>
+        </div>
       </div>
     </section>
 
@@ -669,7 +587,7 @@
   <script>
     const STORAGE_KEY = 'rgroup_billing_v16_local';
     const DEFAULT_DATA = {
-      company: { name: 'R Group', phone: '+91 7654759543', creditLimit: 10000 },
+      company: { name: 'R Group', phone: '+91 7654759543', creditLimit: 10000, totalPurchase: 0 },
       customers: [
         { id: 'c1', name: 'हैदर भाई', address: 'चेनारी, बिहार', phone: '' },
         { id: 'c2', name: 'पप्पू भाई', address: 'विंध्याचल, यूपी', phone: '' },
@@ -799,6 +717,7 @@
         rows += `<div class="setting-row" onclick="closeModal('settingsModal');openExpenseModal()"><div class="setting-left"><div class="setting-ico">💸</div><div><div class="setting-title">नया खर्च जोड़ें</div><div class="setting-sub">आज की तारीख में तुरंत लिखें</div></div></div><span>›</span></div>`;
       } else {
         titleEl.textContent = 'R Group सेटिंग्स';
+        rows += `<div class="setting-row" onclick="closeModal('settingsModal');editTotalPurchase()"><div class="setting-left"><div class="setting-ico">🛒</div><div><div class="setting-title">इस माह खरीदारी अपडेट करें</div><div class="setting-sub">${formatINR(appData.company.totalPurchase || 0)}</div></div></div><span>›</span></div>`;
       }
       rows += `
         <div class="setting-row" onclick="closeModal('settingsModal');syncPersonalVault()"><div class="setting-left"><div class="setting-ico">☁️</div><div><div class="setting-title">लाइव क्लाउड सिंक</div><div class="setting-sub">${syncText}</div></div></div><span>›</span></div>
@@ -810,15 +729,18 @@
       openModal('settingsModal');
     }
 
-    function quickNewBill() {
-      const target = (appData.customers || [])[0];
-      if (!target) return openAddCustomerModal();
-      currentCustomerId = target.id;
-      startNewBill();
+    function editTotalPurchase() {
+      const v = parseFloat(prompt('इस माह की कुल खरीदारी (₹):', appData.company.totalPurchase || 0));
+      if (!isNaN(v) && v >= 0) {
+        appData.company.totalPurchase = v;
+        saveData();
+        showToast('खरीदारी अपडेट हुई');
+      }
     }
 
     function goPage(pageId, fromBack = false) {
       activePage = pageId;
+      document.body.classList.toggle('home-dark', pageId === 'pageHome');
       document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
       document.getElementById(pageId).classList.add('active');
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -865,9 +787,9 @@
       document.getElementById('hdrPhone').textContent = 'मो: ' + (appData.company?.phone || '+91 7654759543');
 
       const now = new Date(), ym = `${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`, tDisp = isoToDisp(todayISO());
-      let monthSales = 0, monthCollected = 0, totalDue = 0;
+      let monthSales = 0, monthCollected = 0;
       (appData.bills || []).forEach(b => {
-        if (b.deleted) return; totalDue += getBillBal(b);
+        if (b.deleted) return;
         if ((b.date || '').endsWith(ym)) monthSales += Number(b.subtotal || 0);
         (b.payments || []).forEach(p => { if ((p.date || '').endsWith(ym)) monthCollected += Number(p.amount || 0); });
       });
@@ -877,49 +799,17 @@
       const exps = appData.expenses || [];
       const expMonthSum = exps.filter(e => (e.date || '').endsWith(ym)).reduce((s, e) => s + Number(e.amount || 0), 0);
       const expTodaySum = exps.filter(e => e.date === tDisp).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalPurchase = Number(appData.company?.totalPurchase || 0);
 
       document.getElementById('homeMonthSales').textContent = formatINR(monthSales);
-      document.getElementById('homeMonthCollected').textContent = formatINR(monthCollected);
-      document.getElementById('homeTotalDue').textContent = formatINR(totalDue);
+      document.getElementById('homeTotalPurchase').textContent = formatINR(totalPurchase);
       document.getElementById('homeNetProfit').textContent = formatINR(monthCollected - emiSum - expMonthSum);
       document.getElementById('homeEmiDue').textContent = formatINR(emiSum);
-
-      const pctGauge = monthSales > 0 ? Math.min(100, Math.round((monthCollected / monthSales) * 100)) : 0;
-      document.getElementById('homeGaugePct').textContent = `${pctGauge}% वसूली`;
-      document.getElementById('homeGaugeFill').style.width = `${pctGauge}%`;
-
-      // Top 3 dues on Home
-      const topDues = (appData.customers || [])
-        .map(c => ({ ...c, due: getCustDue(c.id) }))
-        .filter(c => c.due > 0)
-        .sort((a, b) => b.due - a.due)
-        .slice(0, 3);
-      document.getElementById('homeTopDues').innerHTML = topDues.length ? topDues.map(c => `
-        <div class="customer-card" style="padding:8px 0;border-bottom:1px dashed #e5e7eb;" onclick="openCustomerDetail('${c.id}')">
-          <div class="cust-left">
-            <div class="avatar" style="width:36px;height:36px;font-size:13.5px;">${(c.name||'R').trim()[0]}</div>
-            <div><div class="cust-name" style="font-size:13.5px;">${c.name}</div><div class="cust-addr">${c.address || '-'}</div></div>
-          </div>
-          <div class="dues-badge tabular-nums ${c.due > (appData.company.creditLimit || 10000) ? 'over' : ''}">${formatINR(c.due)}</div>
-        </div>
-      `).join('') : `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:8px 0;">कोई बकाया नहीं है।</div>`;
-
-      // Recent 3 bills on Home
-      const recBills = (appData.bills || []).filter(b => !b.deleted).slice().reverse().slice(0, 3);
-      document.getElementById('homeRecentBills').innerHTML = recBills.length ? recBills.map(b => {
-        const cust = appData.customers.find(x => x.id === b.customerId);
-        const bal = getBillBal(b);
-        return `<div class="bill-item tabular-nums" style="cursor:pointer;" onclick="viewBill('${b.id}')">
-          <div class="bill-top">
-            <div><strong style="font-size:13.5px;">#${b.billNo} — ${cust?.name || 'ग्राहक'}</strong><div class="cust-addr">${b.date}</div></div>
-            <div style="text-align:right;"><strong>${formatINR(b.subtotal)}</strong><br><span class="pill ${bal > 0 ? 'pill-due' : 'pill-ok'}">${bal > 0 ? 'बाकी ' + formatINR(bal) : 'चुका'}</span></div>
-          </div>
-        </div>`;
-      }).join('') : `<div style="text-align:center;color:var(--muted);font-size:12.5px;padding:8px 0;">अभी कोई बिल नहीं बना है।</div>`;
+      document.getElementById('homeExpMonth').textContent = formatINR(expMonthSum);
 
       const dueSoon = loans.filter(l => { if (!l.dueDate) return false; const diff = (new Date(l.dueDate) - new Date(todayISO())) / 86400000; return diff >= 0 && diff <= 3; });
       const banner = document.getElementById('emiAlertBanner');
-      if (dueSoon.length) { banner.style.display = 'block'; banner.textContent = `⚠️ EMI अलर्ट: ${dueSoon.map(l => `${l.title} (${formatINR(l.monthlyAmt)})`).join(', ')}`; } else banner.style.display = 'none';
+      if (activePage !== 'pageHome' && dueSoon.length) { banner.style.display = 'block'; banner.textContent = `⚠️ EMI अलर्ट: ${dueSoon.map(l => `${l.title} (${formatINR(l.monthlyAmt)})`).join(', ')}`; } else banner.style.display = 'none';
 
       document.getElementById('loanSumMonthly').textContent = formatINR(emiSum);
       document.getElementById('loanSumPaid').textContent = formatINR(emiPaid);
