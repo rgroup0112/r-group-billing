@@ -2,61 +2,95 @@ name: Build R Group APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - "index.html"
+      - "manifest.json"
+      - "sw.js"
+      - "icon.png"
+      - "logo.png"
+      - ".github/workflows/build-apk.yml"
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - uses: actions/setup-java@v4
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: 17
-      - name: Cache Gradle packages
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
-      - name: Prepare web assets
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Prepare www folder
         run: |
           mkdir -p www
-          cp index.html manifest.json sw.js logo.png icon.png www/ 2>/dev/null || cp index.html logo.png www/
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
+          [ -f logo.png ] && cp logo.png www/ || true
+          [ -f icon.png ] && cp icon.png www/ || true
+
       - name: Setup Capacitor Android
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "R Group" "com.rgroup.billing" --web-dir=www
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
+          cat <<'EOF' > capacitor.config.json
+          {
+            "appId": "com.rgroup.billing",
+            "appName": "R Group",
+            "webDir": "www"
+          }
+          EOF
           npx cap add android
-          npx cap copy android
-      - name: Apply custom app icon (icon.png)
+
+      - name: Apply custom PNG icon
         run: |
-          if [ -f icon.png ]; then
-            rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
-                  android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-            for d in android/app/src/main/res/mipmap-*; do
-              case "$d" in
-                *anydpi*) continue ;;
-              esac
-              cp icon.png "$d/ic_launcher.png"
-              cp icon.png "$d/ic_launcher_round.png"
-              cp icon.png "$d/ic_launcher_foreground.png"
-            done
-          fi
+          node -e '
+            const sharp = require("sharp");
+            const fs = require("fs");
+            const src = fs.existsSync("icon.png") ? "icon.png" : (fs.existsSync("logo.png") ? "logo.png" : null);
+            if (!src) process.exit(0);
+            const sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192
+            };
+            (async () => {
+              for (const [dir, px] of Object.entries(sizes)) {
+                const outDir = `android/app/src/main/res/${dir}`;
+                fs.mkdirSync(outDir, { recursive: true });
+                await sharp(src).resize(px, px, { fit: "cover" }).png().toFile(`${outDir}/ic_launcher.png`);
+                await sharp(src).resize(px, px, { fit: "cover" }).png().toFile(`${outDir}/ic_launcher_round.png`);
+                await sharp(src).resize(px, px, { fit: "cover" }).png().toFile(`${outDir}/ic_launcher_foreground.png`);
+              }
+            })();
+          '
+
       - name: Build & Rename APK
         run: |
+          npx cap copy android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../RGroup-Billing.apk
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../R-Group-Billing.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: RGroup-Billing
-          path: RGroup-Billing.apk
+          name: R-Group-Billing-APK
+          path: R-Group-Billing.apk
