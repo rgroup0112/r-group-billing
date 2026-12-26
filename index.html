@@ -39,7 +39,6 @@
     .page-view { display: none; }
     .page-view.active { display: block; }
 
-    /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
       background: #141414; border-top: 2px solid var(--gold-light);
@@ -92,7 +91,6 @@
     .form-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; color: #334155; }
     .form-control { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 13.5px; outline: none; background: #fff; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
     .item-row { display: grid; grid-template-columns: 1.8fr 0.75fr 0.85fr 0.9fr auto; gap: 5px; align-items: center; margin-bottom: 6px; }
     .item-row input { padding: 7px 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; width: 100%; background: #fff; }
@@ -145,7 +143,7 @@
       <button class="btn btn-outline btn-sm" onclick="syncPersonalVault()">🔄 सिंक</button>
     </div>
 
-    <!-- 1. होम पेज (Home Dashboard) -->
+    <!-- 1. होम पेज -->
     <section id="pageHome" class="page-view active">
       <div class="kpi-grid tabular-nums">
         <div class="kpi-card gold"><strong id="homeMonthSales">₹0</strong><span>इस माह कुल बिल</span></div>
@@ -228,7 +226,6 @@
         <h2 style="font-size:16px;">नया बिल बनाएं</h2>
       </div>
 
-      <!-- वन-टैप फ़ोटो से ऑटो-फिल (फ़ोटो कहीं नहीं दिखेगा) -->
       <div class="ocr-box">
         <label class="btn btn-primary btn-block" style="cursor:pointer;">
           📸 फ़ोटो से बिल भरें (1-टैप)
@@ -415,7 +412,6 @@
     function getCustDue(id) { return getCustBills(id).reduce((s, b) => s + getBillBal(b), 0); }
 
     function renderAll() {
-      // Home KPIs
       let monthSales = 0, monthCollected = 0, totalDue = 0;
       const now = new Date(), ym = `${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
       (appData.bills || []).forEach(b => {
@@ -433,7 +429,6 @@
       document.getElementById('homeTotalDue').textContent = formatINR(totalDue);
       document.getElementById('homeTotalEmi').textContent = formatINR(emiSum);
 
-      // Loans page
       document.getElementById('loanSumMonthly').textContent = formatINR(emiSum);
       document.getElementById('loanSumPaid').textContent = formatINR(emiPaid);
       document.getElementById('loansList').innerHTML = loans.length ? loans.map(l => `
@@ -452,10 +447,8 @@
         </div>
       `).join('') : `<div class="card" style="text-align:center;color:var(--muted);">कोई लोन नहीं जुड़ा है। ऊपर "+ नया लोन जोड़ें" दबाएं।</div>`;
 
-      // Customers page
       renderCustomers();
 
-      // Dues page
       const dueCusts = (appData.customers || []).filter(c => getCustDue(c.id) > 0);
       document.getElementById('duesCountPill').textContent = `${dueCusts.length} ग्राहक`;
       document.getElementById('duesPageTotal').textContent = formatINR(totalDue);
@@ -567,10 +560,9 @@
       aInp.addEventListener('input', updateBillTotals);
     }
 
-    // 1-Tap Photo → Auto Fill (NO preview, NO saved photo, skips totals)
     async function autoFillFromPhoto(e) {
       const file = e.target.files?.[0];
-      e.target.value = ''; // फ़ोटो इनपुट तुरंत साफ़
+      e.target.value = '';
       if (!file) return;
       const st = document.getElementById('ocrStatus');
       st.textContent = 'पर्ची पढ़ रहा हूँ... कृपया 3–5 सेकंड रुकें।';
@@ -583,14 +575,10 @@
 
         lines.forEach(line => {
           const clean = line.replace(/[₹,\/\-]/g, ' ').replace(/[xX×*]/g, ' x ');
-          // कुल / भाड़ा वाली लाइनों को छोड़ दें
           if (/total|grand|sum|sub|जोड़|कुल/i.test(clean)) return;
-
-          // Pattern: number x number (जैसे 60 x 24, 156 x 3)
           const mult = clean.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);
           if (mult) {
             const a = parseFloat(mult[1]), b = parseFloat(mult[2]);
-            // नाम निकालें (बिना नंबर के बचा टेक्स्ट)
             const namePart = clean.replace(mult[0], '').replace(/\d+(?:\.\d+)?/g, '').replace(/\b(p|pis|pcs|d|doz)\b/gi, '').trim();
             parsed.push({ name: namePart || 'सामान', qty: b, rate: a });
           }
@@ -710,6 +698,18 @@
       const r = new FileReader();
       r.onload = ev => { try { appData = JSON.parse(ev.target.result); saveData(); closeModal('settingsModal'); alert('रिस्टोर पूरा!'); } catch { alert('अमान्य फ़ाइल।'); } };
       r.readAsText(f);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        reg.update().catch(() => {});
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      }).catch(() => {});
     }
 
     renderAll();
