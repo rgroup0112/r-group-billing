@@ -945,6 +945,8 @@
       }
       document.getElementById('invSummaryBlock').innerHTML = sumHtml;
       goPage('pageBillPreview');
+      const wrap = document.querySelector('.invoice-wrapper');
+      if (wrap) wrap.scrollLeft = 0;
     }
 
     function normalizePhone(raw) {
@@ -955,7 +957,21 @@
     }
 
     async function captureBillData() {
-      const canvas = await html2canvas(document.getElementById('invoiceCapture'), { scale: 2, backgroundColor: '#fff' });
+      const el = document.getElementById('invoiceCapture');
+      const wrap = document.querySelector('.invoice-wrapper');
+      const prevScroll = wrap ? wrap.scrollLeft : 0;
+      if (wrap) wrap.scrollLeft = 0;
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        backgroundColor: '#ffffff',
+        useCORS: true,
+        scrollX: 0,
+        scrollY: -window.scrollY
+      });
+      if (wrap) wrap.scrollLeft = prevScroll;
+
       const dataUrl = canvas.toDataURL('image/png');
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       const fileName = `RGroup_Bill_${Date.now()}.png`;
@@ -969,8 +985,8 @@
       try {
         if (capFs) {
           await capFs.writeFile({ path: fileName, data: dataUrl.split(',')[1], directory: 'DOCUMENTS' });
-          showToast('PNG सेव हुआ');
-          return;
+          showToast('PNG डाउनलोड हुआ');
+          return fileName;
         }
       } catch (e) {}
 
@@ -980,13 +996,13 @@
         a.href = url; a.download = fileName;
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('PNG डाउनलोड हुआ');
       } catch (e) {
         const a = document.createElement('a');
         a.href = dataUrl; a.download = fileName;
         document.body.appendChild(a); a.click(); a.remove();
-        showToast('PNG डाउनलोड हुआ');
       }
+      showToast('PNG डाउनलोड हुआ');
+      return fileName;
     }
 
     async function shareBillPNGOnly() {
@@ -1007,22 +1023,20 @@
       } catch (e) {}
 
       try {
-        if (navigator.share) {
-          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file] });
-            return;
-          }
+        if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+          await navigator.share({ files: [file] });
+          return;
         }
       } catch (e) {
         if (e?.name === 'AbortError') return;
       }
 
-      // डाउनलोड + डायरेक्ट WhatsApp चैट (बिना किसी टेक्स्ट के)
       await downloadBillPNG();
       if (phone) {
-        location.href = `whatsapp://send?phone=${phone}`;
-      } else if (/android/i.test(navigator.userAgent)) {
-        location.href = 'whatsapp://send';
+        showToast('PNG डाउनलोड हुआ — WhatsApp में अटैच करें');
+        location.href = `https://wa.me/${phone}`;
+      } else {
+        showToast('PNG डाउनलोड हुआ — WhatsApp खोलकर अटैच करें');
       }
     }
 
