@@ -40,16 +40,10 @@
     width: 100%; max-width: 360px; background: var(--surface);
     border: 1.5px solid var(--border); border-radius: 22px;
     padding: 22px 20px; text-align: center; box-shadow: var(--shadow);
-    position: relative;
   }
   .lock-top-row {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; color: var(--muted); margin-bottom: 14px;
-  }
-  .back-link {
-    text-decoration: none; color: var(--gold-soft); font-weight: 700;
-    background: var(--surface-2); border: 1px solid var(--border);
-    padding: 4px 10px; border-radius: 99px; font-size: 11px;
+    display: flex; justify-content: flex-end; align-items: center;
+    font-size: 11px; color: var(--muted); margin-bottom: 10px;
   }
   .live-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; }
@@ -119,9 +113,9 @@
   .tabs { display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
-    flex: 1; min-width: 100px; border: 1px solid var(--border); background: var(--surface);
+    flex: 1; min-width: 96px; border: 1px solid var(--border); background: var(--surface);
     color: var(--muted); padding: 10px 8px; border-radius: 12px; font-weight: 700;
-    font-family: inherit; cursor: pointer; font-size: 12.5px; white-space: nowrap;
+    font-family: inherit; cursor: pointer; font-size: 12px; white-space: nowrap;
   }
   .tab.active { background: var(--gold-grad); color: #14120c; border-color: transparent; }
 
@@ -154,6 +148,7 @@
   }
   input:focus, select:focus, textarea:focus { border-color: var(--gold); }
   .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 6px; }
 
   .pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); }
   .pill-new { background: var(--gold-grad); color: #111; border: none; }
@@ -175,6 +170,11 @@
     border-radius: 9px; background: var(--surface-2); border: 1px dashed var(--gold);
     color: var(--gold-soft); font-size: 11px; font-weight: 700; cursor: pointer;
   }
+  .switch-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 10px;
+  }
 
   .modal-bg {
     position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.75);
@@ -182,7 +182,7 @@
   }
   .modal-bg.open { display: flex; }
   .modal-box {
-    width: 100%; max-width: 420px; background: var(--surface);
+    width: 100%; max-width: 440px; background: var(--surface);
     border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     box-shadow: var(--shadow); max-height: 88vh; overflow-y: auto;
   }
@@ -202,11 +202,10 @@
 </head>
 <body>
 
-<!-- ADMIN LOCK SCREEN -->
+<!-- ADMIN LOCK SCREEN (No manual back button — mobile back button goes back to Billing) -->
 <div id="lock-view" class="lock-screen fade-in">
   <div class="login-card" id="login-card">
     <div class="lock-top-row">
-      <a href="index.html" class="back-link">← बिलिंग ऐप</a>
       <span class="live-pill"><span class="dot" id="lock-net-dot"></span><span id="lock-net-txt">Live</span></span>
     </div>
     <div class="logo-lg"><img src="icon.png" alt="R" onerror="this.remove();this.parentNode.textContent='R';"></div>
@@ -240,7 +239,7 @@
       <label><input type="checkbox" id="remember-chk" style="width:auto;" /> 24 घंटे याद रखें</label>
       <button class="btn btn-dark btn-sm" onclick="toggleShowPin()" id="eye-btn">👁 दिखाएं</button>
     </div>
-    <div class="version-foot">R Group Admin v2.0 • Secure Portal</div>
+    <div class="version-foot">R Group Admin v2.1 • Secure Portal</div>
   </div>
 </div>
 
@@ -255,9 +254,8 @@
       </div>
     </div>
     <div class="top-actions">
-      <a href="index.html" class="btn btn-dark btn-sm" style="text-decoration:none;">← बिलिंग</a>
       <button class="btn btn-dark btn-sm" onclick="openSettings()" title="सेटिंग्स">⚙️</button>
-      <button class="btn btn-dark btn-sm" onclick="lockPortal()">🔒</button>
+      <button class="btn btn-dark btn-sm" onclick="lockPortal()" title="लॉक">🔒</button>
     </div>
   </div>
 
@@ -270,15 +268,16 @@
   </div>
 
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('orders', this)">📦 ऑर्डर्स (<span id="ord-count">0</span>)</button>
-    <button class="tab" onclick="switchTab('products', this)">🖼️ कैटलॉग (<span id="prod-count">60</span>)</button>
-    <button class="tab" onclick="switchTab('users', this)">👥 दुकानदार (<span id="usr-count">0</span>)</button>
+    <button class="tab active" data-tab="orders" onclick="switchTab('orders', this)">📦 ऑर्डर्स (<span id="ord-count">0</span>)</button>
+    <button class="tab" data-tab="products" onclick="switchTab('products', this)">🖼️ कैटलॉग (<span id="prod-count">60</span>)</button>
+    <button class="tab" data-tab="alerts" onclick="switchTab('alerts', this)">🔥 डिमांड (<span id="alt-count">0</span>)</button>
+    <button class="tab" data-tab="users" onclick="switchTab('users', this)">👥 दुकानदार (<span id="usr-count">0</span>)</button>
   </div>
 
   <!-- ORDERS TAB -->
   <div id="tab-orders" class="pad">
     <div class="toolbar">
-      <input id="ord-search" class="search-inp" placeholder="🔍 Order ID, नाम या नंबर खोजें..." oninput="renderOrders()" />
+      <input id="ord-search" class="search-inp" placeholder="🔍 Order ID, नाम, नंबर या LR खोजें..." oninput="renderOrders()" />
       <button class="btn btn-red btn-sm" onclick="clearDispatched()">Dispatched साफ करें</button>
     </div>
     <div class="chips" id="ord-chips">
@@ -307,6 +306,11 @@
     <div id="products-list"></div>
   </div>
 
+  <!-- DEMAND / WISHLIST ALERTS TAB (stock_alerts) -->
+  <div id="tab-alerts" class="pad hidden">
+    <div id="alerts-list" style="color:var(--muted);">डिमांड डेटा लोड हो रहा है...</div>
+  </div>
+
   <!-- USERS TAB -->
   <div id="tab-users" class="pad hidden">
     <div class="toolbar">
@@ -316,20 +320,41 @@
   </div>
 </div>
 
-<!-- SETTINGS MODAL -->
+<!-- SETTINGS MODAL (Banner + Holiday Mode + PIN + Backup) -->
 <div id="settings-modal" class="modal-bg">
   <div class="modal-box">
     <div class="row" style="justify-content:space-between; margin-bottom:14px;">
-      <strong style="font-size:16px;">⚙️ Admin सेटिंग्स</strong>
+      <strong style="font-size:16px;">⚙️ Admin & Shop कंट्रोल</strong>
       <button class="btn btn-dark btn-sm" onclick="closeModal('settings-modal')">✕</button>
     </div>
+
+    <!-- Live Announcement Banner (app_settings/banner) -->
     <div style="margin-bottom:14px;">
+      <label style="font-size:12px; color:var(--gold-soft); font-weight:700; display:block; margin-bottom:6px;">📢 लाइव नोटिस बैनर (Customer App पर दिखेगा)</label>
+      <input id="banner-text" placeholder="जैसे: रविवार बंद या नया स्टॉक लाइव!" style="margin-bottom:6px;" />
+      <div class="row">
+        <button class="btn btn-gold btn-sm" onclick="saveBanner(true)">बैनर चालू करें</button>
+        <button class="btn btn-dark btn-sm" onclick="saveBanner(false)">बैनर बंद करें</button>
+      </div>
+    </div>
+
+    <!-- Holiday Mode Switch (app_settings/holidayMode) -->
+    <div class="switch-row">
+      <div>
+        <div style="font-size:13px; font-weight:700;">🏖️ Holiday Mode (दुकान बंद)</div>
+        <div style="font-size:11px; color:var(--muted);">चालू होने पर ऑर्डर अस्थायी रूप से रुक जाएंगे</div>
+      </div>
+      <button id="holiday-btn" class="btn btn-dark btn-sm" onclick="toggleHolidayMode()">OFF</button>
+    </div>
+
+    <div style="margin-bottom:14px; border-top:1px solid var(--border); padding-top:12px;">
       <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">नया 4-अंक का Admin PIN बदलें</label>
       <div class="row">
         <input id="new-admin-pin" type="password" inputmode="numeric" maxlength="4" placeholder="नया 4-अंक PIN" style="flex:1;" />
         <button class="btn btn-gold" onclick="saveNewAdminPin()">सेव करें</button>
       </div>
     </div>
+
     <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
       <button class="btn btn-dark" onclick="exportBackup()">⬇️ Backup डाउनलोड करें (JSON)</button>
       <button class="btn btn-red" onclick="clearRememberSession()">सेशन याद रखना बंद करें</button>
@@ -379,9 +404,12 @@ let idleTimer = null;
 let prodCat = "AJ";
 let stockFilter = "ALL";
 let ordFilter = "All";
+let currentTab = "orders";
 let productsMap = {};
 let ordersList = [];
 let usersList = [];
+let alertsList = [];
+let holidayActive = false;
 let firstOrdersLoad = true;
 
 const $ = id => document.getElementById(id);
@@ -392,6 +420,23 @@ function toast(msg) {
   clearTimeout(window._tt);
   window._tt = setTimeout(() => t.classList.remove("show"), 2600);
 }
+
+// === MOBILE HARDWARE BACK BUTTON HANDLING (Modals -> Orders Tab -> Billing App) ===
+history.replaceState({ tab: "orders" }, "", "#orders");
+window.addEventListener("popstate", (e) => {
+  if ($("settings-modal").classList.contains("open")) {
+    $("settings-modal").classList.remove("open");
+    return;
+  }
+  if ($("slip-modal").classList.contains("open")) {
+    $("slip-modal").classList.remove("open");
+    return;
+  }
+  if (e.state && e.state.tab && e.state.tab !== currentTab) {
+    const btn = document.querySelector(`.tab[data-tab="${e.state.tab}"]`);
+    if (btn) window.switchTab(e.state.tab, btn, true);
+  }
+});
 
 function updateClock() {
   const d = new Date();
@@ -430,9 +475,7 @@ onSnapshot(collection(db, "shop_orders"), snap => {
 
 // Check 24h Remember Me session
 const savedSess = Number(localStorage.getItem("rg_admin_sess") || 0);
-if (savedSess && Date.now() < savedSess) {
-  unlockSuccess(true);
-}
+if (savedSess && Date.now() < savedSess) unlockSuccess();
 
 // === LOCK SCREEN NUMPAD ===
 function renderPinDots(cls="") {
@@ -468,7 +511,7 @@ function checkAdminPin() {
     if ($("remember-chk").checked) {
       localStorage.setItem("rg_admin_sess", String(Date.now() + 24 * 3600 * 1000));
     }
-    setTimeout(() => unlockSuccess(false), 180);
+    setTimeout(unlockSuccess, 180);
   } else {
     pinAttempts--;
     renderPinDots("err");
@@ -491,12 +534,10 @@ function unlockSuccess() {
   startListeners();
   resetIdleTimer();
 }
-
 window.lockPortal = () => {
   localStorage.removeItem("rg_admin_sess");
   location.reload();
 };
-
 function resetIdleTimer() {
   clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
@@ -508,11 +549,13 @@ function resetIdleTimer() {
 }
 ["click","touchstart","keydown"].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
 
-// === TABS & FILTERS ===
-window.switchTab = (name, btn) => {
+// === TABS & MODALS ===
+window.switchTab = (name, btn, fromBack=false) => {
+  currentTab = name;
   document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  ["orders","products","users"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+  ["orders","products","alerts","users"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+  if (!fromBack) history.pushState({ tab: name }, "", "#" + name);
 };
 window.setOrdFilter = (st, btn) => {
   ordFilter = st;
@@ -532,8 +575,16 @@ window.setStockFilter = (f, btn) => {
   btn.classList.add("active");
   renderProducts();
 };
-window.openSettings = () => $("settings-modal").classList.add("open");
-window.closeModal = (id) => $(id).classList.remove("open");
+window.openSettings = () => {
+  history.pushState({ modal: "settings" }, "", "#settings");
+  $("settings-modal").classList.add("open");
+};
+window.closeModal = (id) => {
+  if ($(id).classList.contains("open")) {
+    $(id).classList.remove("open");
+    if (location.hash === "#settings" || location.hash === "#slip") history.back();
+  }
+};
 
 // === LIVE LISTENERS ===
 function startListeners() {
@@ -566,6 +617,25 @@ function startListeners() {
     updateKPIs();
     renderUsers();
   });
+
+  // Live Stock Demand / Wishlist Alerts (stock_alerts)
+  onSnapshot(collection(db, "stock_alerts"), snap => {
+    alertsList = [];
+    snap.forEach(d => alertsList.push({ id: d.id, ...d.data() }));
+    $("alt-count").textContent = alertsList.length;
+    renderAlerts();
+  });
+
+  // Live Banner & Holiday Mode (app_settings)
+  onSnapshot(doc(db, "app_settings", "banner"), snap => {
+    if (snap.exists()) $("banner-text").value = snap.data().text || "";
+  });
+  onSnapshot(doc(db, "app_settings", "holidayMode"), snap => {
+    holidayActive = !!(snap.exists() && snap.data().active);
+    const b = $("holiday-btn");
+    b.textContent = holidayActive ? "ON (बंद)" : "OFF (चालू)";
+    b.className = holidayActive ? "btn btn-red btn-sm" : "btn btn-green btn-sm";
+  });
 }
 
 function updateKPIs() {
@@ -592,7 +662,7 @@ function relativeTime(ts) {
   return new Date(ts).toLocaleDateString("hi-IN");
 }
 
-// === ORDERS RENDER & ACTIONS ===
+// === ORDERS RENDER & ACTIONS (with Bilty/LR, Tracking Link & Packing Photo) ===
 window.renderOrders = () => {
   const wrap = $("orders-list");
   const q = ($("ord-search").value || "").trim().toLowerCase();
@@ -600,7 +670,7 @@ window.renderOrders = () => {
     const st = o.status || "Pending";
     if (ordFilter !== "All" && st !== ordFilter) return false;
     if (!q) return true;
-    return `${o.orderId||o.id} ${o.name||""} ${o.mobile||""} ${o.transport||""}`.toLowerCase().includes(q);
+    return `${o.orderId||o.id} ${o.name||""} ${o.mobile||""} ${o.transport||""} ${o.biltyNo||""}`.toLowerCase().includes(q);
   });
 
   if (!list.length) {
@@ -629,7 +699,15 @@ window.renderOrders = () => {
         ${items || "कोई आइटम नहीं"}
         ${o.orderNote ? `<div style="margin-top:5px; color:var(--gold-soft);">नोट: ${o.orderNote}</div>` : ""}
       </div>
-      <div class="row" style="margin-bottom:8px;">
+      <div class="two-col">
+        <input id="lr-${o.id}" placeholder="Bilty / LR नंबर" value="${(o.biltyNo||"").replace(/"/g,'&quot;')}" />
+        <input id="trk-${o.id}" placeholder="Tracking लिंक (URL)" value="${(o.trackUrl||"").replace(/"/g,'&quot;')}" />
+      </div>
+      <div class="photo-row">
+        <input id="pkp-${o.id}" placeholder="पैकिंग फ़ोटो URL (Proof)" value="${(o.packingPhoto||"").replace(/"/g,'&quot;')}" />
+        <button class="btn btn-gold btn-sm" onclick="saveOrderDispatch('${o.id}')">💾 सेव</button>
+      </div>
+      <div class="row" style="margin:6px 0 8px;">
         <button class="btn btn-green btn-sm" onclick="waOrder('${o.id}')">💬 WhatsApp</button>
         <a class="btn btn-dark btn-sm" style="text-decoration:none;" href="tel:+91${o.mobile || ""}">📞 कॉल</a>
         <button class="btn btn-dark btn-sm" onclick="copyOrder('${o.id}')">📋 कॉपी</button>
@@ -647,6 +725,14 @@ window.renderOrders = () => {
   }).join("");
 };
 
+window.saveOrderDispatch = async (id) => {
+  await updateDoc(doc(db, "shop_orders", id), {
+    biltyNo: $("lr-"+id).value.trim(),
+    trackUrl: $("trk-"+id).value.trim(),
+    packingPhoto: $("pkp-"+id).value.trim()
+  });
+  toast("Bilty / LR व पैकिंग फ़ोटो सेव हो गई!");
+};
 window.setOrderStatus = async (id, status) => {
   await updateDoc(doc(db, "shop_orders", id), { status });
   toast(`ऑर्डर स्टेटस: ${status}`);
@@ -665,13 +751,15 @@ window.clearDispatched = async () => {
 };
 window.waOrder = (id) => {
   const o = ordersList.find(x => x.id === id); if (!o) return;
-  const msg = encodeURIComponent(`नमस्ते ${o.name || ""},\nआपका R Group ऑर्डर *${o.orderId || o.id}* का स्टेटस अभी *${o.status || "Pending"}* है। धन्यवाद!`);
+  const lrLine = o.biltyNo ? `\nBilty/LR No: *${o.biltyNo}*` : "";
+  const trkLine = o.trackUrl ? `\nTrack: ${o.trackUrl}` : "";
+  const msg = encodeURIComponent(`नमस्ते ${o.name || ""},\nआपका R Group ऑर्डर *${o.orderId || o.id}* का स्टेटस अभी *${o.status || "Pending"}* है।${lrLine}${trkLine}\nधन्यवाद!`);
   window.open(`https://wa.me/91${o.mobile || ""}?text=${msg}`, "_blank");
 };
 window.copyOrder = (id) => {
   const o = ordersList.find(x => x.id === id); if (!o) return;
   const items = (o.items || []).map(i => `• ${i.code}${i.note ? " ("+i.note+")" : ""}`).join("\n");
-  const txt = `R Group Order: ${o.orderId || o.id}\nनाम: ${o.name}\nमोबाइल: +91${o.mobile}\nपता: ${o.addr} ${o.pincode}\nट्रांसपोर्ट: ${o.transport || "-"}\n\n${items}`;
+  const txt = `R Group Order: ${o.orderId || o.id}\nनाम: ${o.name}\nमोबाइल: +91${o.mobile}\nपता: ${o.addr} ${o.pincode}\nट्रांसपोर्ट: ${o.transport || "-"}\nLR No: ${o.biltyNo || "-"}\n\n${items}`;
   navigator.clipboard?.writeText(txt);
   toast("ऑर्डर कॉपी हो गया!");
 };
@@ -684,14 +772,15 @@ window.showSlip = (id) => {
   </div>
   <div style="font-size:13px; margin-bottom:10px; line-height:1.5;">
     <b>${o.name}</b> • +91${o.mobile}<br>${o.addr} ${o.landmark || ""} ${o.pincode || ""}<br>
-    ${o.transport ? "ट्रांसपोर्ट: <b>"+o.transport+"</b>" : ""}
+    ${o.transport ? "ट्रांसपोर्ट: <b>"+o.transport+"</b>" : ""} ${o.biltyNo ? "• LR: <b>"+o.biltyNo+"</b>" : ""}
   </div>
   <table style="width:100%; border-collapse:collapse; font-size:13px;">${items}</table>
   ${o.orderNote ? `<div style="margin-top:10px; font-size:12px;"><b>नोट:</b> ${o.orderNote}</div>` : ""}`;
+  history.pushState({ modal: "slip" }, "", "#slip");
   $("slip-modal").classList.add("open");
 };
 
-// === PRODUCTS RENDER, GALLERY UPLOAD & ACTIONS ===
+// === PRODUCTS RENDER (with Product Name `name` & Stock Count `stockCount`) ===
 window.renderProducts = () => {
   const wrap = $("products-list");
   const q = ($("prod-search").value || "").trim().toLowerCase();
@@ -705,7 +794,7 @@ window.renderProducts = () => {
     const p = productsMap[code] || {};
     if (stockFilter === "OOS" && p.inStock !== false) return false;
     if (stockFilter === "NEW" && !p.isNew) return false;
-    if (q && !`${code} ${p.title || ""}`.toLowerCase().includes(q)) return false;
+    if (q && !`${code} ${p.name || p.title || ""}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
@@ -715,8 +804,9 @@ window.renderProducts = () => {
   }
 
   wrap.innerHTML = filtered.map(code => {
-    const p = productsMap[code] || { photos: [], isNew: false, inStock: true, title: "" };
+    const p = productsMap[code] || { photos: [], isNew: false, inStock: true, name: "", stockCount: "" };
     const photos = p.photos || [];
+    const dispName = p.name || p.title || "";
     return `<div class="card">
       <div class="grid-item">
         <div class="thumb">${photos[0] ? `<img src="${photos[0]}" />` : "🖼️"}</div>
@@ -725,10 +815,13 @@ window.renderProducts = () => {
             <strong style="font-family:'Inter',sans-serif;">${code}</strong>
             <div class="row" style="gap:5px;">
               ${p.isNew ? `<span class="pill pill-new">NEW</span>` : ""}
-              ${p.inStock === false ? `<span class="pill pill-oos">स्टॉक खत्म</span>` : `<span class="pill" style="color:var(--emerald);">स्टॉक में</span>`}
+              ${p.inStock === false ? `<span class="pill pill-oos">स्टॉक खत्म</span>` : `<span class="pill" style="color:var(--emerald);">स्टॉक में${p.stockCount !== undefined && p.stockCount !== "" ? ` (${p.stockCount})` : ""}</span>`}
             </div>
           </div>
-          <input id="t-${code}" placeholder="आइटम नाम / नोट (वैकल्पिक)" value="${(p.title || "").replace(/"/g,'&quot;')}" style="margin-bottom:6px;" />
+          <div class="two-col">
+            <input id="n-${code}" placeholder="नाम (जैसे Bridal Jhumka)" value="${dispName.replace(/"/g,'&quot;')}" />
+            <input id="sc-${code}" type="number" min="0" placeholder="स्टॉक संख्या (e.g. 5)" value="${p.stockCount ?? ""}" />
+          </div>
           <div class="photo-row">
             <input id="p1-${code}" placeholder="फ़ोटो 1 URL" value="${photos[0] || ""}" />
             ${photos[0] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',0)">×</button>` : ""}
@@ -757,10 +850,12 @@ window.renderProducts = () => {
 
 window.saveProduct = async (code) => {
   const photos = [$("p1-"+code).value.trim(), $("p2-"+code).value.trim(), $("p3-"+code).value.trim()].filter(Boolean);
-  const title = $("t-"+code).value.trim();
+  const name = $("n-"+code).value.trim();
+  const scRaw = $("sc-"+code).value.trim();
+  const stockCount = scRaw === "" ? null : Number(scRaw);
   const prev = productsMap[code] || {};
   await setDoc(doc(db, "shop_products", code), {
-    code, cat: code.slice(0,2), title, photos,
+    code, cat: code.slice(0,2), name, title: name, stockCount, photos,
     isNew: !!prev.isNew, inStock: prev.inStock !== false,
     updatedAt: Date.now()
   }, { merge: true });
@@ -810,12 +905,45 @@ window.addNewProduct = async () => {
   if (!code || !code.trim()) return;
   const clean = code.trim().toUpperCase();
   await setDoc(doc(db, "shop_products", clean), {
-    code: clean, cat: clean.slice(0,2), title: "", photos: [], isNew: true, inStock: true, updatedAt: Date.now()
+    code: clean, cat: clean.slice(0,2), name: "", stockCount: null, photos: [], isNew: true, inStock: true, updatedAt: Date.now()
   }, { merge: true });
   toast(`${clean} जुड़ गया!`);
 };
 
-// === USERS RENDER & ACTIONS ===
+// === DEMAND / WISHLIST ALERTS RENDER (stock_alerts) ===
+function renderAlerts() {
+  const wrap = $("alerts-list");
+  if (!alertsList.length) {
+    wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">अभी कोई आउट-ऑफ-स्टॉक डिमांड अलर्ट नहीं आया है</div>`;
+    return;
+  }
+  const grouped = {};
+  alertsList.forEach(a => {
+    const code = a.code || a.productCode || "UNKNOWN";
+    if (!grouped[code]) grouped[code] = [];
+    grouped[code].push(a);
+  });
+  wrap.innerHTML = Object.keys(grouped).sort((a,b) => grouped[b].length - grouped[a].length).map(code => {
+    const rows = grouped[code];
+    const people = rows.map(r => `${r.name || "दुकानदार"} (+91${r.mobile || "-"})`).join("<br>");
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <strong style="color:var(--gold-soft); font-family:'Inter',sans-serif;">🔥 ${code}</strong>
+        <span class="pill st-pending">${rows.length} डिमांड</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:8px;">${people}</div>
+      <button class="btn btn-red btn-sm" onclick="clearAlertForCode('${code}')">सभी साफ करें</button>
+    </div>`;
+  }).join("");
+}
+window.clearAlertForCode = async (code) => {
+  if (!confirm(`${code} के सभी डिमांड अलर्ट हटाएं?`)) return;
+  const targets = alertsList.filter(a => (a.code || a.productCode) === code);
+  for (const t of targets) await deleteDoc(doc(db, "stock_alerts", t.id));
+  toast(`${code} अलर्ट साफ हो गए`);
+};
+
+// === USERS RENDER ===
 window.renderUsers = () => {
   const wrap = $("users-list");
   const q = ($("usr-search").value || "").trim().toLowerCase();
@@ -847,7 +975,6 @@ window.renderUsers = () => {
     </div>`;
   }).join("");
 };
-
 window.resetPin = async (id, mob) => {
   const np = prompt("नया 4-अंक का PIN डालें:", "1234");
   if (!np || !/^\d{4}$/.test(np)) return;
@@ -868,7 +995,17 @@ window.saveUserNote = async (id) => {
   toast("नोट सेव हो गया");
 };
 
-// === SETTINGS & BACKUP ===
+// === SETTINGS: BANNER, HOLIDAY MODE, PIN, BACKUP ===
+window.saveBanner = async (active) => {
+  const text = $("banner-text").value.trim();
+  await setDoc(doc(db, "app_settings", "banner"), { text, active, updatedAt: Date.now() }, { merge: true });
+  toast(active ? "लाइव बैनर चालू हो गया!" : "बैनर बंद कर दिया गया");
+};
+window.toggleHolidayMode = async () => {
+  const next = !holidayActive;
+  await setDoc(doc(db, "app_settings", "holidayMode"), { active: next, updatedAt: Date.now() }, { merge: true });
+  toast(next ? "Holiday Mode चालू — ऑर्डर रोके गए" : "Holiday Mode बंद — ऑर्डर चालू");
+};
 window.saveNewAdminPin = async () => {
   const np = $("new-admin-pin").value.trim();
   if (!/^\d{4}$/.test(np)) return toast("सही 4-अंक का PIN डालें");
@@ -879,7 +1016,7 @@ window.saveNewAdminPin = async () => {
   toast("Admin PIN बदल गया!");
 };
 window.exportBackup = () => {
-  const data = { exportedAt: new Date().toISOString(), orders: ordersList, users: usersList, products: productsMap };
+  const data = { exportedAt: new Date().toISOString(), orders: ordersList, users: usersList, products: productsMap, stockAlerts: alertsList };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
