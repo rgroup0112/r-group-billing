@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#f4f7f6" />
   <link rel="manifest" href="manifest.json" />
   <title>R Group - बिलिंग और खाता</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -280,7 +279,7 @@
       opacity: 0.75;
     }
 
-    /* Floating Pill Bottom Nav (7 Tabs) */
+    /* Floating Pill Bottom Nav (6 Tabs) */
     .bottom-nav-wrap {
       position: fixed;
       bottom: calc(10px + env(safe-area-inset-bottom));
@@ -301,7 +300,7 @@
       border: 1px solid rgba(226,190,93,0.42);
       border-radius: 24px;
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       padding: 6px 4px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.48);
     }
@@ -315,13 +314,12 @@
       justify-content: center;
       gap: 2px;
       padding: 6px 1px;
-      font-size: 9.2px;
+      font-size: 9.8px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       border-radius: 16px;
       transition: all 0.2s ease;
-      text-decoration: none;
     }
     .nav-btn .ico { font-size: 17px; line-height: 1.1; }
     .nav-btn.active {
@@ -490,6 +488,218 @@
       .close-btn { background: #f3f4f6; color: #111827; }
       .toast { background: #111827; color: #e2be5d; }
     }
+
+
+    /* Minimalist Mint-White & Emerald-Teal Theme (Matches R Group Shop) */
+    :root {
+      --primary: #0d6e52;
+      --gold: #0d6e52;
+      --gold-light: #0d6e52;
+      --gold-soft: #e6f4ef;
+      --success: #0d6e52;
+      --success-light: #16a34a;
+      --danger: #dc2626;
+      --danger-light: #b91c1c;
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-gold: #b6dfd1;
+    }
+    body {
+      background: #f4f7f6;
+      color: #111827;
+    }
+    .app-header {
+      background: rgba(255, 255, 255, 0.96);
+      color: #111827;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .brand-text h1 { color: #0d6e52; }
+    .brand-text p { color: #64748b; }
+    .hdr-logo-img, .logo-fallback {
+      background: #e6f4ef;
+      border-color: #0d6e52;
+      color: #0d6e52;
+    }
+    .icon-btn {
+      background: #e6f4ef;
+      border-color: #b6dfd1;
+      color: #0d6e52;
+    }
+    .sync-dot { border-color: #ffffff; }
+
+    /* Bento Tiles - Pure White with Mint-Teal & Semantic Accents */
+    .bento-hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eef8f4 100%);
+      border: 1.5px solid #b6dfd1;
+      box-shadow: 0 6px 20px rgba(13, 110, 82, 0.08);
+    }
+    .bento-hero::after {
+      background: radial-gradient(circle, rgba(13, 110, 82, 0.08) 0%, rgba(13, 110, 82, 0) 70%);
+    }
+    .bento-hero .bento-val { color: #0d6e52; }
+    .bento-obsidian {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .bento-emerald {
+      background: #f2fbf7;
+      border: 1px solid #b6dfd1;
+      box-shadow: 0 4px 12px rgba(13, 110, 82, 0.05);
+    }
+    .bento-emerald .bento-val { color: #0d6e52; }
+    .bento-amber {
+      background: #ffffff;
+      border: 1px solid #d5e8e1;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .bento-amber .bento-val { color: #0d6e52; }
+    .bento-crimson {
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.05);
+    }
+    .bento-crimson .bento-val { color: #b91c1c; }
+    .bento-tag { color: #475569; }
+    .bento-val { color: #111827; }
+    .bento-sub { color: #64748b; }
+    .dot-gold { background: #0d6e52; box-shadow: 0 0 6px rgba(13, 110, 82, 0.45); }
+    .dot-green { background: #16a34a; box-shadow: 0 0 6px rgba(22, 163, 74, 0.45); }
+    .dot-red { background: #dc2626; box-shadow: 0 0 6px rgba(220, 38, 38, 0.45); }
+    .dot-slate { background: #64748b; }
+
+    /* Cards & KPI Grid */
+    .card, .kpi-card {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .kpi-card strong { color: #111827; }
+    .kpi-card span { color: #64748b; }
+    .kpi-card.gold {
+      background: #e6f4ef;
+      border-color: #b6dfd1;
+    }
+    .kpi-card.gold strong { color: #0d6e52; }
+    .kpi-card.green {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .kpi-card.green strong { color: #15803d; }
+    .kpi-card.red {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .kpi-card.red strong { color: #b91c1c; }
+
+    /* Loan / EMI Summary & Strip */
+    .emi-summary-card {
+      background: #ffffff;
+      border: 1.5px solid #b6dfd1;
+      box-shadow: 0 6px 18px rgba(13, 110, 82, 0.07);
+    }
+    .emi-pill {
+      color: #0d6e52;
+      background: #e6f4ef;
+      border: 1px solid #b6dfd1;
+    }
+    .emi-strip-thin {
+      background: #e6f4ef;
+      border: 1px solid #b6dfd1;
+      color: #0d6e52;
+    }
+    .cal-day { background: #f8fafc; border-color: #e2e8f0; }
+    .cal-day .d-lbl { color: #64748b; }
+    .cal-day .d-amt { color: #111827; }
+    .cal-day.checked { background: #e6f4ef; border-color: #0d6e52; }
+    .cal-day.checked .d-lbl, .cal-day.checked .d-amt, .cal-day.checked .d-chk { color: #0d6e52; }
+    .clear-28-card { background: #f8fafc; border-color: #cbd5e1; color: #64748b; }
+    .clear-28-card.done { background: #e6f4ef; border-color: #0d6e52; color: #0d6e52; }
+
+    /* Buttons */
+    .btn-primary {
+      background: #0d6e52;
+      color: #ffffff;
+      border: 1px solid #0d6e52;
+    }
+    .btn-success { background: #0d6e52; color: #ffffff; }
+    .btn-outline {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    /* Lists, Search, Chips, Inputs */
+    .sticky-bar { background: rgba(244, 247, 246, 0.94); }
+    .search-box, .form-control {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #cbd5e1;
+    }
+    .chip {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .chip.active {
+      background: #0d6e52;
+      color: #ffffff;
+      border-color: #0d6e52;
+    }
+    .cust-name, .section-title, .setting-title { color: #111827; }
+    .avatar {
+      background: #e6f4ef;
+      color: #0d6e52;
+      border: 1px solid #b6dfd1;
+    }
+    .progress-wrap { background: #e2e8f0; }
+    .progress-fill { background: #0d6e52; }
+    .setting-row { border-bottom-color: #e2e8f0; color: #111827; }
+    .setting-ico { background: #e6f4ef; border-color: #b6dfd1; color: #0d6e52; }
+    .day-hdr { color: #475569; }
+    .day-total { color: #0d6e52; background: #e6f4ef; border-color: #b6dfd1; }
+    .form-group label { color: #334155; }
+    .bill-item { border-bottom-color: #e2e8f0; }
+    .bill-item strong { color: #111827 !important; }
+    .pill-due { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .pill-ok { background: #e6f4ef; color: #0d6e52; border-color: #b6dfd1; }
+
+    /* Minimal '+' Icon & Floating Bottom Dock */
+    .fab-btn {
+      color: #0d6e52;
+      text-shadow: 0 2px 8px rgba(255, 255, 255, 0.9);
+    }
+    .bottom-nav {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 10px 28px rgba(13, 110, 82, 0.12);
+    }
+    .nav-btn { color: #64748b; }
+    .nav-btn.active {
+      color: #0d6e52;
+      background: #e6f4ef;
+      box-shadow: inset 0 0 0 1px #b6dfd1;
+    }
+
+    /* Modals & Toast */
+    .modal {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+    }
+    .modal-header h3 { color: #0d6e52; }
+    .close-btn { background: #f1f5f9; color: #334155; }
+    .toast { background: #0d6e52; color: #ffffff; border: none; }
 
   </style>
 </head>
@@ -692,7 +902,7 @@
         <span style="font-size:13px;font-weight:700;color:var(--gold-light);">A4 बिल प्रीव्यू</span>
         <div style="display:flex;gap:8px;align-items:center;">
           <button class="icon-btn" style="width:36px;height:36px;border-radius:10px;" title="बिल एडिट करें" onclick="if(currentBillId) editBill(currentBillId)">✏️</button>
-          <button class="icon-btn" style="width:36px;height:36px;border-radius:10px;border-color:rgba(248,113,113,0.45);background:rgba(220,38,38,0.14);color:#f87171;" title="बिल डिलीट करें" onclick="if(currentBillId) deleteBill(currentBillId)">🗑️</button>
+          <button class="icon-btn" style="width:36px;height:36px;border-radius:10px;border-color:rgba(248,113,113,0.45);background:rgba(220,38,38,0.14);color:#dc2626;" title="बिल डिलीट करें" onclick="if(currentBillId) deleteBill(currentBillId)">🗑️</button>
         </div>
       </div>
       <div id="invoiceCapture" class="invoice-preview-box" style="aspect-ratio:210/297;display:flex;flex-direction:column;justify-content:space-between;min-height:460px;">
@@ -729,11 +939,10 @@
     <button class="fab-btn" onclick="handleFabClick()" aria-label="नया जोड़ें">+</button>
   </div>
 
-  <!-- फ़्लोटिंग डॉक नेविगेशन (7 टैब: होम के ठीक बगल में शॉप एडमिन) -->
+  <!-- फ़्लोटिंग डॉक नेविगेशन (6 टैब) -->
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav">
       <button id="navHome" class="nav-btn active" onclick="goPage('pageHome')"><span class="ico">🏠</span><span>होम</span></button>
-      <button id="navShopAdmin" class="nav-btn" onclick="location.href='admin.html'"><span class="ico">🏪</span><span>शॉप</span></button>
       <button id="navLoans" class="nav-btn" onclick="goPage('pageLoans')"><span class="ico">🏦</span><span>लोन/EMI</span></button>
       <button id="navPurchases" class="nav-btn" onclick="goPage('pagePurchases')"><span class="ico">🛒</span><span>खरीद</span></button>
       <button id="navCustomers" class="nav-btn" onclick="goPage('pageCustomers')"><span class="ico">👥</span><span>ग्राहक</span></button>
@@ -928,7 +1137,7 @@
     function numberToEnglishWords(num) {
       num = Math.round(Number(num || 0));
       if (num === 0) return 'Zero Rupees Only';
-      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventy', 'Eighteen', 'Nineteen'];
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
       const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
       function twoDigit(n) { if (n < 20) return ones[n]; return (tens[Math.floor(n / 10)] + (n % 10 ? '-' + ones[n % 10] : '')).trim(); }
       let out = '';
@@ -1256,11 +1465,11 @@
       const groups = {};
       exps.slice().reverse().forEach(e => { const k = e.date || tDisp; (groups[k] = groups[k] || []).push(e); });
       const dayKeys = Object.keys(groups);
-      const fixedEmiCard = `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(226,190,93,0.42);background:linear-gradient(135deg,#1b1710 0%,#121215 100%);"><div><strong style="font-size:13.5px;color:var(--gold-light);">● रोज़ का फिक्स EMI खर्च</strong><div class="cust-addr">${formatINR(emiSum)} ÷ 27 दिन • 4 लोन/इन्वेस्टमेंट</div></div><strong style="color:var(--gold-light);font-size:15px;">${formatINR(dailyEmi)}</strong></div>`;
+      const fixedEmiCard = `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:10px;border:1px solid rgba(226,190,93,0.42);background:#e6f4ef;"><div><strong style="font-size:13.5px;color:var(--gold-light);">● रोज़ का फिक्स EMI खर्च</strong><div class="cust-addr">${formatINR(emiSum)} ÷ 27 दिन • 4 लोन/इन्वेस्टमेंट</div></div><strong style="color:var(--gold-light);font-size:15px;">${formatINR(dailyEmi)}</strong></div>`;
       document.getElementById('expensesList').innerHTML = fixedEmiCard + (dayKeys.length ? dayKeys.map(day => {
         const dSum = groups[day].reduce((s, e) => s + Number(e.amount || 0), 0);
         return `<div class="day-hdr"><span>${day === tDisp ? `आज (${day})` : day}</span><span class="day-total tabular-nums">${formatINR(dSum)}</span></div>` +
-          groups[day].map(e => `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;margin-bottom:7px;"><div><strong style="font-size:13.5px;">${e.note}</strong><div class="cust-addr">${e.time || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#f87171;">${formatINR(e.amount)}</strong><button class="btn btn-danger btn-sm" onclick="confirmDeleteExpense('${e.id}')">×</button></div></div>`).join('');
+          groups[day].map(e => `<div class="card tabular-nums" style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;margin-bottom:7px;"><div><strong style="font-size:13.5px;">${e.note}</strong><div class="cust-addr">${e.time || ''}</div></div><div style="display:flex;align-items:center;gap:8px;"><strong style="color:#dc2626;">${formatINR(e.amount)}</strong><button class="btn btn-danger btn-sm" onclick="confirmDeleteExpense('${e.id}')">×</button></div></div>`).join('');
       }) .join('') : `<div class="card" style="text-align:center;color:var(--muted);">आज कोई एक्स्ट्रा खर्च (ट्रैवल, मोबाइल, घर) नहीं है। नीचे ＋ दबाएं।</div>`);
 
       renderCustomers(); renderDues();
@@ -1422,10 +1631,10 @@
         return `<div class="bill-item tabular-nums" style="cursor:pointer;padding:12px 2px;display:flex;justify-content:space-between;align-items:center;gap:10px;" onclick="viewBill('${b.id}')">
           <div style="display:flex;align-items:center;gap:8px;min-width:0;">
             <span class="bento-dot ${bal > 0 ? 'dot-gold' : 'dot-green'}"></span>
-            <strong style="font-size:13.5px;color:#f9fafb;white-space:nowrap;">बिल #${b.billNo}</strong>
+            <strong style="font-size:13.5px;color:var(--text);white-space:nowrap;">बिल #${b.billNo}</strong>
             <span style="font-size:11.5px;color:var(--muted);white-space:nowrap;">• ${b.date}</span>
           </div>
-          <strong style="font-size:14.5px;color:${bal > 0 ? 'var(--gold-light)' : '#4ade80'};white-space:nowrap;">${formatINR(b.subtotal)}</strong>
+          <strong style="font-size:14.5px;color:${bal > 0 ? '#0d6e52' : '#16a34a'};white-space:nowrap;">${formatINR(b.subtotal)}</strong>
         </div>`;
       }).join('') : `<p style="text-align:center;color:var(--muted);font-size:13px;">कोई बिल नहीं है।</p>`;
       goPage('pageCustomerDetail');
