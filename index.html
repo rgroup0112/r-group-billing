@@ -722,6 +722,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" title="Admin Panel" onclick="window.location.href='admin.html'">🛡️</button>
       <button class="icon-btn" title="क्लाउड सिंक" onclick="syncPersonalVault()">🔄<span id="syncDot" class="sync-dot"></span></button>
       <button class="icon-btn" title="सेटिंग्स" onclick="openContextSettings()">⚙️</button>
     </div>
@@ -1247,6 +1248,7 @@
         <div class="setting-row" onclick="closeModal('settingsModal');syncPersonalVault()"><div class="setting-left"><div class="setting-ico">☁️</div><div><div class="setting-title">लाइव क्लाउड सिंक</div><div class="setting-sub">${syncText}</div></div></div><span>›</span></div>
         <div class="setting-row" onclick="closeModal('settingsModal');editCompanyProfile()"><div class="setting-left"><div class="setting-ico">🏢</div><div><div class="setting-title">कंपनी प्रोफ़ाइल</div><div class="setting-sub">${appData.company.name} • ${appData.company.phone}</div></div></div><span>›</span></div>
         <div class="setting-row" onclick="closeModal('settingsModal');editCreditLimit()"><div class="setting-left"><div class="setting-ico">⚠️</div><div><div class="setting-title">क्रेडिट अलर्ट लिमिट</div><div class="setting-sub">${formatINR(appData.company.creditLimit || 10000)}</div></div></div><span>›</span></div>
+        <div class="setting-row" onclick="closeModal('settingsModal');window.location.href='admin.html'"><div class="setting-left"><div class="setting-ico">🛡️</div><div><div class="setting-title">Admin Panel</div><div class="setting-sub">admin.html खोलें</div></div></div><span>›</span></div>
         <div class="setting-row" onclick="closeModal('settingsModal');openBinModal()"><div class="setting-left"><div class="setting-ico">🗑️</div><div><div class="setting-title">रीसायकल बिन</div><div class="setting-sub">${(appData.bin || []).length} आइटम सुरक्षित (15 दिन)</div></div></div><span>›</span></div>
       `;
       bodyEl.innerHTML = rows;
