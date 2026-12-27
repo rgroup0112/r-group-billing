@@ -280,7 +280,7 @@
       opacity: 0.75;
     }
 
-    /* Floating Pill Bottom Nav (6 Tabs) */
+    /* Floating Pill Bottom Nav (7 Tabs) */
     .bottom-nav-wrap {
       position: fixed;
       bottom: calc(10px + env(safe-area-inset-bottom));
@@ -301,7 +301,7 @@
       border: 1px solid rgba(226,190,93,0.42);
       border-radius: 24px;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(7, 1fr);
       padding: 6px 4px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.48);
     }
@@ -315,12 +315,13 @@
       justify-content: center;
       gap: 2px;
       padding: 6px 1px;
-      font-size: 9.8px;
+      font-size: 9.2px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       border-radius: 16px;
       transition: all 0.2s ease;
+      text-decoration: none;
     }
     .nav-btn .ico { font-size: 17px; line-height: 1.1; }
     .nav-btn.active {
@@ -728,10 +729,11 @@
     <button class="fab-btn" onclick="handleFabClick()" aria-label="नया जोड़ें">+</button>
   </div>
 
-  <!-- फ़्लोटिंग डॉक नेविगेशन (6 टैब) -->
+  <!-- फ़्लोटिंग डॉक नेविगेशन (7 टैब: होम के ठीक बगल में शॉप एडमिन) -->
   <div class="bottom-nav-wrap">
     <nav class="bottom-nav">
       <button id="navHome" class="nav-btn active" onclick="goPage('pageHome')"><span class="ico">🏠</span><span>होम</span></button>
+      <button id="navShopAdmin" class="nav-btn" onclick="location.href='admin.html'"><span class="ico">🏪</span><span>शॉप</span></button>
       <button id="navLoans" class="nav-btn" onclick="goPage('pageLoans')"><span class="ico">🏦</span><span>लोन/EMI</span></button>
       <button id="navPurchases" class="nav-btn" onclick="goPage('pagePurchases')"><span class="ico">🛒</span><span>खरीद</span></button>
       <button id="navCustomers" class="nav-btn" onclick="goPage('pageCustomers')"><span class="ico">👥</span><span>ग्राहक</span></button>
@@ -926,7 +928,7 @@
     function numberToEnglishWords(num) {
       num = Math.round(Number(num || 0));
       if (num === 0) return 'Zero Rupees Only';
-      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+      const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventy', 'Eighteen', 'Nineteen'];
       const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
       function twoDigit(n) { if (n < 20) return ones[n]; return (tens[Math.floor(n / 10)] + (n % 10 ? '-' + ones[n % 10] : '')).trim(); }
       let out = '';
