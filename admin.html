@@ -3,358 +3,425 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>R Group Admin Portal</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<title>R Group</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f0f12; --surface: #18181d; --surface-2: #22222a;
-    --border: rgba(212,175,55,0.24); --gold: #d4af37; --gold-soft: #f0d27a;
+    --border: rgba(212,175,55,0.22); --gold: #d4af37; --gold-soft: #f0d27a;
     --gold-grad: linear-gradient(135deg,#d4af37 0%,#f3d77c 50%,#b88a1e 100%);
     --text: #f7f4eb; --muted: #a6a29a; --emerald: #10b981;
-    --emerald-bg: rgba(16,185,129,0.16); --blue: #38bdf8;
-    --blue-bg: rgba(56,189,248,0.16); --danger: #ef4444;
-    --danger-bg: rgba(239,68,68,0.16); --radius: 14px;
-    --shadow: 0 12px 32px rgba(0,0,0,0.45);
+    --emerald-bg: rgba(16,185,129,0.14); --danger: #ef4444;
+    --danger-bg: rgba(239,68,68,0.14); --shadow: 0 10px 30px rgba(0,0,0,0.45);
+    --radius: 16px;
   }
   @media (prefers-color-scheme: light) {
     :root {
-      --bg: #f6f3eb; --surface: #ffffff; --surface-2: #f1ece0;
-      --border: rgba(184,138,30,0.28); --gold: #b88a1e; --gold-soft: #8f6910;
-      --text: #1b1a17; --muted: #6e685c; --shadow: 0 8px 24px rgba(27,26,23,0.1);
+      --bg: #f8f5ee; --surface: #ffffff; --surface-2: #f1ece0;
+      --border: rgba(184,138,30,0.25); --gold: #b88a1e; --gold-soft: #8f6910;
+      --text: #1b1a17; --muted: #6e685c; --shadow: 0 8px 24px rgba(27,26,23,0.08);
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: 'Noto Sans Devanagari','Inter',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
-  .hidden { display: none !important; }
-  .fade-in { animation: fadeIn 0.22s ease; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Noto Sans Devanagari','Inter',system-ui,sans-serif;
+    background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden;
+  }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; background: var(--bg); }
+  .screen { display: none; min-height: 100vh; padding-bottom: 96px; animation: fadeIn 0.2s ease; }
+  .screen.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
   .shake { animation: shake 0.36s ease; }
 
-  /* LOCK SCREEN */
-  .lock-screen {
-    min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; padding: 18px;
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; background: var(--surface);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(10px);
   }
-  .login-card {
-    width: 100%; max-width: 360px; background: var(--surface);
-    border: 1.5px solid var(--border); border-radius: 22px;
-    padding: 22px 20px; text-align: center; box-shadow: var(--shadow);
-    position: relative;
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--gold-grad); color: #14120c;
+    font-family: 'Inter',sans-serif; font-weight: 800; font-size: 16px;
+    display: grid; place-items: center; flex-shrink: 0; overflow: hidden;
   }
-  .lock-top-row {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; color: var(--muted); margin-bottom: 14px;
+  .logo-badge img { width: 100%; height: 100%; object-fit: contain; padding: 3px; background: #0f0f12; }
+  .brand-title { font-weight: 800; font-size: 15px; line-height: 1.1; }
+  .brand-sub { font-size: 11px; color: var(--gold-soft); font-weight: 600; }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    height: 36px; min-width: 36px; padding: 0 10px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+    gap: 5px; cursor: pointer; position: relative;
   }
-  .back-link {
-    text-decoration: none; color: var(--gold-soft); font-weight: 700;
-    background: var(--surface-2); border: 1px solid var(--border);
-    padding: 4px 10px; border-radius: 99px; font-size: 11px;
+  .cart-badge {
+    position: absolute; top: -6px; right: -6px; background: var(--gold-grad); color: #111;
+    font-size: 10px; font-weight: 800; min-width: 18px; height: 18px;
+    border-radius: 99px; display: grid; place-items: center; padding: 0 4px;
   }
-  .live-pill { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block; }
-  .dot.off { background: var(--danger); }
-  .logo-lg {
-    width: 60px; height: 60px; border-radius: 16px; margin: 0 auto 10px;
-    background: var(--gold-grad); color: #14120c; font-family: 'Inter',sans-serif;
-    font-weight: 800; font-size: 24px; display: grid; place-items: center;
-    overflow: hidden; border: 1.5px solid var(--gold);
+  .auth-wrap { padding: 26px 18px 40px; }
+  .step-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; color: var(--gold-soft);
+    background: rgba(212,175,55,0.12); border: 1px solid var(--border);
+    padding: 5px 12px; border-radius: 99px; margin-bottom: 14px;
   }
-  .logo-lg img { width: 100%; height: 100%; object-fit: contain; padding: 4px; background: #0f0f12; }
-  .pin-dots { display: flex; justify-content: center; gap: 14px; margin: 16px 0 6px; }
-  .pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--gold); transition: 0.14s; }
-  .pin-dot.filled { background: var(--gold); transform: scale(1.15); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .input-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-2); border: 1.5px solid transparent;
+    border-radius: 12px; padding: 0 12px; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-box:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.16); }
+  .input-box.error { border-color: var(--danger); }
+  .input-box input, .input-box textarea {
+    width: 100%; border: none; outline: none; background: transparent;
+    color: var(--text); font-size: 15px; font-family: inherit; padding: 12px 0;
+  }
+  .input-box textarea { resize: vertical; min-height: 76px; }
+  .prefix { font-weight: 700; color: var(--gold-soft); font-size: 14px; padding-right: 6px; border-right: 1px solid var(--border); }
+  .err-msg { color: var(--danger); font-size: 11px; margin-top: 4px; font-weight: 600; display: none; }
+  .err-msg.show { display: block; }
+  .warn-msg { color: var(--gold-soft); font-size: 11px; margin-top: 4px; font-weight: 600; display: none; }
+  .warn-msg.show { display: block; }
+  .eye-btn { border: none; background: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px; }
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px; padding: 14px;
+    background: var(--gold-grad); color: #14120c; font-size: 15px; font-weight: 800;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-emerald {
+    width: 100%; border: none; border-radius: 12px; padding: 14px;
+    background: var(--emerald); color: #fff; font-size: 15px; font-weight: 800;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-danger-disabled {
+    width: 100%; border: 1px solid rgba(239,68,68,0.45); border-radius: 12px; padding: 14px;
+    background: var(--danger-bg); color: var(--danger); font-size: 15px; font-weight: 800;
+    font-family: inherit; cursor: not-allowed; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-outline {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px; padding: 11px;
+    background: transparent; color: var(--text); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;
+  }
+  .link-btn { background: none; border: none; color: var(--gold-soft); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .trust-row { display: flex; justify-content: space-between; gap: 6px; margin-top: 16px; font-size: 11px; color: var(--muted); text-align: center; }
+  .help-fab {
+    position: fixed; right: 14px; top: 14px; z-index: 45;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+    font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 99px; cursor: pointer;
+  }
+  .pin-wrap { padding: 36px 22px 30px; text-align: center; }
+  .avatar {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 12px;
+    background: rgba(212,175,55,0.14); border: 2px solid var(--gold);
+    display: grid; place-items: center; font-size: 26px; font-weight: 800; color: var(--gold-soft);
+  }
+  .pin-dots { display: flex; justify-content: center; gap: 16px; margin: 22px 0 8px; }
+  .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--gold); background: transparent; transition: 0.14s; }
+  .pin-dot.filled { background: var(--gold); transform: scale(1.16); }
   .pin-dot.err { background: var(--danger); border-color: var(--danger); }
   .pin-dot.ok { background: var(--emerald); border-color: var(--emerald); }
-  .pin-preview { font-family: 'Inter',monospace; letter-spacing: 8px; font-size: 16px; color: var(--gold-soft); min-height: 22px; }
-  .lock-err { color: var(--danger); font-size: 12px; font-weight: 700; min-height: 18px; margin-bottom: 8px; }
-  .numpad { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 10px 0 14px; }
+  .pin-text-preview { font-family: 'Inter',monospace; letter-spacing: 8px; font-size: 18px; color: var(--gold-soft); min-height: 24px; margin-bottom: 6px; }
+  .keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; max-width: 300px; margin: 22px auto 18px; }
   .key-btn {
-    height: 52px; border-radius: 14px; border: 1px solid var(--border);
-    background: var(--surface-2); color: var(--text); font-size: 20px;
-    font-weight: 700; font-family: 'Inter',sans-serif; cursor: pointer;
+    height: 60px; border-radius: 16px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font-size: 22px; font-weight: 700; font-family: 'Inter',sans-serif; cursor: pointer;
   }
-  .key-btn:active { transform: scale(0.94); border-color: var(--gold); }
-  .key-btn.fn { font-size: 13px; color: var(--gold-soft); }
-  .remember-row {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; color: var(--muted); margin-top: 6px;
-  }
-  .remember-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-  .teaser-badge {
-    display: inline-block; margin-top: 10px; font-size: 11px; font-weight: 700;
-    color: var(--gold-soft); background: rgba(212,175,55,0.12);
-    border: 1px solid var(--border); padding: 4px 10px; border-radius: 99px;
-  }
-  .version-foot { font-size: 10.5px; color: var(--muted); margin-top: 14px; }
-
-  /* MAIN PORTAL */
-  .app { max-width: 780px; margin: 0 auto; padding-bottom: 48px; }
-  .topbar {
-    position: sticky; top: 0; z-index: 30; background: var(--surface);
-    border-bottom: 1px solid var(--border); padding: 11px 14px;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
-  .logo-sm {
-    width: 36px; height: 36px; border-radius: 10px; background: var(--gold-grad);
-    color: #111; display: grid; place-items: center; font-family: 'Inter',sans-serif;
-    overflow: hidden; flex-shrink: 0;
-  }
-  .logo-sm img { width: 100%; height: 100%; object-fit: contain; padding: 3px; background: #0f0f12; }
-  .status { font-size: 10.5px; color: var(--emerald); font-weight: 700; }
-  .top-actions { display: flex; gap: 6px; align-items: center; }
-
-  .kpi-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; padding: 12px 14px 4px; }
-  .kpi {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 9px 6px; text-align: center;
-  }
-  .kpi strong { display: block; font-size: 17px; font-family: 'Inter',sans-serif; }
-  .kpi span { font-size: 10px; color: var(--muted); font-weight: 700; }
-  .kpi.k-gold strong { color: var(--gold-soft); }
-  .kpi.k-blue strong { color: var(--blue); }
-  .kpi.k-green strong { color: var(--emerald); }
-
-  .tabs { display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none; }
+  .key-btn:active { transform: scale(0.94); background: var(--surface-2); }
+  .key-btn.ghost { background: transparent; border-color: transparent; font-size: 13px; color: var(--muted); }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px 6px; scrollbar-width: none; }
   .tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    flex: 1; min-width: 100px; border: 1px solid var(--border); background: var(--surface);
-    color: var(--muted); padding: 10px 8px; border-radius: 12px; font-weight: 700;
-    font-family: inherit; cursor: pointer; font-size: 12.5px; white-space: nowrap;
-  }
-  .tab.active { background: var(--gold-grad); color: #14120c; border-color: transparent; }
-
-  .pad { padding: 0 14px; }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 13px; margin-bottom: 12px; }
-  .toolbar { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
-  .search-inp { flex: 1; min-width: 160px; }
-  .chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 10px; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
+  .tab-pill {
     flex-shrink: 0; border: 1px solid var(--border); background: var(--surface);
-    color: var(--muted); padding: 6px 12px; border-radius: 99px; font-size: 11.5px;
-    font-weight: 700; cursor: pointer; font-family: inherit;
+    color: var(--muted); padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
   }
-  .chip.active { border-color: var(--gold); color: var(--gold-soft); background: rgba(212,175,55,0.12); }
-
-  .btn {
-    border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700;
-    font-family: inherit; cursor: pointer; font-size: 12px; display: inline-flex;
-    align-items: center; justify-content: center; gap: 5px;
+  .tab-pill.active { background: var(--gold-grad); color: #14120c; border-color: transparent; }
+  .search-row { display: flex; gap: 8px; padding: 8px 14px 12px; align-items: center; }
+  .search-box { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
+  .search-box input { width: 100%; border: none; outline: none; background: transparent; color: var(--text); font-size: 13px; padding: 10px 0; font-family: inherit; }
+  .chip-toggle { flex-shrink: 0; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 11px; font-weight: 700; padding: 9px 10px; border-radius: 12px; cursor: pointer; font-family: inherit; }
+  .chip-toggle.active { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+  .grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; padding: 0 14px 20px; }
+  .item-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .img-slot { position: relative; aspect-ratio: 1/1; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; }
+  .img-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .img-placeholder { text-align: center; color: var(--muted); font-size: 11px; padding: 10px; }
+  .img-placeholder span { display: block; font-size: 26px; margin-bottom: 4px; opacity: 0.7; }
+  .corner-badge { position: absolute; top: 8px; left: 8px; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 6px; letter-spacing: 0.4px; }
+  .badge-new { background: var(--gold-grad); color: #111; }
+  .badge-oos { position: absolute; inset: 0; background: rgba(10,10,12,0.72); display: grid; place-items: center; color: #ff6b6b; font-weight: 800; font-size: 12px; }
+  .photo-dots { position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); display: flex; gap: 4px; background: rgba(0,0,0,0.45); padding: 3px 6px; border-radius: 99px; }
+  .p-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,0.45); }
+  .p-dot.on { background: #f3d77c; }
+  .card-body { padding: 9px 10px 10px; display: flex; flex-direction: column; gap: 7px; }
+  .item-code { font-family: 'Inter',sans-serif; font-weight: 800; font-size: 13px; letter-spacing: 0.3px; }
+  .add-btn { width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .add-btn.added { background: var(--emerald-bg); border-color: var(--emerald); color: var(--emerald); }
+  .add-btn:disabled { background: var(--danger-bg); border-color: rgba(239,68,68,0.4); color: var(--danger); opacity: 0.85; cursor: not-allowed; }
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; z-index: 45; padding: 10px 14px 14px;
+    background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -8px 24px rgba(0,0,0,0.28);
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .btn-gold { background: var(--gold-grad); color: #14120c; }
-  .btn-green { background: var(--emerald); color: #fff; }
-  .btn-red { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239,68,68,0.4); }
-  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-  .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
-  input, select, textarea {
-    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
-    color: var(--text); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 12.5px; outline: none;
-  }
-  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-  .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
-
-  .pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); }
-  .pill-new { background: var(--gold-grad); color: #111; border: none; }
-  .pill-oos { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
-  .st-pending { color: var(--gold-soft); border-color: rgba(212,175,55,0.5); background: rgba(212,175,55,0.12); }
-  .st-packed { color: var(--blue); border-color: rgba(56,189,248,0.5); background: var(--blue-bg); }
+  .bottom-bar.show { display: flex; }
+  .cart-pad { padding: 14px; }
+  .summary-strip { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px; }
+  .cat-group-title { font-size: 12px; font-weight: 800; color: var(--gold-soft); margin: 14px 0 8px; }
+  .cart-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+  .cart-item-top { display: flex; align-items: center; gap: 12px; }
+  .cart-thumb { width: 58px; height: 58px; border-radius: 10px; background: var(--surface-2); overflow: hidden; flex-shrink: 0; display: grid; place-items: center; font-size: 20px; cursor: pointer; }
+  .cart-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .cart-info { flex: 1; min-width: 0; }
+  .rm-btn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--danger-bg); color: var(--danger); font-size: 18px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+  .note-mini { width: 100%; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 9px; padding: 7px 10px; font-size: 12px; font-family: inherit; outline: none; }
+  .status-pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); }
+  .st-pending { color: var(--gold-soft); border-color: rgba(212,175,55,0.5); }
+  .st-packed { color: #38bdf8; border-color: rgba(56,189,248,0.5); }
   .st-dispatched { color: var(--emerald); border-color: rgba(16,185,129,0.5); background: var(--emerald-bg); }
-
-  .grid-item { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: start; }
-  .thumb {
-    width: 74px; height: 74px; border-radius: 12px; background: var(--surface-2);
-    border: 1px solid var(--border); overflow: hidden; display: grid; place-items: center; font-size: 24px;
-  }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .photo-row { display: flex; gap: 5px; margin-bottom: 6px; align-items: center; }
-  .photo-row input { flex: 1; }
-  .upload-lbl {
-    display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px;
-    border-radius: 9px; background: var(--surface-2); border: 1px dashed var(--gold);
-    color: var(--gold-soft); font-size: 11px; font-weight: 700; cursor: pointer;
-  }
-
-  .modal-bg {
-    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.75);
-    display: none; align-items: center; justify-content: center; padding: 16px;
-  }
-  .modal-bg.open { display: flex; }
-  .modal-box {
-    width: 100%; max-width: 420px; background: var(--surface);
-    border: 1px solid var(--border); border-radius: 18px; padding: 18px;
-    box-shadow: var(--shadow); max-height: 88vh; overflow-y: auto;
-  }
-  .toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: #1f1f26; color: #fff; border: 1px solid var(--border);
-    padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700;
-    display: none; z-index: 80; box-shadow: var(--shadow);
-  }
-  .toast.show { display: block; }
-  @media print {
-    body * { visibility: hidden; }
-    #slip-print-area, #slip-print-area * { visibility: visible; }
-    #slip-print-area { position: fixed; inset: 0; background: #fff; color: #000; padding: 20px; }
-  }
+  .modal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.92); display: none; flex-direction: column; padding: 14px; }
+  .modal.open { display: flex; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; color: #fff; margin-bottom: 12px; }
+  .modal-stage { flex: 1; display: grid; place-items: center; position: relative; overflow: hidden; background: #141418; border-radius: 16px; border: 1px solid rgba(255,255,255,0.12); }
+  .modal-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.2s; }
+  .modal-stage img.zoomed { transform: scale(1.7); cursor: zoom-out; }
+  .nav-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(0,0,0,0.6); color: #fff; font-size: 20px; cursor: pointer; }
+  .nav-arrow.left { left: 10px; } .nav-arrow.right { right: 10px; }
+  .modal-foot { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .toast { position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%); background: #1f1f26; color: #fff; border: 1px solid var(--border); padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 600; display: none; align-items: center; gap: 10px; z-index: 90; box-shadow: var(--shadow); max-width: 92%; }
+  .toast.show { display: flex; }
+  .toast button { border: none; background: none; color: var(--gold-soft); font-weight: 800; cursor: pointer; font-family: inherit; }
+  .confirm-box { text-align: center; padding: 26px 18px; }
+  .check-circle { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 14px; background: var(--emerald-bg); border: 2px solid var(--emerald); color: var(--emerald); display: grid; place-items: center; font-size: 36px; font-weight: 800; }
+  .order-id-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); padding: 8px 14px; border-radius: 99px; font-family: 'Inter',sans-serif; font-weight: 800; font-size: 14px; color: var(--gold-soft); margin: 10px 0 18px; }
+  .offline-banner { display: none; background: var(--danger); color: #fff; text-align: center; font-size: 11px; font-weight: 700; padding: 6px; }
+  .offline-banner.show { display: block; }
+  .empty-box { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .top-btn { position: fixed; right: 14px; bottom: 82px; z-index: 42; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--gold-soft); font-size: 18px; font-weight: 800; display: none; cursor: pointer; box-shadow: var(--shadow); }
+  .top-btn.show { display: grid; place-items: center; }
 </style>
 </head>
 <body>
+<div class="app">
+  <div id="offlineBanner" class="offline-banner">इंटरनेट बंद है — कृपया नेटवर्क चालू करें</div>
 
-<!-- ADMIN LOCK SCREEN -->
-<div id="lock-view" class="lock-screen fade-in">
-  <div class="login-card" id="login-card">
-    <div class="lock-top-row">
-      <a href="index.html" class="back-link">← बिलिंग ऐप</a>
-      <span class="live-pill"><span class="dot" id="lock-net-dot"></span><span id="lock-net-txt">Live</span></span>
+  <!-- PAGE 1: SIGN UP -->
+  <section id="screen-signup" class="screen">
+    <button class="help-fab" onclick="openWhatsAppHelp()">? मदद</button>
+    <div class="auth-wrap">
+      <div class="brand" style="margin-bottom:18px;">
+        <div class="logo-badge"><img src="icon.png" alt="R" onerror="this.remove();this.parentNode.textContent='R';"></div>
+        <div>
+          <div class="brand-title">R Group</div>
+          <div class="brand-sub">सिर्फ़ दुकानदारों के लिए</div>
+        </div>
+      </div>
+      <div class="step-pill">✨ नया अकाउंट बनाएं • 1 मिनट में</div>
+      <div class="card">
+        <div class="field">
+          <label>📱 मोबाइल नंबर</label>
+          <div class="input-box" id="box-su-mobile">
+            <span class="prefix">+91</span>
+            <input id="su-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंक का नंबर" autocomplete="tel" />
+          </div>
+          <div class="err-msg" id="err-su-mobile">10 अंक का सही मोबाइल नंबर डालें</div>
+        </div>
+        <div class="field">
+          <label>🏪 नाम / दुकान का नाम</label>
+          <div class="input-box" id="box-su-name">
+            <input id="su-name" type="text" placeholder="जैसे: शर्मा जनरल स्टोर" />
+          </div>
+          <div class="err-msg" id="err-su-name">कम से कम 2 अक्षर का नाम लिखें</div>
+        </div>
+        <div class="field">
+          <label>🔒 4-अंक का PIN बनाएं</label>
+          <div class="input-box" id="box-su-pin">
+            <input id="su-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+            <button type="button" class="eye-btn" onclick="toggleEye('su-pin', this)">👁</button>
+          </div>
+          <div class="err-msg" id="err-su-pin">सही 4 अंक का PIN डालें</div>
+          <div class="warn-msg" id="warn-su-pin">कमज़ोर PIN है — थोड़ा अलग नंबर चुनें</div>
+        </div>
+        <div class="field">
+          <label>🔁 PIN दोबारा डालें</label>
+          <div class="input-box" id="box-su-pin2">
+            <input id="su-pin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+            <button type="button" class="eye-btn" onclick="toggleEye('su-pin2', this)">👁</button>
+          </div>
+          <div class="err-msg" id="err-su-pin2">दोनों PIN एक जैसे होने चाहिए</div>
+        </div>
+        <button id="btn-signup" class="btn-primary" onclick="handleSignup()">अकाउंट बनाएं →</button>
+        <div style="text-align:center; margin-top:14px;">
+          <button class="link-btn" onclick="goScreen('pin')">पहले से अकाउंट है? PIN से लॉगिन करें</button>
+        </div>
+      </div>
+      <div class="trust-row"><span>✓ सिर्फ़ होलसेल</span><span>✓ सुरक्षित लॉगिन</span><span>✓ सीधा ऑर्डर</span></div>
+      <p style="text-align:center; font-size:11px; color:var(--muted); margin-top:12px;">आपका नंबर सिर्फ़ ऑर्डर के लिए सुरक्षित है।</p>
     </div>
-    <div class="logo-lg"><img src="icon.png" alt="R" onerror="this.remove();this.parentNode.textContent='R';"></div>
-    <div style="font-size:19px; font-weight:800;">R Group Admin</div>
-    <div style="font-size:11.5px; color:var(--muted); margin-top:2px;" id="lock-clock">--:--</div>
-    <div id="lock-teaser" class="teaser-badge hidden"></div>
+  </section>
 
-    <div class="pin-dots" id="pin-dots">
-      <div class="pin-dot"></div><div class="pin-dot"></div>
-      <div class="pin-dot"></div><div class="pin-dot"></div>
-    </div>
-    <div class="pin-preview" id="pin-preview"></div>
-    <div class="lock-err" id="lock-err"></div>
-
-    <div class="numpad">
-      <button class="key-btn" onclick="pressPin('1')">1</button>
-      <button class="key-btn" onclick="pressPin('2')">2</button>
-      <button class="key-btn" onclick="pressPin('3')">3</button>
-      <button class="key-btn" onclick="pressPin('4')">4</button>
-      <button class="key-btn" onclick="pressPin('5')">5</button>
-      <button class="key-btn" onclick="pressPin('6')">6</button>
-      <button class="key-btn" onclick="pressPin('7')">7</button>
-      <button class="key-btn" onclick="pressPin('8')">8</button>
-      <button class="key-btn" onclick="pressPin('9')">9</button>
-      <button class="key-btn fn" onclick="clearPin()">C</button>
-      <button class="key-btn" onclick="pressPin('0')">0</button>
-      <button class="key-btn fn" onclick="backPin()">⌫</button>
-    </div>
-
-    <div class="remember-row">
-      <label><input type="checkbox" id="remember-chk" style="width:auto;" /> 24 घंटे याद रखें</label>
-      <button class="btn btn-dark btn-sm" onclick="toggleShowPin()" id="eye-btn">👁 दिखाएं</button>
-    </div>
-    <div class="version-foot">R Group Admin v2.0 • Secure Portal</div>
-  </div>
-</div>
-
-<!-- MAIN PORTAL -->
-<div id="admin-view" class="app hidden fade-in">
-  <div class="topbar">
-    <div class="brand">
-      <div class="logo-sm"><img src="icon.png" alt="R" onerror="this.remove();this.parentNode.textContent='R';"></div>
-      <div>
-        <div style="font-size:15px;">Admin Portal</div>
-        <div class="status" id="fb-status">● Firebase Live</div>
+  <!-- PAGE 2: PIN LOGIN -->
+  <section id="screen-pin" class="screen">
+    <div class="pin-wrap">
+      <div class="brand" style="justify-content:center; margin-bottom:22px;">
+        <div class="logo-badge"><img src="icon.png" alt="R" onerror="this.remove();this.parentNode.textContent='R';"></div>
+        <div style="text-align:left;"><div class="brand-title">R Group</div><div class="brand-sub">लॉक स्क्रीन</div></div>
+      </div>
+      <div class="avatar" id="pin-avatar">R</div>
+      <div style="font-size:16px; font-weight:800;" id="pin-greeting">स्वागत है</div>
+      <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="pin-masked-mobile">+91 ••••••••••</div>
+      <div class="pin-dots" id="pin-dots"><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div></div>
+      <div class="pin-text-preview" id="pin-preview"></div>
+      <div style="font-size:12px; min-height:18px; color:var(--danger); font-weight:600;" id="pin-status"></div>
+      <div class="keypad">
+        <button class="key-btn" onclick="pressPin('1')">1</button><button class="key-btn" onclick="pressPin('2')">2</button><button class="key-btn" onclick="pressPin('3')">3</button>
+        <button class="key-btn" onclick="pressPin('4')">4</button><button class="key-btn" onclick="pressPin('5')">5</button><button class="key-btn" onclick="pressPin('6')">6</button>
+        <button class="key-btn" onclick="pressPin('7')">7</button><button class="key-btn" onclick="pressPin('8')">8</button><button class="key-btn" onclick="pressPin('9')">9</button>
+        <button class="key-btn ghost" onclick="togglePinShow()" id="btn-show-pin">👁 दिखाएं</button><button class="key-btn" onclick="pressPin('0')">0</button><button class="key-btn" id="btn-bs" onclick="backspacePin()">⌫</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+        <button class="link-btn" onclick="forgotPinWhatsApp()">PIN भूल गए? WhatsApp पर मदद लें</button>
+        <div style="display:flex; gap:16px; font-size:12px;">
+          <button class="link-btn" style="color:var(--muted);" onclick="switchAccount()">दूसरा नंबर</button>
+          <button class="link-btn" style="color:var(--muted);" onclick="goScreen('signup')">नया अकाउंट बनाएं</button>
+        </div>
       </div>
     </div>
-    <div class="top-actions">
-      <a href="index.html" class="btn btn-dark btn-sm" style="text-decoration:none;">← बिलिंग</a>
-      <button class="btn btn-dark btn-sm" onclick="openSettings()" title="सेटिंग्स">⚙️</button>
-      <button class="btn btn-dark btn-sm" onclick="lockPortal()">🔒</button>
-    </div>
-  </div>
+  </section>
 
-  <!-- KPI STRIP -->
-  <div class="kpi-strip">
-    <div class="kpi k-gold"><strong id="kpi-pending">0</strong><span>Pending</span></div>
-    <div class="kpi k-blue"><strong id="kpi-packed">0</strong><span>Packed</span></div>
-    <div class="kpi k-green"><strong id="kpi-dispatched">0</strong><span>Dispatched</span></div>
-    <div class="kpi"><strong id="kpi-users">0</strong><span>दुकानदार</span></div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('orders', this)">📦 ऑर्डर्स (<span id="ord-count">0</span>)</button>
-    <button class="tab" onclick="switchTab('products', this)">🖼️ कैटलॉग (<span id="prod-count">60</span>)</button>
-    <button class="tab" onclick="switchTab('users', this)">👥 दुकानदार (<span id="usr-count">0</span>)</button>
-  </div>
-
-  <!-- ORDERS TAB -->
-  <div id="tab-orders" class="pad">
-    <div class="toolbar">
-      <input id="ord-search" class="search-inp" placeholder="🔍 Order ID, नाम या नंबर खोजें..." oninput="renderOrders()" />
-      <button class="btn btn-red btn-sm" onclick="clearDispatched()">Dispatched साफ करें</button>
-    </div>
-    <div class="chips" id="ord-chips">
-      <button class="chip active" onclick="setOrdFilter('All', this)">सभी</button>
-      <button class="chip" onclick="setOrdFilter('Pending', this)">Pending</button>
-      <button class="chip" onclick="setOrdFilter('Packed', this)">Packed</button>
-      <button class="chip" onclick="setOrdFilter('Dispatched', this)">Dispatched</button>
-    </div>
-    <div id="orders-list" style="color:var(--muted);">ऑर्डर्स लोड हो रहे हैं...</div>
-  </div>
-
-  <!-- PRODUCTS TAB -->
-  <div id="tab-products" class="pad hidden">
-    <div class="toolbar">
-      <input id="prod-search" class="search-inp" placeholder="🔍 कोड या नाम खोजें (जैसे AJ-05)..." oninput="renderProducts()" />
-      <button class="btn btn-gold btn-sm" onclick="addNewProduct()">+ नया आइटम</button>
-    </div>
-    <div class="chips">
-      <button class="chip active" data-pcat="AJ" onclick="setProdCat('AJ', this)">ज्वेलरी (AJ)</button>
-      <button class="chip" data-pcat="CS" onclick="setProdCat('CS', this)">कॉस्मेटिक (CS)</button>
-      <button class="chip" data-pcat="HA" onclick="setProdCat('HA', this)">हेयर (HA)</button>
-      <button class="chip" onclick="setStockFilter('ALL', this)">सभी स्टॉक</button>
-      <button class="chip" onclick="setStockFilter('OOS', this)">स्टॉक खत्म</button>
-      <button class="chip" onclick="setStockFilter('NEW', this)">NEW</button>
-    </div>
-    <div id="products-list"></div>
-  </div>
-
-  <!-- USERS TAB -->
-  <div id="tab-users" class="pad hidden">
-    <div class="toolbar">
-      <input id="usr-search" class="search-inp" placeholder="🔍 दुकानदार का नाम या नंबर..." oninput="renderUsers()" />
-    </div>
-    <div id="users-list" style="color:var(--muted);">दुकानदार लोड हो रहे हैं...</div>
-  </div>
-</div>
-
-<!-- SETTINGS MODAL -->
-<div id="settings-modal" class="modal-bg">
-  <div class="modal-box">
-    <div class="row" style="justify-content:space-between; margin-bottom:14px;">
-      <strong style="font-size:16px;">⚙️ Admin सेटिंग्स</strong>
-      <button class="btn btn-dark btn-sm" onclick="closeModal('settings-modal')">✕</button>
-    </div>
-    <div style="margin-bottom:14px;">
-      <label style="font-size:12px; color:var(--muted); display:block; margin-bottom:6px;">नया 4-अंक का Admin PIN बदलें</label>
-      <div class="row">
-        <input id="new-admin-pin" type="password" inputmode="numeric" maxlength="4" placeholder="नया 4-अंक PIN" style="flex:1;" />
-        <button class="btn btn-gold" onclick="saveNewAdminPin()">सेव करें</button>
+  <!-- PAGE 3: SHOP -->
+  <section id="screen-shop" class="screen">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-badge"><img src="icon.png" alt="R" onerror="this.remove();this.parentNode.textContent='R';"></div>
+        <div>
+          <div class="brand-title">R Group</div>
+          <div class="brand-sub" id="shop-user-name">● लाइव कैटलॉग</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:7px;">
+        <button class="icon-btn" onclick="goScreen('orders')" aria-label="Orders" title="मेरे ऑर्डर">📦</button>
+        <button class="icon-btn" onclick="goScreen('cart')" aria-label="Cart">🛒 <span class="cart-badge" id="hdr-cart-count">0</span></button>
+        <button class="icon-btn" onclick="lockApp()" title="Lock">🔒</button>
       </div>
     </div>
-    <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
-      <button class="btn btn-dark" onclick="exportBackup()">⬇️ Backup डाउनलोड करें (JSON)</button>
-      <button class="btn btn-red" onclick="clearRememberSession()">सेशन याद रखना बंद करें</button>
+    <div class="tabs" id="cat-tabs">
+      <button class="tab-pill active" onclick="setCategory('AJ', this)">आर्टिफिशियल ज्वेलरी (20)</button>
+      <button class="tab-pill" onclick="setCategory('CS', this)">कॉस्मेटिक (20)</button>
+      <button class="tab-pill" onclick="setCategory('HA', this)">हेयर एक्सेसरीज़ (20)</button>
     </div>
-  </div>
+    <div class="search-row">
+      <div class="search-box"><span>🔍</span><input id="shop-search" type="text" placeholder="कोड खोजें (जैसे AJ-05)" oninput="renderShop()" /></div>
+      <button id="filter-added" class="chip-toggle" onclick="toggleAddedFilter()">सिर्फ़ जोड़े हुए</button>
+    </div>
+    <div class="grid" id="shop-grid"></div>
+    <button id="back-to-top" class="top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+    <div id="shop-bottom-bar" class="bottom-bar">
+      <div><div style="font-size:13px; font-weight:800;" id="bar-cart-text">0 आइटम कार्ट में</div><div style="font-size:11px; color:var(--muted);">आगे बढ़कर पता डालें</div></div>
+      <button class="btn-primary" style="width:auto; padding:11px 18px;" onclick="goScreen('cart')">कार्ट देखें →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 4: CART -->
+  <section id="screen-cart" class="screen">
+    <div class="topbar">
+      <div style="font-weight:800; font-size:15px;">आपका कार्ट</div>
+      <button class="icon-btn" style="color:var(--danger);" onclick="confirmClearCart()">सब हटाएं</button>
+    </div>
+    <div class="cart-pad" id="cart-content"></div>
+    <div id="cart-bottom-bar" class="bottom-bar">
+      <div><div style="font-size:13px; font-weight:800;" id="cart-bar-count">कुल 0 आइटम</div><div style="font-size:11px; color:var(--muted);">डिलीवरी पता अगला कदम</div></div>
+      <button id="btn-to-checkout" class="btn-emerald" style="width:auto; padding:11px 18px;" onclick="goScreen('checkout')">आगे बढ़ें →</button>
+    </div>
+  </section>
+
+  <!-- PAGE 5: CHECKOUT -->
+  <section id="screen-checkout" class="screen">
+    <div class="topbar">
+      <div style="font-weight:800; font-size:15px;">डिलीवरी पता</div>
+      <div style="font-size:11px; color:var(--gold-soft); font-weight:700;">कार्ट ✓ • पता</div>
+    </div>
+    <div class="cart-pad" id="checkout-form-wrap">
+      <div class="card" style="margin-bottom:14px; padding:12px 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:13px; font-weight:800;" id="co-summary-text">कुल 0 आइटम</div>
+          <button class="link-btn" onclick="toggleCoList()" id="co-toggle-btn">देखें</button>
+        </div>
+        <div id="co-items-list" style="display:none; margin-top:10px; font-size:12px; color:var(--muted); line-height:1.6;"></div>
+      </div>
+      <div class="card">
+        <div class="field"><label>📱 मोबाइल नंबर *</label><div class="input-box" id="box-co-mobile"><span class="prefix">+91</span><input id="co-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंक का नंबर" /></div><div class="err-msg" id="err-co-mobile">10 अंक का सही मोबाइल नंबर डालें</div></div>
+        <div class="field"><label>📞 दूसरा नंबर (वैकल्पिक)</label><div class="input-box"><span class="prefix">+91</span><input id="co-alt" type="tel" inputmode="numeric" maxlength="10" placeholder="वैकल्पिक नंबर" /></div></div>
+        <div class="field"><label>🏪 नाम / दुकान का नाम *</label><div class="input-box" id="box-co-name"><input id="co-name" type="text" placeholder="दुकान या आपका नाम" /></div><div class="err-msg" id="err-co-name">नाम लिखना ज़रूरी है</div></div>
+        <div class="field"><label>📍 पूरा पता *</label><div class="input-box" id="box-co-addr"><textarea id="co-addr" placeholder="मकान/दुकान नं, गली, मोहल्ला, शहर"></textarea></div><div class="err-msg" id="err-co-addr">कम से कम 10 अक्षर का पूरा पता लिखें</div></div>
+        <div class="field"><label>🏙️ लैंडमार्क / बाज़ार (वैकल्पिक)</label><div class="input-box"><input id="co-landmark" type="text" placeholder="जैसे: चौक के पास" /></div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="field"><label>पिनकोड (वैकल्पिक)</label><div class="input-box" id="box-co-pin"><input id="co-pincode" type="tel" inputmode="numeric" maxlength="6" placeholder="221001" /></div><div class="err-msg" id="err-co-pin">6 अंक डालें</div></div>
+          <div class="field"><label>🚚 ट्रांसपोर्ट (वैकल्पिक)</label><div class="input-box"><input id="co-transport" type="text" placeholder="नाम" /></div></div>
+        </div>
+        <button id="btn-place-order" class="btn-emerald" onclick="placeOrder()">✅ ऑर्डर पक्का करें</button>
+      </div>
+    </div>
+    <div id="checkout-confirm-wrap" class="confirm-box" style="display:none;">
+      <div class="check-circle">✓</div>
+      <div style="font-size:20px; font-weight:800;">ऑर्डर मिल गया है!</div>
+      <div style="font-size:13px; color:var(--muted); margin-top:4px;">आप 'मेरे ऑर्डर' में लाइव स्टेटस देख सकते हैं।</div>
+      <div class="order-id-pill"><span id="confirm-order-id">RG-ORD-2026-0000</span><button class="link-btn" onclick="copyOrderId()">📋 कॉपी</button></div>
+      <div style="display:flex; flex-direction:column; gap:10px; max-width:340px; margin:0 auto;">
+        <button class="btn-emerald" onclick="sendOrderWhatsApp()">💬 WhatsApp पर भेजें</button>
+        <button class="btn-outline" onclick="goScreen('orders')">📦 ऑर्डर स्टेटस देखें</button>
+        <button class="btn-primary" onclick="goScreen('shop')">नया ऑर्डर करें (शॉप)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: MY ORDERS -->
+  <section id="screen-orders" class="screen">
+    <div class="topbar">
+      <div style="font-weight:800; font-size:15px;">📦 मेरे ऑर्डर</div>
+      <div style="font-size:11px; color:var(--emerald); font-weight:700;">● लाइव अपडेट</div>
+    </div>
+    <div class="cart-pad" id="orders-list-wrap">
+      <div class="empty-box">ऑर्डर लोड हो रहे हैं...</div>
+    </div>
+  </section>
 </div>
 
-<!-- PACKING SLIP MODAL -->
-<div id="slip-modal" class="modal-bg">
-  <div class="modal-box">
-    <div id="slip-print-area"></div>
-    <div class="row" style="margin-top:12px; justify-content:flex-end;">
-      <button class="btn btn-gold" onclick="window.print()">🖨️ प्रिंट करें</button>
-      <button class="btn btn-dark" onclick="closeModal('slip-modal')">बंद करें</button>
-    </div>
+<!-- GALLERY MODAL -->
+<div id="gallery-modal" class="modal">
+  <div class="modal-head">
+    <div><div id="gm-code" style="font-family:'Inter',sans-serif; font-weight:800; font-size:16px;">AJ-01</div><div id="gm-cat" style="font-size:11px; color:#c8c2b4;">आर्टिफिशियल ज्वेलरी • फ़ोटो 1/3</div></div>
+    <button class="icon-btn" style="background:#26262e; color:#fff; border-color:#444;" onclick="closeGallery()">✕</button>
   </div>
+  <div class="modal-stage" id="gm-stage">
+    <button class="nav-arrow left" onclick="stepPhoto(-1)">‹</button>
+    <div id="gm-content" style="text-align:center; color:#ccc; width:100%; height:100%; display:grid; place-items:center;"></div>
+    <button class="nav-arrow right" onclick="stepPhoto(1)">›</button>
+  </div>
+  <div class="modal-foot"><button id="gm-add-btn" class="btn-primary" onclick="toggleCartFromModal()">+ Add to Cart</button></div>
 </div>
 
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast"><span id="toast-text"></span><button id="toast-action" style="display:none;"></button></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
-  getFirestore, collection, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot
+  getFirestore, collection, doc, setDoc, getDoc, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const WHATSAPP_NUMBER = "917654759543";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCf6Z19JOZbRgClrrTZtFtjDYK0Wp2dAmk",
@@ -369,528 +436,429 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-let adminPin = "1122";
-let pinBuf = "";
-let showPin = false;
-let pinAttempts = 5;
-let lockUntil = 0;
-let idleTimer = null;
+const CATS = {
+  AJ: { name: "आर्टिफिशियल ज्वेलरी", icon: "💎" },
+  CS: { name: "कॉस्मेटिक", icon: "💄" },
+  HA: { name: "हेयर एक्सेसरीज़", icon: "🎀" }
+};
 
-let prodCat = "AJ";
-let stockFilter = "ALL";
-let ordFilter = "All";
-let productsMap = {};
-let ordersList = [];
-let usersList = [];
-let firstOrdersLoad = true;
-
-const $ = id => document.getElementById(id);
-const vibrate = (ms=20) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} };
-
-function toast(msg) {
-  const t = $("toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(window._tt);
-  window._tt = setTimeout(() => t.classList.remove("show"), 2600);
-}
-
-function updateClock() {
-  const d = new Date();
-  $("lock-clock").textContent = d.toLocaleString("hi-IN", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
-}
-updateClock(); setInterval(updateClock, 30000);
-
-function updateNet() {
-  const ok = navigator.onLine;
-  $("lock-net-dot").classList.toggle("off", !ok);
-  $("lock-net-txt").textContent = ok ? "Live" : "Offline";
-  $("fb-status").textContent = ok ? "● Firebase Live" : "● Offline";
-  $("fb-status").style.color = ok ? "var(--emerald)" : "var(--danger)";
-}
-window.addEventListener("online", updateNet);
-window.addEventListener("offline", updateNet);
-updateNet();
-
-// Load custom Admin PIN from Firestore if set
-getDoc(doc(db, "admin_config", "security")).then(snap => {
-  if (snap.exists() && snap.data().pin) adminPin = String(snap.data().pin);
-}).catch(() => {});
-
-// Auto-teaser count on lock screen
-onSnapshot(collection(db, "shop_orders"), snap => {
-  let pending = 0;
-  snap.forEach(d => { if ((d.data().status || "Pending") === "Pending") pending++; });
-  const tb = $("lock-teaser");
-  if (pending > 0) {
-    tb.textContent = `📦 ${pending} नया ऑर्डर इंतज़ार में है`;
-    tb.classList.remove("hidden");
-  } else {
-    tb.classList.add("hidden");
+const PRODUCTS = [];
+["AJ","CS","HA"].forEach(cat => {
+  for (let i = 1; i <= 20; i++) {
+    PRODUCTS.push({ code: `${cat}-${String(i).padStart(2,"0")}`, cat, photos: [], isNew: i <= 2, inStock: true });
   }
-}, () => {});
-
-// Check 24h Remember Me session
-const savedSess = Number(localStorage.getItem("rg_admin_sess") || 0);
-if (savedSess && Date.now() < savedSess) {
-  unlockSuccess(true);
-}
-
-// === LOCK SCREEN NUMPAD ===
-function renderPinDots(cls="") {
-  document.querySelectorAll("#pin-dots .pin-dot").forEach((d,i) => {
-    d.className = "pin-dot";
-    if (i < pinBuf.length) d.classList.add("filled");
-    if (cls) d.classList.add(cls);
-  });
-  $("pin-preview").textContent = showPin ? pinBuf : "";
-}
-window.pressPin = (d) => {
-  if (Date.now() < lockUntil || pinBuf.length >= 4) return;
-  vibrate(14); pinBuf += d; renderPinDots();
-  if (pinBuf.length === 4) setTimeout(checkAdminPin, 120);
-};
-window.backPin = () => { pinBuf = pinBuf.slice(0,-1); renderPinDots(); };
-window.clearPin = () => { pinBuf = ""; $("lock-err").textContent = ""; renderPinDots(); };
-window.toggleShowPin = () => {
-  showPin = !showPin;
-  $("eye-btn").textContent = showPin ? "🙈 छुपाएं" : "👁 दिखाएं";
-  renderPinDots();
-};
-window.addEventListener("keydown", e => {
-  if ($("lock-view").classList.contains("hidden")) return;
-  if (/^\d$/.test(e.key)) window.pressPin(e.key);
-  if (e.key === "Backspace") window.backPin();
-  if (e.key === "Escape") window.clearPin();
 });
 
-function checkAdminPin() {
-  if (pinBuf === adminPin) {
-    renderPinDots("ok"); vibrate(35);
-    if ($("remember-chk").checked) {
-      localStorage.setItem("rg_admin_sess", String(Date.now() + 24 * 3600 * 1000));
+let state = {
+  user: JSON.parse(localStorage.getItem("rg_user") || "null"),
+  cart: JSON.parse(localStorage.getItem("rg_cart") || "{}"),
+  orderNote: localStorage.getItem("rg_order_note") || "",
+  savedAddr: JSON.parse(localStorage.getItem("rg_addr") || "null"),
+  myOrderIds: JSON.parse(localStorage.getItem("rg_my_orders") || "[]"),
+  cat: "AJ", onlyAdded: false, pinBuffer: "", showPin: false,
+  pinAttempts: 5, lockUntil: 0, lastOrder: null, modalCode: null, modalIdx: 0,
+  allOrders: []
+};
+
+const $ = id => document.getElementById(id);
+const vibrate = (ms = 20) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} };
+
+// === LIVE PRODUCTS SYNC + AUTO-CLEAN OUT OF STOCK FROM CART ===
+onSnapshot(collection(db, "shop_products"), snap => {
+  let removedFromCart = 0;
+  snap.forEach(d => {
+    const data = d.data();
+    let p = PRODUCTS.find(x => x.code === d.id);
+    if (!p) {
+      p = { code: d.id, cat: data.cat || d.id.slice(0,2), photos: [], isNew: false, inStock: true };
+      PRODUCTS.push(p);
     }
-    setTimeout(() => unlockSuccess(false), 180);
+    p.photos = Array.isArray(data.photos) ? data.photos : [];
+    if (typeof data.isNew === "boolean") p.isNew = data.isNew;
+    if (typeof data.inStock === "boolean") p.inStock = data.inStock;
+
+    // अगर आइटम आउट ऑफ स्टॉक हो गया और कार्ट में है, तो तुरंत हटा दें
+    if (p.inStock === false && state.cart[p.code]) {
+      delete state.cart[p.code];
+      removedFromCart++;
+    }
+  });
+
+  if (removedFromCart > 0) {
+    saveCart();
+    showToast(`${removedFromCart} आइटम आउट ऑफ स्टॉक होने से कार्ट से हट गया`);
+  }
+
+  if ($("screen-shop").classList.contains("active")) renderShop();
+  if ($("screen-cart").classList.contains("active")) renderCart();
+  if ($("gallery-modal").classList.contains("open")) renderGallery();
+});
+
+// === LIVE ORDERS SYNC ===
+onSnapshot(collection(db, "shop_orders"), snap => {
+  const list = [];
+  snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+  state.allOrders = list;
+  if ($("screen-orders").classList.contains("active")) renderMyOrders();
+});
+
+function updateOnline() { $("offlineBanner").classList.toggle("show", !navigator.onLine); }
+window.addEventListener("online", updateOnline);
+window.addEventListener("offline", updateOnline);
+updateOnline();
+
+window.addEventListener("scroll", () => {
+  $("back-to-top").classList.toggle("show", $("screen-shop").classList.contains("active") && window.scrollY > 360);
+});
+
+let toastTimer;
+function showToast(msg, actionLabel, actionFn) {
+  $("toast-text").textContent = msg;
+  const btn = $("toast-action");
+  if (actionLabel && actionFn) {
+    btn.style.display = "inline-block"; btn.textContent = actionLabel;
+    btn.onclick = () => { actionFn(); $("toast").classList.remove("show"); };
+  } else { btn.style.display = "none"; }
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3600);
+}
+
+// === HARDWARE BACK BUTTON & HISTORY NAVIGATION ===
+window.goScreen = (name, fromBack = false) => {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $("screen-" + name).classList.add("active");
+  $("shop-bottom-bar").classList.toggle("show", name === "shop" && Object.keys(state.cart).length > 0);
+  $("cart-bottom-bar").classList.toggle("show", name === "cart" && Object.keys(state.cart).length > 0);
+  if (name === "pin") setupPinScreen();
+  if (name === "shop") { $("shop-user-name").textContent = state.user ? state.user.name : "● लाइव कैटलॉग"; renderShop(); updateCartUI(); }
+  if (name === "cart") renderCart();
+  if (name === "checkout") setupCheckout();
+  if (name === "orders") renderMyOrders();
+  if (!fromBack) history.pushState({ screen: name }, "", "#" + name);
+  window.scrollTo({ top: 0, behavior: "instant" });
+};
+
+window.addEventListener("popstate", (e) => {
+  if ($("gallery-modal").classList.contains("open")) {
+    $("gallery-modal").classList.remove("open");
+    return;
+  }
+  const target = (e.state && e.state.screen) || (location.hash.replace("#","")) || (state.user ? "pin" : "signup");
+  if (["signup","pin","shop","cart","checkout","orders"].includes(target)) {
+    window.goScreen(target, true);
   } else {
-    pinAttempts--;
-    renderPinDots("err");
-    $("login-card").classList.add("shake");
-    vibrate([40,40,40]);
-    setTimeout(() => $("login-card").classList.remove("shake"), 380);
-    if (pinAttempts <= 0) {
-      lockUntil = Date.now() + 30000; pinAttempts = 5;
-      $("lock-err").textContent = "5 गलत प्रयास — 30 सेकंड रुकें";
-    } else {
-      $("lock-err").textContent = `गलत PIN — ${pinAttempts} मौके बाकी`;
-    }
-    setTimeout(() => { pinBuf = ""; renderPinDots(); }, 280);
+    window.goScreen(state.user ? "shop" : "signup", true);
+  }
+});
+
+window.toggleEye = (id, btn) => {
+  const inp = $(id); const show = inp.type === "password";
+  inp.type = show ? "text" : "password"; btn.textContent = show ? "🙈" : "👁";
+};
+
+$("su-mobile").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,10); if (e.target.value.length === 10) $("su-name").focus(); });
+$("su-pin").addEventListener("input", e => {
+  e.target.value = e.target.value.replace(/\D/g,"").slice(0,4);
+  const weak = ["0000","1111","1234","2222","1212"].includes(e.target.value);
+  $("warn-su-pin").classList.toggle("show", e.target.value.length === 4 && weak);
+});
+$("su-pin2").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,4); });
+
+function setErr(boxId, errId, on) { $(boxId).classList.toggle("error", on); $(errId).classList.toggle("show", on); }
+
+window.handleSignup = async () => {
+  const mobile = $("su-mobile").value.trim();
+  const name = $("su-name").value.trim();
+  const pin = $("su-pin").value.trim();
+  const pin2 = $("su-pin2").value.trim();
+
+  let ok = true;
+  setErr("box-su-mobile","err-su-mobile", mobile.length !== 10); if (mobile.length !== 10) ok = false;
+  setErr("box-su-name","err-su-name", name.length < 2); if (name.length < 2) ok = false;
+  setErr("box-su-pin","err-su-pin", pin.length !== 4); if (pin.length !== 4) ok = false;
+  setErr("box-su-pin2","err-su-pin2", pin !== pin2); if (pin !== pin2) ok = false;
+  if (!ok) { vibrate([30,40,30]); return; }
+
+  const btn = $("btn-signup"); btn.disabled = true; btn.textContent = "सेव हो रहा है...";
+  try {
+    await setDoc(doc(db, "shop_users", mobile), { mobile, name, pin, blocked: false, createdAt: Date.now() }, { merge: true });
+  } catch (e) { console.warn("User save offline:", e); }
+  state.user = { mobile, name, pin };
+  localStorage.setItem("rg_user", JSON.stringify(state.user));
+  btn.disabled = false; btn.textContent = "अकाउंट बनाएं →";
+  vibrate(30); showToast(`स्वागत है, ${name}!`); goScreen("shop");
+};
+
+function setupPinScreen() {
+  state.pinBuffer = ""; $("pin-status").textContent = ""; renderPinDots();
+  if (state.user) {
+    $("pin-greeting").textContent = "स्वागत है, " + state.user.name;
+    $("pin-avatar").textContent = state.user.name[0].toUpperCase();
+    $("pin-masked-mobile").textContent = `+91 ${state.user.mobile.slice(0,2)}••••${state.user.mobile.slice(-2)}`;
+  } else {
+    $("pin-greeting").textContent = "R Group में लॉगिन करें";
+    $("pin-avatar").textContent = "R";
+    $("pin-masked-mobile").textContent = "डेमो PIN: 1234";
+  }
+}
+function renderPinDots(cls = "") {
+  document.querySelectorAll("#pin-dots .pin-dot").forEach((d,i) => {
+    d.className = "pin-dot"; if (i < state.pinBuffer.length) d.classList.add("filled"); if (cls) d.classList.add(cls);
+  });
+  $("pin-preview").textContent = state.showPin ? state.pinBuffer : "";
+}
+window.togglePinShow = () => { state.showPin = !state.showPin; $("btn-show-pin").textContent = state.showPin ? "🙈 छुपाएं" : "👁 दिखाएं"; renderPinDots(); };
+window.pressPin = (d) => { if (Date.now() < state.lockUntil || state.pinBuffer.length >= 4) return; vibrate(14); state.pinBuffer += d; renderPinDots(); if (state.pinBuffer.length === 4) setTimeout(verifyPin, 140); };
+window.backspacePin = () => { state.pinBuffer = state.pinBuffer.slice(0,-1); renderPinDots(); };
+window.addEventListener("keydown", e => { if (!$("screen-pin").classList.contains("active")) return; if (/^\d$/.test(e.key)) window.pressPin(e.key); if (e.key === "Backspace") window.backspacePin(); });
+
+async function verifyPin() {
+  let expected = state.user ? state.user.pin : "1234";
+  if (state.user && navigator.onLine) {
+    try {
+      const snap = await getDoc(doc(db, "shop_users", state.user.mobile));
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.blocked) { $("pin-status").textContent = "अकाउंट बंद है — संपर्क करें"; state.pinBuffer = ""; renderPinDots(); return; }
+        if (d.pin) { expected = d.pin; state.user.pin = d.pin; localStorage.setItem("rg_user", JSON.stringify(state.user)); }
+      }
+    } catch {}
+  }
+  if (state.pinBuffer === expected) { renderPinDots("ok"); vibrate(35); setTimeout(() => goScreen("shop"), 220); }
+  else {
+    state.pinAttempts--; renderPinDots("err"); $("pin-dots").classList.add("shake"); vibrate([40,40,40]);
+    setTimeout(() => $("pin-dots").classList.remove("shake"), 380);
+    if (state.pinAttempts <= 0) { state.lockUntil = Date.now() + 30000; state.pinAttempts = 5; $("pin-status").textContent = "5 गलत प्रयास — 30 सेकंड इंतज़ार करें"; }
+    else { $("pin-status").textContent = `गलत PIN — ${state.pinAttempts} मौके बाकी`; }
+    setTimeout(() => { state.pinBuffer = ""; renderPinDots(); }, 320);
   }
 }
 
-function unlockSuccess() {
-  $("lock-view").classList.add("hidden");
-  $("admin-view").classList.remove("hidden");
-  startListeners();
-  resetIdleTimer();
-}
+window.lockApp = () => goScreen("pin");
+window.switchAccount = () => { localStorage.removeItem("rg_user"); state.user = null; goScreen("signup"); };
+window.openWhatsAppHelp = () => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("नमस्ते, मुझे R Group ऐप में मदद चाहिए।")}`, "_blank");
+window.forgotPinWhatsApp = () => window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`नमस्ते, मेरा R Group PIN भूल गया है। नंबर: ${state.user ? "+91"+state.user.mobile : ""}`)}`, "_blank");
 
-window.lockPortal = () => {
-  localStorage.removeItem("rg_admin_sess");
-  location.reload();
-};
+window.setCategory = (cat, el) => { state.cat = cat; document.querySelectorAll(".tab-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderShop(); };
+window.toggleAddedFilter = () => { state.onlyAdded = !state.onlyAdded; $("filter-added").classList.toggle("active", state.onlyAdded); renderShop(); };
 
-function resetIdleTimer() {
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => {
-    if (!$("admin-view").classList.contains("hidden")) {
-      toast("10 मिनट निष्क्रिय — लॉक हो रहा है");
-      setTimeout(window.lockPortal, 1200);
-    }
-  }, 10 * 60 * 1000);
-}
-["click","touchstart","keydown"].forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
-
-// === TABS & FILTERS ===
-window.switchTab = (name, btn) => {
-  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  ["orders","products","users"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
-};
-window.setOrdFilter = (st, btn) => {
-  ordFilter = st;
-  document.querySelectorAll("#ord-chips .chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderOrders();
-};
-window.setProdCat = (cat, btn) => {
-  prodCat = cat;
-  document.querySelectorAll("[data-pcat]").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderProducts();
-};
-window.setStockFilter = (f, btn) => {
-  stockFilter = f;
-  btn.parentElement.querySelectorAll(".chip:not([data-pcat])").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderProducts();
-};
-window.openSettings = () => $("settings-modal").classList.add("open");
-window.closeModal = (id) => $(id).classList.remove("open");
-
-// === LIVE LISTENERS ===
-function startListeners() {
-  onSnapshot(collection(db, "shop_products"), snap => {
-    productsMap = {};
-    snap.forEach(d => productsMap[d.id] = d.data());
-    renderProducts();
-  });
-
-  onSnapshot(collection(db, "shop_orders"), snap => {
-    const prevCount = ordersList.length;
-    ordersList = [];
-    snap.forEach(d => ordersList.push({ id: d.id, ...d.data() }));
-    ordersList.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
-    $("ord-count").textContent = ordersList.length;
-    updateKPIs();
-    renderOrders();
-    renderUsers();
-    if (!firstOrdersLoad && ordersList.length > prevCount) {
-      vibrate([80,60,80]);
-      toast("🔔 नया ऑर्डर आया है!");
-    }
-    firstOrdersLoad = false;
-  });
-
-  onSnapshot(collection(db, "shop_users"), snap => {
-    usersList = [];
-    snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
-    $("usr-count").textContent = usersList.length;
-    updateKPIs();
-    renderUsers();
-  });
-}
-
-function updateKPIs() {
-  let p=0, pk=0, di=0;
-  ordersList.forEach(o => {
-    const s = o.status || "Pending";
-    if (s === "Packed") pk++;
-    else if (s === "Dispatched") di++;
-    else p++;
-  });
-  $("kpi-pending").textContent = p;
-  $("kpi-packed").textContent = pk;
-  $("kpi-dispatched").textContent = di;
-  $("kpi-users").textContent = usersList.length;
-}
-
-function relativeTime(ts) {
-  if (!ts) return "";
-  const mins = Math.floor((Date.now() - ts) / 60000);
-  if (mins < 1) return "अभी";
-  if (mins < 60) return `${mins} मि पहले`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs} घंटे पहले`;
-  return new Date(ts).toLocaleDateString("hi-IN");
-}
-
-// === ORDERS RENDER & ACTIONS ===
-window.renderOrders = () => {
-  const wrap = $("orders-list");
-  const q = ($("ord-search").value || "").trim().toLowerCase();
-  const list = ordersList.filter(o => {
-    const st = o.status || "Pending";
-    if (ordFilter !== "All" && st !== ordFilter) return false;
-    if (!q) return true;
-    return `${o.orderId||o.id} ${o.name||""} ${o.mobile||""} ${o.transport||""}`.toLowerCase().includes(q);
-  });
-
+window.renderShop = () => {
+  const q = $("shop-search").value.trim().toLowerCase();
+  const list = PRODUCTS.filter(p => p.cat === state.cat && (!q || p.code.toLowerCase().includes(q)) && (!state.onlyAdded || state.cart[p.code]));
+  const grid = $("shop-grid");
   if (!list.length) {
-    wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">कोई ऑर्डर नहीं मिला</div>`;
+    grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1;"><div style="font-size:28px; margin-bottom:6px;">🔍</div><div>कोई आइटम नहीं मिला</div></div>`;
     return;
   }
-
-  wrap.innerHTML = list.map(o => {
-    const st = o.status || "Pending";
-    const stCls = st === "Dispatched" ? "st-dispatched" : (st === "Packed" ? "st-packed" : "st-pending");
-    const items = (o.items || []).map(i => `• <b>${i.code}</b>${i.note ? " ("+i.note+")" : ""}`).join("<br>");
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-        <div>
-          <strong style="color:var(--gold-soft); font-family:'Inter',sans-serif;">${o.orderId || o.id}</strong>
-          <span style="font-size:10.5px; color:var(--muted); margin-left:6px;">${relativeTime(o.createdAt)}</span>
-        </div>
-        <span class="pill ${stCls}">${st}</span>
-      </div>
-      <div style="font-size:13px; margin-bottom:6px;">
-        <strong>${o.name || ""}</strong> • +91${o.mobile || ""}<br>
-        <span style="color:var(--muted); font-size:11.5px;">${o.addr || ""} ${o.landmark || ""} ${o.pincode || ""}</span>
-        ${o.transport ? ` <span class="pill" style="margin-left:4px;">🚚 ${o.transport}</span>` : ""}
-      </div>
-      <div style="font-size:12px; background:var(--surface-2); padding:8px 10px; border-radius:10px; margin-bottom:8px; line-height:1.5;">
-        ${items || "कोई आइटम नहीं"}
-        ${o.orderNote ? `<div style="margin-top:5px; color:var(--gold-soft);">नोट: ${o.orderNote}</div>` : ""}
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <button class="btn btn-green btn-sm" onclick="waOrder('${o.id}')">💬 WhatsApp</button>
-        <a class="btn btn-dark btn-sm" style="text-decoration:none;" href="tel:+91${o.mobile || ""}">📞 कॉल</a>
-        <button class="btn btn-dark btn-sm" onclick="copyOrder('${o.id}')">📋 कॉपी</button>
-        <button class="btn btn-dark btn-sm" onclick="showSlip('${o.id}')">🖨️ स्लिप</button>
-      </div>
-      <div class="row">
-        <select onchange="setOrderStatus('${o.id}', this.value)" style="flex:1;">
-          <option ${st==="Pending"?"selected":""}>Pending</option>
-          <option ${st==="Packed"?"selected":""}>Packed</option>
-          <option ${st==="Dispatched"?"selected":""}>Dispatched</option>
-        </select>
-        <button class="btn btn-red btn-sm" onclick="delOrder('${o.id}')">हटाएं</button>
-      </div>
-    </div>`;
+  grid.innerHTML = list.map(p => {
+    const added = !!state.cart[p.code];
+    const isOOS = p.inStock === false;
+    const dots = Array.from({ length: p.photos.length || 3 }, (_,i) => `<span class="p-dot ${i===0?'on':''}"></span>`).join("");
+    const imgHtml = p.photos[0] ? `<img src="${p.photos[0]}" loading="lazy" alt="${p.code}" />` : `<div class="img-placeholder"><span>${(CATS[p.cat]||{icon:"📦"}).icon}</span>फ़ोटो स्लॉट</div>`;
+    return `<div class="item-card"><div class="img-slot" onclick="openGallery('${p.code}')">${imgHtml}${p.isNew && !isOOS?`<span class="corner-badge badge-new">NEW</span>`:""}${isOOS?`<div class="badge-oos">❌ स्टॉक खत्म</div>`:""}<div class="photo-dots">${dots}</div></div><div class="card-body"><div class="item-code">${p.code}</div><button class="add-btn ${added && !isOOS?'added':''}" ${isOOS?'disabled':''} onclick="toggleCart('${p.code}')">${isOOS?"स्टॉक खत्म":(added?"✓ Added":"+ Add to Cart")}</button></div></div>`;
   }).join("");
 };
 
-window.setOrderStatus = async (id, status) => {
-  await updateDoc(doc(db, "shop_orders", id), { status });
-  toast(`ऑर्डर स्टेटस: ${status}`);
-};
-window.delOrder = async (id) => {
-  if (!confirm("यह ऑर्डर हटाएं?")) return;
-  await deleteDoc(doc(db, "shop_orders", id));
-  toast("ऑर्डर हट गया");
-};
-window.clearDispatched = async () => {
-  const targets = ordersList.filter(o => o.status === "Dispatched");
-  if (!targets.length) return toast("कोई Dispatched ऑर्डर नहीं है");
-  if (!confirm(`सभी ${targets.length} Dispatched ऑर्डर्स हटाएं?`)) return;
-  for (const o of targets) await deleteDoc(doc(db, "shop_orders", o.id));
-  toast(`${targets.length} ऑर्डर्स साफ हो गए`);
-};
-window.waOrder = (id) => {
-  const o = ordersList.find(x => x.id === id); if (!o) return;
-  const msg = encodeURIComponent(`नमस्ते ${o.name || ""},\nआपका R Group ऑर्डर *${o.orderId || o.id}* का स्टेटस अभी *${o.status || "Pending"}* है। धन्यवाद!`);
-  window.open(`https://wa.me/91${o.mobile || ""}?text=${msg}`, "_blank");
-};
-window.copyOrder = (id) => {
-  const o = ordersList.find(x => x.id === id); if (!o) return;
-  const items = (o.items || []).map(i => `• ${i.code}${i.note ? " ("+i.note+")" : ""}`).join("\n");
-  const txt = `R Group Order: ${o.orderId || o.id}\nनाम: ${o.name}\nमोबाइल: +91${o.mobile}\nपता: ${o.addr} ${o.pincode}\nट्रांसपोर्ट: ${o.transport || "-"}\n\n${items}`;
-  navigator.clipboard?.writeText(txt);
-  toast("ऑर्डर कॉपी हो गया!");
-};
-window.showSlip = (id) => {
-  const o = ordersList.find(x => x.id === id); if (!o) return;
-  const items = (o.items || []).map((i,idx) => `<tr><td style="padding:5px;border-bottom:1px solid #ddd;">${idx+1}</td><td style="padding:5px;border-bottom:1px solid #ddd;"><b>${i.code}</b> ${i.note ? "("+i.note+")" : ""}</td></tr>`).join("");
-  $("slip-print-area").innerHTML = `<div style="text-align:center; border-bottom:2px solid #d4af37; padding-bottom:8px; margin-bottom:10px;">
-    <div style="font-size:18px; font-weight:800;">R Group Packing Slip</div>
-    <div style="font-size:12px;">Order: <b>${o.orderId || o.id}</b></div>
-  </div>
-  <div style="font-size:13px; margin-bottom:10px; line-height:1.5;">
-    <b>${o.name}</b> • +91${o.mobile}<br>${o.addr} ${o.landmark || ""} ${o.pincode || ""}<br>
-    ${o.transport ? "ट्रांसपोर्ट: <b>"+o.transport+"</b>" : ""}
-  </div>
-  <table style="width:100%; border-collapse:collapse; font-size:13px;">${items}</table>
-  ${o.orderNote ? `<div style="margin-top:10px; font-size:12px;"><b>नोट:</b> ${o.orderNote}</div>` : ""}`;
-  $("slip-modal").classList.add("open");
+function saveCart() { localStorage.setItem("rg_cart", JSON.stringify(state.cart)); updateCartUI(); }
+function updateCartUI() {
+  const count = Object.keys(state.cart).length;
+  $("hdr-cart-count").textContent = count;
+  $("bar-cart-text").textContent = `${count} आइटम कार्ट में`;
+  $("cart-bar-count").textContent = `कुल ${count} आइटम`;
+  $("shop-bottom-bar").classList.toggle("show", $("screen-shop").classList.contains("active") && count > 0);
+  $("cart-bottom-bar").classList.toggle("show", $("screen-cart").classList.contains("active") && count > 0);
+}
+
+// === HARD LOCK: OUT OF STOCK CAN NEVER BE ADDED TO CART ===
+window.toggleCart = (code) => {
+  const p = PRODUCTS.find(x => x.code === code);
+  if (p && p.inStock === false) {
+    if (state.cart[code]) { delete state.cart[code]; saveCart(); renderShop(); }
+    vibrate([30,30,30]);
+    showToast(`${code} अभी स्टॉक खत्म है — ऑर्डर नहीं हो सकता`);
+    updateGalleryBtn();
+    return;
+  }
+  vibrate(18);
+  if (state.cart[code]) { delete state.cart[code]; showToast(`${code} हटाया गया`); }
+  else { state.cart[code] = { note: "" }; showToast(`${code} कार्ट में जुड़ गया`); }
+  saveCart(); renderShop(); updateGalleryBtn();
 };
 
-// === PRODUCTS RENDER, GALLERY UPLOAD & ACTIONS ===
-window.renderProducts = () => {
-  const wrap = $("products-list");
-  const q = ($("prod-search").value || "").trim().toLowerCase();
-  const codes = new Set();
-  for (let i=1; i<=20; i++) codes.add(`${prodCat}-${String(i).padStart(2,"0")}`);
-  Object.keys(productsMap).forEach(k => { if (k.startsWith(prodCat + "-")) codes.add(k); });
-  const sorted = Array.from(codes).sort();
-  $("prod-count").textContent = Math.max(60, Object.keys(productsMap).length);
+window.openGallery = (code) => {
+  state.modalCode = code; state.modalIdx = 0;
+  $("gallery-modal").classList.add("open");
+  history.pushState({ modal: true }, "", "#preview");
+  renderGallery();
+};
+window.closeGallery = () => {
+  if ($("gallery-modal").classList.contains("open")) {
+    $("gallery-modal").classList.remove("open");
+    if (location.hash === "#preview") history.back();
+  }
+};
+window.stepPhoto = (dir) => { const p = PRODUCTS.find(x => x.code === state.modalCode); const t = p.photos.length || 3; state.modalIdx = (state.modalIdx + dir + t) % t; renderGallery(); };
+function renderGallery() {
+  const p = PRODUCTS.find(x => x.code === state.modalCode); if (!p) return;
+  const t = p.photos.length || 3;
+  $("gm-code").textContent = p.code + (p.inStock === false ? " (स्टॉक खत्म)" : "");
+  $("gm-cat").textContent = `${(CATS[p.cat]||{name:"आइटम"}).name} • फ़ोटो ${state.modalIdx+1}/${t}`;
+  const url = p.photos[state.modalIdx];
+  $("gm-content").innerHTML = url ? `<img src="${url}" onclick="this.classList.toggle('zoomed')" alt="${p.code}" />` : `<div><div style="font-size:48px; margin-bottom:10px;">${(CATS[p.cat]||{icon:"📦"}).icon}</div><div>${p.code} — फ़ोटो ${state.modalIdx+1}</div></div>`;
+  updateGalleryBtn();
+}
 
-  const filtered = sorted.filter(code => {
-    const p = productsMap[code] || {};
-    if (stockFilter === "OOS" && p.inStock !== false) return false;
-    if (stockFilter === "NEW" && !p.isNew) return false;
-    if (q && !`${code} ${p.title || ""}`.toLowerCase().includes(q)) return false;
-    return true;
+// === HARD LOCK ON GALLERY MODAL BUTTON ===
+function updateGalleryBtn() {
+  if (!state.modalCode) return;
+  const p = PRODUCTS.find(x => x.code === state.modalCode);
+  const btn = $("gm-add-btn");
+  if (p && p.inStock === false) {
+    btn.disabled = true;
+    btn.textContent = "❌ स्टॉक खत्म (ऑर्डर बंद)";
+    btn.className = "btn-danger-disabled";
+    return;
+  }
+  btn.disabled = false;
+  const added = !!state.cart[state.modalCode];
+  btn.textContent = added ? "✓ Added (हटाने के लिए दबाएं)" : "+ Add to Cart";
+  btn.className = added ? "btn-emerald" : "btn-primary";
+}
+window.toggleCartFromModal = () => {
+  if (!state.modalCode) return;
+  const p = PRODUCTS.find(x => x.code === state.modalCode);
+  if (p && p.inStock === false) return;
+  window.toggleCart(state.modalCode);
+};
+
+window.renderCart = () => {
+  const codes = Object.keys(state.cart); const wrap = $("cart-content");
+  if (!codes.length) {
+    wrap.innerHTML = `<div class="empty-box"><div style="font-size:42px; margin-bottom:10px;">🛒</div><div style="font-size:15px; font-weight:700; color:var(--text);">आपका कार्ट अभी खाली है</div><button class="btn-primary" style="margin-top:12px; max-width:220px; margin-inline:auto;" onclick="goScreen('shop')">सामान देखें →</button></div>`;
+    updateCartUI(); return;
+  }
+  const counts = { AJ:0, CS:0, HA:0 }; codes.forEach(c => { if(counts[c.slice(0,2)] !== undefined) counts[c.slice(0,2)]++; });
+  let html = `<div class="summary-strip"><strong>कुल ${codes.length} आइटम</strong><span style="color:var(--muted);">💎 ${counts.AJ} • 💄 ${counts.CS} • 🎀 ${counts.HA}</span></div>`;
+  ["AJ","CS","HA"].forEach(cat => {
+    const group = codes.filter(c => c.startsWith(cat)); if (!group.length) return;
+    html += `<div class="cat-group-title">${CATS[cat].icon} ${CATS[cat].name} (${group.length})</div>`;
+    group.forEach(code => {
+      const p = PRODUCTS.find(x => x.code === code) || { photos: [] };
+      html += `<div class="cart-item"><div class="cart-item-top"><div class="cart-thumb" onclick="openGallery('${code}')">${p.photos[0]?`<img src="${p.photos[0]}" />`:CATS[cat].icon}</div><div class="cart-info"><div class="item-code">${code}</div><div style="font-size:11px; color:var(--muted);">${CATS[cat].name}</div></div><button class="rm-btn" onclick="removeCartItem('${code}')">×</button></div><input class="note-mini" placeholder="इस आइटम के लिए नोट (वैकल्पिक)" value="${(state.cart[code].note||"").replace(/"/g,'&quot;')}" oninput="state.cart['${code}'].note=this.value; localStorage.setItem('rg_cart', JSON.stringify(state.cart));" /></div>`;
+    });
   });
+  html += `<div class="field" style="margin-top:14px;"><label>ऑर्डर नोट (वैकल्पिक)</label><div class="input-box"><textarea placeholder="जैसे: जल्दी पैक करवा देना" oninput="state.orderNote=this.value; localStorage.setItem('rg_order_note', this.value);">${state.orderNote}</textarea></div></div><button class="btn-outline" onclick="goScreen('shop')">+ और आइटम जोड़ें</button>`;
+  wrap.innerHTML = html; updateCartUI();
+};
+window.removeCartItem = (code) => { const b = state.cart[code]; delete state.cart[code]; saveCart(); renderCart(); vibrate(20); showToast(`${code} हटाया गया`, "वापस लाएं", () => { const p = PRODUCTS.find(x => x.code === code); if (p && p.inStock === false) return showToast("अब स्टॉक खत्म है"); state.cart[code] = b; saveCart(); renderCart(); }); };
+window.confirmClearCart = () => { const n = Object.keys(state.cart).length; if (n && confirm(`क्या सभी ${n} आइटम हटाएं?`)) { state.cart = {}; saveCart(); renderCart(); } };
 
-  if (!filtered.length) {
-    wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">कोई आइटम नहीं मिला</div>`;
+function setupCheckout() {
+  $("checkout-form-wrap").style.display = "block"; $("checkout-confirm-wrap").style.display = "none";
+  const codes = Object.keys(state.cart); const c = { AJ:0, CS:0, HA:0 }; codes.forEach(k => { if(c[k.slice(0,2)] !== undefined) c[k.slice(0,2)]++; });
+  $("co-summary-text").textContent = `कुल ${codes.length} आइटम (AJ:${c.AJ}, CS:${c.CS}, HA:${c.HA})`;
+  $("co-items-list").innerHTML = codes.map(k => `• <strong>${k}</strong>${state.cart[k].note?" — "+state.cart[k].note:""}`).join("<br>");
+  if (state.user) { if (!$("co-mobile").value) $("co-mobile").value = state.user.mobile; if (!$("co-name").value) $("co-name").value = state.user.name; }
+  if (state.savedAddr) { $("co-addr").value = state.savedAddr.addr || ""; $("co-landmark").value = state.savedAddr.landmark || ""; $("co-pincode").value = state.savedAddr.pincode || ""; $("co-transport").value = state.savedAddr.transport || ""; }
+}
+window.toggleCoList = () => { const el = $("co-items-list"); const open = el.style.display === "block"; el.style.display = open ? "none" : "block"; $("co-toggle-btn").textContent = open ? "देखें" : "छुपाएं"; };
+
+window.placeOrder = async () => {
+  // Final safety check: filter out any OOS items before submitting
+  const validCodes = Object.keys(state.cart).filter(code => {
+    const p = PRODUCTS.find(x => x.code === code);
+    return !p || p.inStock !== false;
+  });
+  if (!validCodes.length) {
+    state.cart = {}; saveCart();
+    showToast("कार्ट के सभी आइटम अभी स्टॉक खत्म हैं");
+    goScreen("shop");
     return;
   }
 
-  wrap.innerHTML = filtered.map(code => {
-    const p = productsMap[code] || { photos: [], isNew: false, inStock: true, title: "" };
-    const photos = p.photos || [];
-    return `<div class="card">
-      <div class="grid-item">
-        <div class="thumb">${photos[0] ? `<img src="${photos[0]}" />` : "🖼️"}</div>
-        <div>
-          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-            <strong style="font-family:'Inter',sans-serif;">${code}</strong>
-            <div class="row" style="gap:5px;">
-              ${p.isNew ? `<span class="pill pill-new">NEW</span>` : ""}
-              ${p.inStock === false ? `<span class="pill pill-oos">स्टॉक खत्म</span>` : `<span class="pill" style="color:var(--emerald);">स्टॉक में</span>`}
-            </div>
-          </div>
-          <input id="t-${code}" placeholder="आइटम नाम / नोट (वैकल्पिक)" value="${(p.title || "").replace(/"/g,'&quot;')}" style="margin-bottom:6px;" />
-          <div class="photo-row">
-            <input id="p1-${code}" placeholder="फ़ोटो 1 URL" value="${photos[0] || ""}" />
-            ${photos[0] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',0)">×</button>` : ""}
-          </div>
-          <div class="photo-row">
-            <input id="p2-${code}" placeholder="फ़ोटो 2 URL" value="${photos[1] || ""}" />
-            ${photos[1] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',1)">×</button>` : ""}
-          </div>
-          <div class="photo-row">
-            <input id="p3-${code}" placeholder="फ़ोटो 3 URL" value="${photos[2] || ""}" />
-            ${photos[2] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',2)">×</button>` : ""}
-          </div>
-          <div class="row" style="margin-top:6px;">
-            <label class="upload-lbl">📷 गैलरी से जोड़ें
-              <input type="file" accept="image/*" style="display:none;" onchange="uploadPhotoFile('${code}', this)" />
-            </label>
-            <button class="btn btn-gold btn-sm" onclick="saveProduct('${code}')">💾 सेव</button>
-            <button class="btn btn-dark btn-sm" onclick="toggleFlag('${code}','isNew',${!p.isNew})">${p.isNew ? "NEW हटाएं" : "NEW"}</button>
-            <button class="btn ${p.inStock === false ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleFlag('${code}','inStock',${p.inStock === false})">${p.inStock === false ? "चालू करें" : "खत्म"}</button>
-          </div>
-        </div>
-      </div>
-    </div>`;
-  }).join("");
-};
+  const mobile = $("co-mobile").value.replace(/\D/g,"");
+  const name = $("co-name").value.trim();
+  const addr = $("co-addr").value.trim();
+  const pincode = $("co-pincode").value.replace(/\D/g,"");
+  let firstErr = null;
+  setErr("box-co-mobile","err-co-mobile", mobile.length !== 10); if (mobile.length !== 10 && !firstErr) firstErr = "co-mobile";
+  setErr("box-co-name","err-co-name", name.length < 2); if (name.length < 2 && !firstErr) firstErr = "co-name";
+  setErr("box-co-addr","err-co-addr", addr.length < 10); if (addr.length < 10 && !firstErr) firstErr = "co-addr";
+  setErr("box-co-pin","err-co-pin", pincode.length > 0 && pincode.length !== 6); if (pincode.length > 0 && pincode.length !== 6 && !firstErr) firstErr = "co-pincode";
+  if (firstErr) { $(firstErr).scrollIntoView({ behavior:"smooth", block:"center" }); $(firstErr).focus(); vibrate([30,40,30]); return; }
 
-window.saveProduct = async (code) => {
-  const photos = [$("p1-"+code).value.trim(), $("p2-"+code).value.trim(), $("p3-"+code).value.trim()].filter(Boolean);
-  const title = $("t-"+code).value.trim();
-  const prev = productsMap[code] || {};
-  await setDoc(doc(db, "shop_products", code), {
-    code, cat: code.slice(0,2), title, photos,
-    isNew: !!prev.isNew, inStock: prev.inStock !== false,
-    updatedAt: Date.now()
-  }, { merge: true });
-  toast(`${code} लाइव अपडेट हो गया!`);
-};
+  const btn = $("btn-place-order"); btn.disabled = true; btn.textContent = "ऑर्डर भेजा जा रहा है...";
+  const orderId = `RG-ORD-2026-${Math.floor(1000 + Math.random()*9000)}`;
+  const addrObj = { addr, landmark: $("co-landmark").value.trim(), pincode, transport: $("co-transport").value.trim() };
+  localStorage.setItem("rg_addr", JSON.stringify(addrObj)); state.savedAddr = addrObj;
 
-window.clearPhoto = async (code, idx) => {
-  const prev = productsMap[code] || {};
-  const photos = (prev.photos || []).filter((_,i) => i !== idx);
-  await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), photos, updatedAt: Date.now() }, { merge: true });
-  toast(`फ़ोटो हट गई`);
-};
-
-window.uploadPhotoFile = async (code, input) => {
-  const file = input.files[0]; if (!file) return;
-  toast("फ़ोटो प्रोसेस हो रही है...");
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = async () => {
-      const canvas = document.createElement("canvas");
-      const max = 480;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-      const prev = productsMap[code] || {};
-      const photos = [...(prev.photos || []).slice(0,2), dataUrl];
-      await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), photos, updatedAt: Date.now() }, { merge: true });
-      toast(`${code} फ़ोटो अपलोड हो गई!`);
-    };
-    img.src = e.target.result;
+  state.lastOrder = {
+    orderId, mobile, alt: $("co-alt").value.replace(/\D/g,""), name, ...addrObj,
+    items: validCodes.map(k => ({ code: k, note: state.cart[k].note || "" })),
+    orderNote: state.orderNote, status: "Pending", createdAt: Date.now(), time: new Date().toLocaleString("hi-IN")
   };
-  reader.readAsDataURL(file);
+
+  try {
+    await setDoc(doc(db, "shop_orders", orderId), state.lastOrder);
+  } catch (e) { console.warn("Order save error:", e); }
+
+  state.myOrderIds.unshift(orderId);
+  localStorage.setItem("rg_my_orders", JSON.stringify(state.myOrderIds.slice(0, 50)));
+
+  btn.disabled = false; btn.textContent = "✅ ऑर्डर पक्का करें";
+  $("confirm-order-id").textContent = orderId;
+  $("checkout-form-wrap").style.display = "none";
+  $("checkout-confirm-wrap").style.display = "block";
+  state.cart = {}; state.orderNote = "";
+  localStorage.removeItem("rg_cart"); localStorage.removeItem("rg_order_note");
+  updateCartUI(); vibrate(40);
 };
 
-window.toggleFlag = async (code, field, val) => {
-  await setDoc(doc(db, "shop_products", code), {
-    code, cat: code.slice(0,2), [field]: val, updatedAt: Date.now()
-  }, { merge: true });
-  toast(`${code} अपडेट हो गया`);
-};
+function renderMyOrders() {
+  const wrap = $("orders-list-wrap");
+  const myMobile = state.user ? state.user.mobile : null;
+  const mine = state.allOrders.filter(o =>
+    state.myOrderIds.includes(o.orderId || o.id) || (myMobile && o.mobile === myMobile)
+  ).sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-window.addNewProduct = async () => {
-  const code = prompt(`नया कोड डालें (जैसे ${prodCat}-21):`, `${prodCat}-21`);
-  if (!code || !code.trim()) return;
-  const clean = code.trim().toUpperCase();
-  await setDoc(doc(db, "shop_products", clean), {
-    code: clean, cat: clean.slice(0,2), title: "", photos: [], isNew: true, inStock: true, updatedAt: Date.now()
-  }, { merge: true });
-  toast(`${clean} जुड़ गया!`);
-};
-
-// === USERS RENDER & ACTIONS ===
-window.renderUsers = () => {
-  const wrap = $("users-list");
-  const q = ($("usr-search").value || "").trim().toLowerCase();
-  const list = usersList.filter(u => !q || `${u.name||""} ${u.mobile||u.id} ${u.note||""}`.toLowerCase().includes(q));
-  if (!list.length) {
-    wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">कोई दुकानदार नहीं मिला</div>`;
+  if (!mine.length) {
+    wrap.innerHTML = `<div class="empty-box"><div style="font-size:40px; margin-bottom:10px;">📦</div><div style="font-size:15px; font-weight:700; color:var(--text);">अभी आपका कोई ऑर्डर नहीं है</div><div style="font-size:12px; margin-top:4px;">शॉप से सामान जोड़कर ऑर्डर करें</div><button class="btn-primary" style="margin-top:14px; max-width:220px; margin-inline:auto;" onclick="goScreen('shop')">शॉप पर जाएं →</button></div>`;
     return;
   }
-  wrap.innerHTML = list.map(u => {
-    const mob = u.mobile || u.id;
-    const oCount = ordersList.filter(o => o.mobile === mob).length;
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-        <div>
-          <strong>${u.name || "दुकानदार"}</strong>
-          <span class="pill" style="margin-left:6px;">📦 ${oCount} ऑर्डर</span>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">+91 ${mob} • PIN: <b>${u.pin || "----"}</b></div>
-        </div>
-        <div class="row">
-          <button class="btn btn-gold btn-sm" onclick="resetPin('${u.id}','${mob}')">PIN रीसेट</button>
-          <button class="btn btn-green btn-sm" onclick="sendPinWA('${mob}','${u.name||""}','${u.pin||""}')">💬 PIN भेजें</button>
-          <button class="btn ${u.blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleBlock('${u.id}', ${!u.blocked})">${u.blocked ? "अनब्लॉक" : "ब्लॉक"}</button>
-        </div>
+
+  wrap.innerHTML = mine.map(o => {
+    const st = o.status || "Pending";
+    const stClass = st === "Dispatched" ? "st-dispatched" : (st === "Packed" ? "st-packed" : "st-pending");
+    const stLabel = st === "Dispatched" ? "🚚 डिस्पैच हो गया" : (st === "Packed" ? "📦 पैक हो गया" : "⏳ पेंडिंग (प्रोसेस में)");
+    const items = (o.items || []).map(i => `• <b>${i.code}</b>${i.note ? " ("+i.note+")" : ""}`).join("<br>");
+    return `<div class="card" style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <strong style="font-family:'Inter',sans-serif; color:var(--gold-soft); font-size:13px;">${o.orderId || o.id}</strong>
+        <span class="status-pill ${stClass}">${stLabel}</span>
       </div>
-      <div class="row">
-        <input id="unote-${u.id}" placeholder="प्राइवेट नोट (जैसे: Regular party)" value="${(u.note||"").replace(/"/g,'&quot;')}" style="flex:1;" />
-        <button class="btn btn-dark btn-sm" onclick="saveUserNote('${u.id}')">सेव</button>
+      <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">${o.time || ""}</div>
+      <div style="font-size:12px; background:var(--surface-2); padding:9px 10px; border-radius:10px; margin-bottom:8px; line-height:1.5;">
+        ${items || "कोई आइटम नहीं"}
+        ${o.orderNote ? `<div style="margin-top:6px; color:var(--gold-soft);">नोट: ${o.orderNote}</div>` : ""}
       </div>
+      <div style="font-size:11px; color:var(--muted);">${o.addr || ""} ${o.pincode || ""}</div>
     </div>`;
   }).join("");
+}
+
+window.copyOrderId = () => { navigator.clipboard?.writeText($("confirm-order-id").textContent); showToast("Order ID कॉपी हो गया"); };
+window.sendOrderWhatsApp = () => {
+  if (!state.lastOrder) return;
+  const o = state.lastOrder;
+  const itemsText = o.items.map(i => `• ${i.code}${i.note ? " ("+i.note+")" : ""}`).join("\n");
+  const msg = encodeURIComponent(`*नया ऑर्डर — R Group*\nOrder ID: ${o.orderId}\nनाम: ${o.name}\nमोबाइल: +91${o.mobile}${o.alt?" / +91"+o.alt:""}\nपता: ${o.addr}${o.landmark?", "+o.landmark:""}${o.pincode?" - "+o.pincode:""}\n${o.transport?"ट्रांसपोर्ट: "+o.transport+"\n":""}\n*आइटम (${o.items.length}):*\n${itemsText}${o.orderNote?"\n\nनोट: "+o.orderNote:""}`);
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
 };
 
-window.resetPin = async (id, mob) => {
-  const np = prompt("नया 4-अंक का PIN डालें:", "1234");
-  if (!np || !/^\d{4}$/.test(np)) return;
-  await updateDoc(doc(db, "shop_users", id), { pin: np, pinResetAt: Date.now() });
-  toast("PIN रीसेट हो गया!");
-  if (confirm("क्या नया PIN सीधे WhatsApp पर भेजना है?")) window.sendPinWA(mob, "", np);
-};
-window.sendPinWA = (mob, name, pin) => {
-  const msg = encodeURIComponent(`नमस्ते ${name},\nआपका R Group Wholesale ऐप का नया लॉगिन PIN है: *${pin}*`);
-  window.open(`https://wa.me/91${mob}?text=${msg}`, "_blank");
-};
-window.toggleBlock = async (id, blocked) => {
-  await updateDoc(doc(db, "shop_users", id), { blocked });
-  toast(blocked ? "अकाउंट ब्लॉक किया गया" : "अकाउंट चालू किया गया");
-};
-window.saveUserNote = async (id) => {
-  await updateDoc(doc(db, "shop_users", id), { note: $("unote-"+id).value.trim() });
-  toast("नोट सेव हो गया");
-};
-
-// === SETTINGS & BACKUP ===
-window.saveNewAdminPin = async () => {
-  const np = $("new-admin-pin").value.trim();
-  if (!/^\d{4}$/.test(np)) return toast("सही 4-अंक का PIN डालें");
-  await setDoc(doc(db, "admin_config", "security"), { pin: np, updatedAt: Date.now() }, { merge: true });
-  adminPin = np;
-  $("new-admin-pin").value = "";
-  closeModal("settings-modal");
-  toast("Admin PIN बदल गया!");
-};
-window.exportBackup = () => {
-  const data = { exportedAt: new Date().toISOString(), orders: ordersList, users: usersList, products: productsMap };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `r-group-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  toast("Backup डाउनलोड हो गया!");
-};
-window.clearRememberSession = () => {
-  localStorage.removeItem("rg_admin_sess");
-  toast("सेशन याद रखना बंद कर दिया गया");
-};
+const initial = state.user ? "pin" : "signup";
+history.replaceState({ screen: initial }, "", "#" + initial);
+window.goScreen(initial, true);
 </script>
 </body>
 </html>
