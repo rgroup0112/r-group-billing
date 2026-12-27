@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>R Group Admin Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f12; --surface: #18181d; --surface-2: #22222a;
+    --border: rgba(212,175,55,0.24); --gold: #d4af37; --gold-soft: #f0d27a;
+    --gold-grad: linear-gradient(135deg,#d4af37 0%,#f3d77c 50%,#b88a1e 100%);
+    --text: #f7f4eb; --muted: #a6a29a; --emerald: #10b981; --danger: #ef4444;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Noto Sans Devanagari','Inter',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  .app { max-width: 720px; margin: 0 auto; padding-bottom: 40px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 30; background: var(--surface);
+    border-bottom: 1px solid var(--border); padding: 12px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--gold-grad); color: #111; display: grid; place-items: center; font-family: 'Inter',sans-serif; }
+  .status { font-size: 11px; color: var(--emerald); font-weight: 700; }
+  .tabs { display: flex; gap: 8px; padding: 12px 14px; overflow-x: auto; }
+  .tab {
+    flex: 1; min-width: 100px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); padding: 10px; border-radius: 12px; font-weight: 700;
+    font-family: inherit; cursor: pointer; font-size: 13px;
+  }
+  .tab.active { background: var(--gold-grad); color: #14120c; border-color: transparent; }
+  .pad { padding: 0 14px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 14px; font-weight: 700;
+    font-family: inherit; cursor: pointer; font-size: 12px;
+  }
+  .btn-gold { background: var(--gold-grad); color: #14120c; }
+  .btn-green { background: var(--emerald); color: #fff; }
+  .btn-red { background: rgba(239,68,68,0.18); color: var(--danger); border: 1px solid rgba(239,68,68,0.4); }
+  .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  input, select, textarea {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 9px 10px; font-family: inherit; font-size: 13px; outline: none;
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid-item { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; }
+  .thumb { width: 64px; height: 64px; border-radius: 10px; background: var(--surface-2); overflow: hidden; display: grid; place-items: center; font-size: 22px; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); }
+  .pill-new { background: var(--gold-grad); color: #111; border: none; }
+  .pill-oos { background: rgba(239,68,68,0.2); color: var(--danger); border-color: var(--danger); }
+  .login-box { max-width: 340px; margin: 90px auto; padding: 24px; text-align: center; }
+  .cat-bar { display: flex; gap: 6px; margin-bottom: 12px; }
+  .cat-btn { flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); font-weight: 700; cursor: pointer; font-size: 12px; }
+  .cat-btn.active { border-color: var(--gold); color: var(--gold-soft); }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1f1f26; color: #fff; border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700; display: none; z-index: 50;
+  }
+  .toast.show { display: block; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ADMIN LOCK -->
+<div id="lock-view" class="card login-box">
+  <div class="logo" style="margin:0 auto 12px; width:48px; height:48px; font-size:20px;">R</div>
+  <div style="font-size:18px; font-weight:800;">R Group Admin</div>
+  <div style="font-size:12px; color:var(--muted); margin:4px 0 18px;">होलसेल बैकएंड पोर्टल</div>
+  <input id="admin-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Admin PIN डालें" style="text-align:center; font-size:18px; letter-spacing:6px; margin-bottom:12px;" />
+  <button class="btn btn-gold" style="width:100%; padding:12px; font-size:14px;" onclick="unlockAdmin()">लॉगिन करें</button>
+  <div id="lock-err" style="color:var(--danger); font-size:12px; margin-top:8px;"></div>
+</div>
+
+<!-- MAIN PORTAL -->
+<div id="admin-view" class="app hidden">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">R</div>
+      <div>
+        <div>Admin Portal</div>
+        <div class="status" id="fb-status">● Firebase Live</div>
+      </div>
+    </div>
+    <button class="btn btn-dark" onclick="location.reload()">🔒 लॉक</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('orders', this)">📦 ऑर्डर्स (<span id="ord-count">0</span>)</button>
+    <button class="tab" onclick="switchTab('products', this)">🖼️ कैटलॉग (60)</button>
+    <button class="tab" onclick="switchTab('users', this)">👥 दुकानदार (<span id="usr-count">0</span>)</button>
+  </div>
+
+  <!-- ORDERS TAB -->
+  <div id="tab-orders" class="pad">
+    <div id="orders-list" class="muted">ऑर्डर्स लोड हो रहे हैं...</div>
+  </div>
+
+  <!-- PRODUCTS TAB -->
+  <div id="tab-products" class="pad hidden">
+    <div class="cat-bar">
+      <button class="cat-btn active" onclick="setProdCat('AJ', this)">ज्वेलरी (AJ)</button>
+      <button class="cat-btn" onclick="setProdCat('CS', this)">कॉस्मेटिक (CS)</button>
+      <button class="cat-btn" onclick="setProdCat('HA', this)">हेयर (HA)</button>
+    </div>
+    <div id="products-list"></div>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="tab-users" class="pad hidden">
+    <div id="users-list">दुकानदार लोड हो रहे हैं...</div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {
+  getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCf6Z19JOZbRgClrrTZtFtjDYK0Wp2dAmk",
+  authDomain: "r-group-billing.firebaseapp.com",
+  projectId: "r-group-billing",
+  storageBucket: "r-group-billing.firebasestorage.app",
+  messagingSenderId: "861968493087",
+  appId: "1:861968493087:web:a86a933941cebccacdc32a",
+  measurementId: "G-J8NCN4V4TW"
+};
+
+const ADMIN_PIN = "1122"; // Apni marzi ka PIN yahan set karein
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+let prodCat = "AJ";
+let productsMap = {};
+let ordersList = [];
+let usersList = [];
+
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+window.unlockAdmin = () => {
+  if ($("admin-pin").value === ADMIN_PIN) {
+    $("lock-view").classList.add("hidden");
+    $("admin-view").classList.remove("hidden");
+    startListeners();
+  } else {
+    $("lock-err").textContent = "गलत Admin PIN";
+  }
+};
+$("admin-pin").addEventListener("keydown", e => { if (e.key === "Enter") window.unlockAdmin(); });
+
+window.switchTab = (name, btn) => {
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  ["orders","products","users"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+};
+
+window.setProdCat = (cat, btn) => {
+  prodCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderProducts();
+};
+
+function startListeners() {
+  // Live Products
+  onSnapshot(collection(db, "shop_products"), snap => {
+    productsMap = {};
+    snap.forEach(d => productsMap[d.id] = d.data());
+    renderProducts();
+  });
+
+  // Live Orders
+  onSnapshot(collection(db, "shop_orders"), snap => {
+    ordersList = [];
+    snap.forEach(d => ordersList.push({ id: d.id, ...d.data() }));
+    ordersList.sort((a,b) => (b.createdAt || 0) - (a.createdAt || 0));
+    $("ord-count").textContent = ordersList.length;
+    renderOrders();
+  });
+
+  // Live Users
+  onSnapshot(collection(db, "shop_users"), snap => {
+    usersList = [];
+    snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
+    $("usr-count").textContent = usersList.length;
+    renderUsers();
+  });
+}
+
+function renderProducts() {
+  const wrap = $("products-list");
+  let html = "";
+  for (let i = 1; i <= 20; i++) {
+    const code = `${prodCat}-${String(i).padStart(2, "0")}`;
+    const p = productsMap[code] || { photos: [], isNew: false, inStock: true };
+    const photos = p.photos || [];
+    html += `<div class="card">
+      <div class="grid-item">
+        <div class="thumb">${photos[0] ? `<img src="${photos[0]}" />` : "🖼️"}</div>
+        <div>
+          <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+            <strong style="font-family:'Inter',sans-serif;">${code}</strong>
+            <div class="row" style="gap:6px;">
+              ${p.isNew ? `<span class="pill pill-new">NEW</span>` : ""}
+              ${p.inStock === false ? `<span class="pill pill-oos">स्टॉक खत्म</span>` : `<span class="pill" style="color:var(--emerald);">स्टॉक में</span>`}
+            </div>
+          </div>
+          <input id="p1-${code}" placeholder="फ़ोटो 1 URL" value="${photos[0] || ""}" style="margin-bottom:6px;" />
+          <input id="p2-${code}" placeholder="फ़ोटो 2 URL (वैकल्पिक)" value="${photos[1] || ""}" style="margin-bottom:6px;" />
+          <input id="p3-${code}" placeholder="फ़ोटो 3 URL (वैकल्पिक)" value="${photos[2] || ""}" style="margin-bottom:8px;" />
+          <div class="row">
+            <button class="btn btn-gold" onclick="saveProduct('${code}')">💾 सेव करें</button>
+            <button class="btn btn-dark" onclick="toggleFlag('${code}','isNew',${!p.isNew})">${p.isNew ? "NEW हटाएं" : "NEW लगाएं"}</button>
+            <button class="btn ${p.inStock === false ? 'btn-green' : 'btn-red'}" onclick="toggleFlag('${code}','inStock',${p.inStock === false})">${p.inStock === false ? "स्टॉक चालू" : "स्टॉक खत्म"}</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+  wrap.innerHTML = html;
+}
+
+window.saveProduct = async (code) => {
+  const photos = [$("p1-"+code).value.trim(), $("p2-"+code).value.trim(), $("p3-"+code).value.trim()].filter(Boolean);
+  const prev = productsMap[code] || {};
+  await setDoc(doc(db, "shop_products", code), {
+    code, cat: code.slice(0,2), photos,
+    isNew: !!prev.isNew, inStock: prev.inStock !== false,
+    updatedAt: Date.now()
+  }, { merge: true });
+  toast(`${code} लाइव अपडेट हो गया!`);
+};
+
+window.toggleFlag = async (code, field, val) => {
+  await setDoc(doc(db, "shop_products", code), {
+    code, cat: code.slice(0,2), [field]: val, updatedAt: Date.now()
+  }, { merge: true });
+  toast(`${code} अपडेट हो गया`);
+};
+
+function renderOrders() {
+  const wrap = $("orders-list");
+  if (!ordersList.length) { wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">अभी कोई ऑर्डर नहीं आया है</div>`; return; }
+  wrap.innerHTML = ordersList.map(o => {
+    const items = (o.items || []).map(i => `• <b>${i.code}</b>${i.note ? " ("+i.note+")" : ""}`).join("<br>");
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <strong style="color:var(--gold-soft); font-family:'Inter',sans-serif;">${o.orderId || o.id}</strong>
+        <span class="pill">${o.status || "Pending"}</span>
+      </div>
+      <div style="font-size:13px; margin-bottom:6px;">
+        <strong>${o.name || ""}</strong> • +91${o.mobile || ""}<br>
+        <span style="color:var(--muted); font-size:12px;">${o.addr || ""} ${o.landmark || ""} ${o.pincode || ""} ${o.transport ? "• ट्रांसपोर्ट: "+o.transport : ""}</span>
+      </div>
+      <div style="font-size:12px; background:var(--surface-2); padding:8px 10px; border-radius:10px; margin-bottom:8px;">
+        ${items || "कोई आइटम नहीं"}
+        ${o.orderNote ? `<div style="margin-top:6px; color:var(--gold-soft);">नोट: ${o.orderNote}</div>` : ""}
+      </div>
+      <div class="row">
+        <select onchange="setOrderStatus('${o.id}', this.value)" style="width:auto; flex:1;">
+          <option ${o.status==="Pending"?"selected":""}>Pending</option>
+          <option ${o.status==="Packed"?"selected":""}>Packed</option>
+          <option ${o.status==="Dispatched"?"selected":""}>Dispatched</option>
+        </select>
+        <button class="btn btn-red" onclick="delOrder('${o.id}')">हटाएं</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+window.setOrderStatus = async (id, status) => {
+  await updateDoc(doc(db, "shop_orders", id), { status });
+  toast(`ऑर्डर स्टेटस: ${status}`);
+};
+window.delOrder = async (id) => {
+  if (!confirm("यह ऑर्डर हटाएं?")) return;
+  await deleteDoc(doc(db, "shop_orders", id));
+  toast("ऑर्डर हट गया");
+};
+
+function renderUsers() {
+  const wrap = $("users-list");
+  if (!usersList.length) { wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">अभी कोई दुकानदार रजिस्टर नहीं हुआ है</div>`; return; }
+  wrap.innerHTML = usersList.map(u => `<div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <strong>${u.name || "दुकानदार"}</strong>
+        <div style="font-size:12px; color:var(--muted);">+91 ${u.mobile || u.id} • PIN: <b>${u.pin || "----"}</b></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-gold" onclick="resetPin('${u.id}')">PIN रीसेट</button>
+        <button class="btn ${u.blocked ? 'btn-green' : 'btn-red'}" onclick="toggleBlock('${u.id}', ${!u.blocked})">${u.blocked ? "अनब्लॉक" : "ब्लॉक"}</button>
+      </div>
+    </div>
+  </div>`).join("");
+}
+
+window.resetPin = async (id) => {
+  const np = prompt("नया 4-अंक का PIN डालें:", "1234");
+  if (!np || !/^\d{4}$/.test(np)) return;
+  await updateDoc(doc(db, "shop_users", id), { pin: np, pinResetAt: Date.now() });
+  toast("PIN रीसेट हो गया!");
+};
+
+window.toggleBlock = async (id, blocked) => {
+  await updateDoc(doc(db, "shop_users", id), { blocked });
+  toast(blocked ? "अकाउंट ब्लॉक किया गया" : "अकाउंट चालू किया गया");
+};
+</script>
+</body>
+</html>
