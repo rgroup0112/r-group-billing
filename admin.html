@@ -93,7 +93,9 @@
   .btn-dark { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
   input, select, textarea { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 12.5px; outline: none; }
+  textarea { resize: vertical; min-height: 58px; }
   input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  label.fld-lbl { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin: 6px 0 3px; }
   .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 6px; }
   .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }
@@ -114,9 +116,12 @@
   .upload-lbl { display: inline-flex; align-items: center; gap: 4px; padding: 7px 10px; border-radius: 9px; background: var(--surface-2); border: 1px dashed var(--gold); color: var(--gold-soft); font-size: 11px; font-weight: 700; cursor: pointer; }
   .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
 
+  .prop-photos-preview { display: flex; gap: 6px; margin: 6px 0; overflow-x: auto; }
+  .prop-mini-img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+
   .modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal-bg.open { display: flex; }
-  .modal-box { width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); max-height: 88vh; overflow-y: auto; }
+  .modal-box { width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); max-height: 90vh; overflow-y: auto; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f1f26; color: #fff; border: 1px solid var(--border); padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 700; display: none; z-index: 80; box-shadow: var(--shadow); }
   .toast.show { display: block; }
   @media print {
@@ -161,7 +166,7 @@
       <label><input type="checkbox" id="remember-chk" style="width:auto;" /> 24 घंटे याद रखें</label>
       <button class="btn btn-dark btn-sm" onclick="toggleShowPin()" id="eye-btn">👁 दिखाएं</button>
     </div>
-    <div class="version-foot">R Group Admin v2.2 • Secure Portal</div>
+    <div class="version-foot">R Group Admin v2.3 • Wholesale + Property</div>
   </div>
 </div>
 
@@ -184,16 +189,18 @@
     <div class="kpi k-gold"><strong id="kpi-pending">0</strong><span>Pending</span></div>
     <div class="kpi k-blue"><strong id="kpi-packed">0</strong><span>Packed</span></div>
     <div class="kpi k-green"><strong id="kpi-dispatched">0</strong><span>Dispatched</span></div>
-    <div class="kpi"><strong id="kpi-users">0</strong><span>दुकानदार</span></div>
+    <div class="kpi"><strong id="kpi-props">0</strong><span>प्लॉट्स</span></div>
   </div>
 
   <div class="tabs">
     <button class="tab active" data-tab="orders" onclick="switchTab('orders', this)">📦 ऑर्डर्स (<span id="ord-count">0</span>)</button>
     <button class="tab" data-tab="products" onclick="switchTab('products', this)">🖼️ कैटलॉग (<span id="prod-count">60</span>)</button>
+    <button class="tab" data-tab="properties" onclick="switchTab('properties', this)">🏢 प्रॉपर्टी (<span id="prop-count">0</span>)</button>
     <button class="tab" data-tab="alerts" onclick="switchTab('alerts', this)">🔥 डिमांड (<span id="alt-count">0</span>)</button>
     <button class="tab" data-tab="users" onclick="switchTab('users', this)">👥 दुकानदार (<span id="usr-count">0</span>)</button>
   </div>
 
+  <!-- ORDERS TAB -->
   <div id="tab-orders" class="pad">
     <div class="toolbar">
       <input id="ord-search" class="search-inp" placeholder="🔍 Order ID, नाम, नंबर, कोड या LR..." oninput="renderOrders()" />
@@ -208,6 +215,7 @@
     <div id="orders-list" style="color:var(--muted);">ऑर्डर्स लोड हो रहे हैं...</div>
   </div>
 
+  <!-- PRODUCTS TAB -->
   <div id="tab-products" class="pad hidden">
     <div class="toolbar">
       <input id="prod-search" class="search-inp" placeholder="🔍 कोड या नाम खोजें (जैसे AJ-05)..." oninput="renderProducts()" />
@@ -225,10 +233,21 @@
     <div id="products-list"></div>
   </div>
 
+  <!-- PROPERTIES / PLOTS TAB (Lucknow Real Estate) -->
+  <div id="tab-properties" class="pad hidden">
+    <div class="toolbar">
+      <input id="prop-search" class="search-inp" placeholder="🔍 प्रोजेक्ट या लोकेशन खोजें..." oninput="renderProperties()" />
+      <button class="btn btn-gold btn-sm" onclick="openPropertyModal()">+ नया प्लॉट जोड़ें</button>
+    </div>
+    <div id="properties-list" style="color:var(--muted);">प्रॉपर्टी लोड हो रही हैं...</div>
+  </div>
+
+  <!-- DEMAND / ALERTS TAB -->
   <div id="tab-alerts" class="pad hidden">
     <div id="alerts-list" style="color:var(--muted);">डिमांड डेटा लोड हो रहा है...</div>
   </div>
 
+  <!-- USERS TAB -->
   <div id="tab-users" class="pad hidden">
     <div class="toolbar">
       <input id="usr-search" class="search-inp" placeholder="🔍 दुकानदार का नाम या नंबर..." oninput="renderUsers()" />
@@ -237,6 +256,86 @@
   </div>
 </div>
 
+<!-- ADD / EDIT PROPERTY MODAL -->
+<div id="property-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+      <strong style="font-size:16px;" id="prop-modal-title">🏢 नया प्लॉट / प्रोजेक्ट जोड़ें</strong>
+      <button class="btn btn-dark btn-sm" onclick="closeModal('property-modal')">✕</button>
+    </div>
+    <input type="hidden" id="pf-id" />
+
+    <label class="fld-lbl">प्रोजेक्ट का नाम *</label>
+    <input id="pf-title" placeholder="जैसे: लखनऊ प्राइम प्लॉटिंग - किसान पथ" />
+
+    <label class="fld-lbl">लोकेशन (शहर / रोड) *</label>
+    <input id="pf-location" placeholder="जैसे: सुल्तानपुर रोड, लखनऊ" />
+
+    <label class="fld-lbl">प्रोजेक्ट पार्टनर (अंदर डिटेल में दिखेगा)</label>
+    <input id="pf-partner" value="राजधानी ग्रुप, लखनऊ" />
+
+    <div class="two-col">
+      <div>
+        <label class="fld-lbl">प्लॉट साइज़ (sq.ft.)</label>
+        <input id="pf-size" placeholder="जैसे: 1000 / 1200 / 2000 / 2500" value="1000 sq.ft." />
+      </div>
+      <div>
+        <label class="fld-lbl">डाइमेंशन (LxW)</label>
+        <input id="pf-dim" placeholder="जैसे: 20x50 या 50x20" value="20x50" />
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label class="fld-lbl">रेट (₹ प्रति sq.ft.)</label>
+        <input id="pf-rate" placeholder="जैसे: ₹1,250 / sq.ft." />
+      </div>
+      <div>
+        <label class="fld-lbl">स्टेटस</label>
+        <select id="pf-status">
+          <option value="Available">Available</option>
+          <option value="Few Left">Few Left</option>
+          <option value="Sold Out">Sold Out</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="fld-lbl">रोड साइज़</label>
+    <input id="pf-road" placeholder="जैसे: 30 फीट / 40 फीट" value="30 फीट / 40 फीट" />
+
+    <div class="two-col">
+      <div>
+        <label class="fld-lbl">रजिस्ट्री स्थिति</label>
+        <input id="pf-registry" value="कंपनी द्वारा सीधी रजिस्ट्री" />
+      </div>
+      <div>
+        <label class="fld-lbl">दाखिल-खारिज (Mutation)</label>
+        <input id="pf-mutation" value="3 से 4 महीने में दाखिल-खारिज" />
+      </div>
+    </div>
+
+    <label class="fld-lbl">पेमेंट प्लान & बुकिंग अमाउंट</label>
+    <textarea id="pf-payment">बुकिंग अमाउंट ₹75,000 | बाकी पेमेंट 2 महीने में पार्ट-वाइज़ या एक बार में करके रजिस्ट्री कराएं।</textarea>
+
+    <label class="fld-lbl">Google Maps लोकेशन लिंक (URL)</label>
+    <input id="pf-maps" placeholder="https://maps.google.com/..." />
+
+    <label class="fld-lbl">साइट की फ़ोटो (1 से 3 URL या गैलरी से जोड़ें)</label>
+    <div class="photo-row"><input id="pf-p1" placeholder="फ़ोटो 1 URL" /></div>
+    <div class="photo-row"><input id="pf-p2" placeholder="फ़ोटो 2 URL (वैकल्पिक)" /></div>
+    <div class="photo-row"><input id="pf-p3" placeholder="फ़ोटो 3 URL (वैकल्पिक)" /></div>
+    <div class="row" style="margin:6px 0 12px;">
+      <label class="upload-lbl">📷 गैलरी से फ़ोटो जोड़ें
+        <input type="file" accept="image/*" style="display:none;" onchange="uploadPropPhoto(this)" />
+      </label>
+      <span style="font-size:10.5px; color:var(--muted);">ऑटो-कम्प्रेस होकर सेव होगी</span>
+    </div>
+
+    <button class="btn btn-gold" style="width:100%; padding:11px; font-size:13.5px;" onclick="saveProperty()">💾 प्रॉपर्टी लाइव सेव करें</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
 <div id="settings-modal" class="modal-bg">
   <div class="modal-box">
     <div class="row" style="justify-content:space-between; margin-bottom:14px;">
@@ -278,6 +377,7 @@
   </div>
 </div>
 
+<!-- PACKING SLIP MODAL -->
 <div id="slip-modal" class="modal-bg">
   <div class="modal-box">
     <div id="slip-print-area"></div>
@@ -322,6 +422,7 @@ let stockFilter = "ALL";
 let ordFilter = "All";
 let currentTab = "orders";
 let productsMap = {};
+let propertiesList = [];
 let ordersList = [];
 let usersList = [];
 let alertsList = [];
@@ -339,6 +440,7 @@ function toast(msg) {
 
 history.replaceState({ tab: "orders" }, "", "#orders");
 window.addEventListener("popstate", (e) => {
+  if ($("property-modal").classList.contains("open")) { $("property-modal").classList.remove("open"); return; }
   if ($("settings-modal").classList.contains("open")) { $("settings-modal").classList.remove("open"); return; }
   if ($("slip-modal").classList.contains("open")) { $("slip-modal").classList.remove("open"); return; }
   if (e.state && e.state.tab && e.state.tab !== currentTab) {
@@ -444,32 +546,17 @@ window.switchTab = (name, btn, fromBack=false) => {
   currentTab = name;
   document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  ["orders","products","alerts","users"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
+  ["orders","products","properties","alerts","users"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== name));
   if (!fromBack) history.pushState({ tab: name }, "", "#" + name);
 };
-window.setOrdFilter = (st, btn) => {
-  ordFilter = st;
-  document.querySelectorAll("#ord-chips .chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderOrders();
-};
-window.setProdCat = (cat, btn) => {
-  prodCat = cat;
-  document.querySelectorAll("[data-pcat]").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderProducts();
-};
-window.setStockFilter = (f, btn) => {
-  stockFilter = f;
-  btn.parentElement.querySelectorAll(".chip:not([data-pcat])").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  renderProducts();
-};
+window.setOrdFilter = (st, btn) => { ordFilter = st; document.querySelectorAll("#ord-chips .chip").forEach(c => c.classList.remove("active")); btn.classList.add("active"); renderOrders(); };
+window.setProdCat = (cat, btn) => { prodCat = cat; document.querySelectorAll("[data-pcat]").forEach(b => b.classList.remove("active")); btn.classList.add("active"); renderProducts(); };
+window.setStockFilter = (f, btn) => { stockFilter = f; btn.parentElement.querySelectorAll(".chip:not([data-pcat])").forEach(c => c.classList.remove("active")); btn.classList.add("active"); renderProducts(); };
 window.openSettings = () => { history.pushState({ modal: "settings" }, "", "#settings"); $("settings-modal").classList.add("open"); };
 window.closeModal = (id) => {
   if ($(id).classList.contains("open")) {
     $(id).classList.remove("open");
-    if (location.hash === "#settings" || location.hash === "#slip") history.back();
+    if (["#settings","#slip","#property"].includes(location.hash)) history.back();
   }
 };
 
@@ -478,6 +565,14 @@ function startListeners() {
     productsMap = {};
     snap.forEach(d => productsMap[d.id] = d.data());
     renderProducts();
+  });
+  onSnapshot(collection(db, "properties"), snap => {
+    propertiesList = [];
+    snap.forEach(d => propertiesList.push({ id: d.id, ...d.data() }));
+    propertiesList.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    $("prop-count").textContent = propertiesList.length;
+    $("kpi-props").textContent = propertiesList.length;
+    renderProperties();
   });
   onSnapshot(collection(db, "shop_orders"), snap => {
     const prevCount = ordersList.length;
@@ -495,7 +590,6 @@ function startListeners() {
     usersList = [];
     snap.forEach(d => usersList.push({ id: d.id, ...d.data() }));
     $("usr-count").textContent = usersList.length;
-    updateKPIs();
     renderUsers();
   });
   onSnapshot(collection(db, "stock_alerts"), snap => {
@@ -524,7 +618,6 @@ function updateKPIs() {
   $("kpi-pending").textContent = p;
   $("kpi-packed").textContent = pk;
   $("kpi-dispatched").textContent = di;
-  $("kpi-users").textContent = usersList.length;
 }
 
 function relativeTime(ts) {
@@ -537,6 +630,151 @@ function relativeTime(ts) {
   return new Date(ts).toLocaleDateString("hi-IN");
 }
 
+// === PROPERTIES (LUCKNOW PLOTS) CRUD ===
+window.openPropertyModal = (id = null) => {
+  $("pf-id").value = id || "";
+  if (id) {
+    const p = propertiesList.find(x => x.id === id);
+    if (!p) return;
+    $("prop-modal-title").textContent = "✏️ प्रॉपर्टी एडिट करें";
+    $("pf-title").value = p.title || "";
+    $("pf-location").value = p.location || "";
+    $("pf-partner").value = p.partner || "राजधानी ग्रुप, लखनऊ";
+    $("pf-size").value = p.size || "";
+    $("pf-dim").value = p.dimensions || "";
+    $("pf-rate").value = p.rate || "";
+    $("pf-status").value = p.status || "Available";
+    $("pf-road").value = p.roadSize || "30 फीट / 40 फीट";
+    $("pf-registry").value = p.registry || "कंपनी द्वारा सीधी रजिस्ट्री";
+    $("pf-mutation").value = p.mutation || "3 से 4 महीने में दाखिल-खारिज";
+    $("pf-payment").value = p.paymentPlan || "बुकिंग अमाउंट ₹75,000 | बाकी पेमेंट 2 महीने में पार्ट-वाइज़ या एक बार में करके रजिस्ट्री कराएं।";
+    $("pf-maps").value = p.mapsUrl || "";
+    const ph = p.photos || [];
+    $("pf-p1").value = ph[0] || "";
+    $("pf-p2").value = ph[1] || "";
+    $("pf-p3").value = ph[2] || "";
+  } else {
+    $("prop-modal-title").textContent = "🏢 नया प्लॉट / प्रोजेक्ट जोड़ें";
+    $("pf-title").value = "";
+    $("pf-location").value = "";
+    $("pf-partner").value = "राजधानी ग्रुप, लखनऊ";
+    $("pf-size").value = "1000 sq.ft.";
+    $("pf-dim").value = "20x50";
+    $("pf-rate").value = "";
+    $("pf-status").value = "Available";
+    $("pf-road").value = "30 फीट / 40 फीट";
+    $("pf-registry").value = "कंपनी द्वारा सीधी रजिस्ट्री";
+    $("pf-mutation").value = "3 से 4 महीने में दाखिल-खारिज";
+    $("pf-payment").value = "बुकिंग अमाउंट ₹75,000 | बाकी पेमेंट 2 महीने में पार्ट-वाइज़ या एक बार में करके रजिस्ट्री कराएं।";
+    $("pf-maps").value = "";
+    $("pf-p1").value = ""; $("pf-p2").value = ""; $("pf-p3").value = "";
+  }
+  history.pushState({ modal: "property" }, "", "#property");
+  $("property-modal").classList.add("open");
+};
+
+window.uploadPropPhoto = (input) => {
+  const file = input.files[0]; if (!file) return;
+  toast("फ़ोटो प्रोसेस हो रही है...");
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      const max = 640;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.68);
+      if (!$("pf-p1").value.trim()) $("pf-p1").value = dataUrl;
+      else if (!$("pf-p2").value.trim()) $("pf-p2").value = dataUrl;
+      else $("pf-p3").value = dataUrl;
+      toast("फ़ोटो जुड़ गई! सेव बटन दबाएं");
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+window.saveProperty = async () => {
+  const title = $("pf-title").value.trim();
+  const locationTxt = $("pf-location").value.trim();
+  if (!title || !locationTxt) return toast("प्रोजेक्ट का नाम और लोकेशन लिखना ज़रूरी है");
+  const id = $("pf-id").value || ("PROP-" + Date.now());
+  const photos = [$("pf-p1").value.trim(), $("pf-p2").value.trim(), $("pf-p3").value.trim()].filter(Boolean);
+  await setDoc(doc(db, "properties", id), {
+    title,
+    location: locationTxt,
+    partner: $("pf-partner").value.trim() || "राजधानी ग्रुप, लखनऊ",
+    size: $("pf-size").value.trim(),
+    dimensions: $("pf-dim").value.trim(),
+    rate: $("pf-rate").value.trim(),
+    status: $("pf-status").value,
+    roadSize: $("pf-road").value.trim(),
+    registry: $("pf-registry").value.trim(),
+    mutation: $("pf-mutation").value.trim(),
+    paymentPlan: $("pf-payment").value.trim(),
+    mapsUrl: $("pf-maps").value.trim(),
+    photos,
+    updatedAt: Date.now()
+  }, { merge: true });
+  closeModal("property-modal");
+  toast("प्रॉपर्टी लाइव सेव हो गई!");
+};
+
+window.renderProperties = () => {
+  const wrap = $("properties-list");
+  const q = ($("prop-search").value || "").trim().toLowerCase();
+  const list = propertiesList.filter(p => !q || `${p.title||""} ${p.location||""} ${p.partner||""}`.toLowerCase().includes(q));
+  if (!list.length) {
+    wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">अभी कोई प्रॉपर्टी नहीं जुड़ी है। ऊपर <b>+ नया प्लॉट जोड़ें</b> दबाएं।</div>`;
+    return;
+  }
+  wrap.innerHTML = list.map(p => {
+    const st = p.status || "Available";
+    const stCls = st === "Sold Out" ? "pill-oos" : (st === "Few Left" ? "pill-low" : "st-dispatched");
+    const photosHtml = (p.photos || []).map(u => `<img src="${u}" class="prop-mini-img" />`).join("");
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
+        <strong style="color:var(--gold-soft); font-size:14.5px;">${p.title || ""}</strong>
+        <span class="pill ${stCls}">${st}</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
+        📍 ${p.location || ""} • 🤝 <b>${p.partner || "राजधानी ग्रुप, लखनऊ"}</b>
+      </div>
+      <div style="font-size:12px; background:var(--surface-2); padding:9px 10px; border-radius:10px; line-height:1.55; margin-bottom:8px;">
+        📐 <b>साइज़:</b> ${p.size || "-"} (${p.dimensions || "-"}) &nbsp;|&nbsp; 💰 <b>रेट:</b> ${p.rate || "-"}<br>
+        🛣️ <b>रोड:</b> ${p.roadSize || "-"} &nbsp;|&nbsp; 📄 <b>रजिस्ट्री:</b> ${p.registry || "-"}<br>
+        📑 <b>दाखिल-खारिज:</b> ${p.mutation || "-"}<br>
+        💳 <b>पेमेंट प्लान:</b> ${p.paymentPlan || "-"}
+      </div>
+      ${photosHtml ? `<div class="prop-photos-preview">${photosHtml}</div>` : ""}
+      <div class="row" style="margin-top:8px;">
+        ${p.mapsUrl ? `<a class="btn btn-dark btn-sm" style="text-decoration:none;" target="_blank" href="${p.mapsUrl}">📍 Maps</a>` : ""}
+        <button class="btn btn-gold btn-sm" onclick="openPropertyModal('${p.id}')">✏️ एडिट</button>
+        <select onchange="setPropStatus('${p.id}', this.value)" style="width:auto; flex:1; padding:6px 8px;">
+          <option ${st==="Available"?"selected":""}>Available</option>
+          <option ${st==="Few Left"?"selected":""}>Few Left</option>
+          <option ${st==="Sold Out"?"selected":""}>Sold Out</option>
+        </select>
+        <button class="btn btn-red btn-sm" onclick="delProperty('${p.id}')">हटाएं</button>
+      </div>
+    </div>`;
+  }).join("");
+};
+
+window.setPropStatus = async (id, status) => {
+  await updateDoc(doc(db, "properties", id), { status, updatedAt: Date.now() });
+  toast(`स्टेटस अपडेट: ${status}`);
+};
+window.delProperty = async (id) => {
+  if (!confirm("यह प्रॉपर्टी हटाना चाहते हैं?")) return;
+  await deleteDoc(doc(db, "properties", id));
+  toast("प्रॉपर्टी हट गई");
+};
+
+// === ORDERS ===
 window.renderOrders = () => {
   const wrap = $("orders-list");
   const q = ($("ord-search").value || "").trim().toLowerCase();
@@ -547,7 +785,6 @@ window.renderOrders = () => {
     const itemCodes = (o.items || []).map(i => i.code).join(" ");
     return `${o.orderId||o.id} ${o.name||""} ${o.mobile||""} ${o.transport||""} ${o.biltyNo||""} ${itemCodes}`.toLowerCase().includes(q);
   });
-
   if (!list.length) { wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">कोई ऑर्डर नहीं मिला</div>`; return; }
 
   wrap.innerHTML = list.map(o => {
@@ -576,11 +813,7 @@ window.renderOrders = () => {
         ${o.orderNote ? `<div style="margin-top:5px; color:var(--gold-soft);">नोट: ${o.orderNote}</div>` : ""}
       </div>
       <div class="three-col">
-        <select id="pr-${o.id}">
-          <option ${pr==="Normal"?"selected":""}>Normal</option>
-          <option ${pr==="Urgent"?"selected":""}>Urgent</option>
-          <option ${pr==="VIP"?"selected":""}>VIP</option>
-        </select>
+        <select id="pr-${o.id}"><option ${pr==="Normal"?"selected":""}>Normal</option><option ${pr==="Urgent"?"selected":""}>Urgent</option><option ${pr==="VIP"?"selected":""}>VIP</option></select>
         <select id="cr-${o.id}">
           <option value="">Courier...</option>
           <option ${(o.transport||"")==="Vaibhav"?"selected":""}>Vaibhav</option>
@@ -617,19 +850,10 @@ window.renderOrders = () => {
   }).join("");
 };
 
-window.togglePinOrder = async (id, pinned) => {
-  await updateDoc(doc(db, "shop_orders", id), { pinned });
-  toast(pinned ? "ऑर्डर ऊपर पिन हो गया" : "पिन हटाया गया");
-};
+window.togglePinOrder = async (id, pinned) => { await updateDoc(doc(db, "shop_orders", id), { pinned }); toast(pinned ? "ऑर्डर ऊपर पिन हो गया" : "पिन हटाया गया"); };
 window.saveOrderDispatch = async (id) => {
   const courier = $("cr-"+id).value;
-  const payload = {
-    priority: $("pr-"+id).value,
-    boxInfo: $("bx-"+id).value.trim(),
-    biltyNo: $("lr-"+id).value.trim(),
-    trackUrl: $("trk-"+id).value.trim(),
-    packingPhoto: $("pkp-"+id).value.trim()
-  };
+  const payload = { priority: $("pr-"+id).value, boxInfo: $("bx-"+id).value.trim(), biltyNo: $("lr-"+id).value.trim(), trackUrl: $("trk-"+id).value.trim(), packingPhoto: $("pkp-"+id).value.trim() };
   if (courier) payload.transport = courier;
   await updateDoc(doc(db, "shop_orders", id), payload);
   toast("ऑर्डर डिस्पैच डिटेल सेव हो गई!");
@@ -647,8 +871,7 @@ window.waOrder = (id) => {
   const o = ordersList.find(x => x.id === id); if (!o) return;
   const lrLine = o.biltyNo ? `\nBilty/LR No: *${o.biltyNo}*` : "";
   const trkLine = o.trackUrl ? `\nTrack: ${o.trackUrl}` : "";
-  const msg = encodeURIComponent(`नमस्ते ${o.name || ""},\nआपका R Group ऑर्डर *${o.orderId || o.id}* का स्टेटस अभी *${o.status || "Pending"}* है।${lrLine}${trkLine}\nधन्यवाद!`);
-  window.open(`https://wa.me/91${o.mobile || ""}?text=${msg}`, "_blank");
+  window.open(`https://wa.me/91${o.mobile || ""}?text=${encodeURIComponent(`नमस्ते ${o.name || ""},\nआपका R Group ऑर्डर *${o.orderId || o.id}* का स्टेटस अभी *${o.status || "Pending"}* है।${lrLine}${trkLine}\nधन्यवाद!`)}`, "_blank");
 };
 window.copyOrder = (id) => {
   const o = ordersList.find(x => x.id === id); if (!o) return;
@@ -659,20 +882,12 @@ window.copyOrder = (id) => {
 window.showSlip = (id) => {
   const o = ordersList.find(x => x.id === id); if (!o) return;
   const items = (o.items || []).map((i,idx) => `<tr><td style="padding:5px;border-bottom:1px solid #ddd;">${idx+1}</td><td style="padding:5px;border-bottom:1px solid #ddd;"><b>${i.code}</b> ${i.note ? "("+i.note+")" : ""}</td></tr>`).join("");
-  $("slip-print-area").innerHTML = `<div style="text-align:center; border-bottom:2px solid #d4af37; padding-bottom:8px; margin-bottom:10px;">
-    <div style="font-size:18px; font-weight:800;">R Group Packing Slip</div>
-    <div style="font-size:12px;">Order: <b>${o.orderId || o.id}</b> ${o.boxInfo ? "• Box: "+o.boxInfo : ""}</div>
-  </div>
-  <div style="font-size:13px; margin-bottom:10px; line-height:1.5;">
-    <b>${o.name}</b> • +91${o.mobile}<br>${o.addr} ${o.landmark || ""} ${o.pincode || ""}<br>
-    ${o.transport ? "ट्रांसपोर्ट: <b>"+o.transport+"</b>" : ""} ${o.biltyNo ? "• LR: <b>"+o.biltyNo+"</b>" : ""}
-  </div>
-  <table style="width:100%; border-collapse:collapse; font-size:13px;">${items}</table>
-  ${o.orderNote ? `<div style="margin-top:10px; font-size:12px;"><b>नोट:</b> ${o.orderNote}</div>` : ""}`;
+  $("slip-print-area").innerHTML = `<div style="text-align:center; border-bottom:2px solid #d4af37; padding-bottom:8px; margin-bottom:10px;"><div style="font-size:18px; font-weight:800;">R Group Packing Slip</div><div style="font-size:12px;">Order: <b>${o.orderId || o.id}</b> ${o.boxInfo ? "• Box: "+o.boxInfo : ""}</div></div><div style="font-size:13px; margin-bottom:10px; line-height:1.5;"><b>${o.name}</b> • +91${o.mobile}<br>${o.addr} ${o.landmark || ""} ${o.pincode || ""}<br>${o.transport ? "ट्रांसपोर्ट: <b>"+o.transport+"</b>" : ""} ${o.biltyNo ? "• LR: <b>"+o.biltyNo+"</b>" : ""}</div><table style="width:100%; border-collapse:collapse; font-size:13px;">${items}</table>${o.orderNote ? `<div style="margin-top:10px; font-size:12px;"><b>नोट:</b> ${o.orderNote}</div>` : ""}`;
   history.pushState({ modal: "slip" }, "", "#slip");
   $("slip-modal").classList.add("open");
 };
 
+// === PRODUCTS ===
 window.renderProducts = () => {
   const wrap = $("products-list");
   const q = ($("prod-search").value || "").trim().toLowerCase();
@@ -681,7 +896,6 @@ window.renderProducts = () => {
   Object.keys(productsMap).forEach(k => { if (k.startsWith(prodCat + "-")) codes.add(k); });
   const sorted = Array.from(codes).sort();
   $("prod-count").textContent = Math.max(60, Object.keys(productsMap).length);
-
   const filtered = sorted.filter(code => {
     const p = productsMap[code] || {};
     const sc = p.stockCount !== undefined && p.stockCount !== null && p.stockCount !== "" ? Number(p.stockCount) : null;
@@ -691,85 +905,33 @@ window.renderProducts = () => {
     if (q && !`${code} ${p.name || p.title || ""}`.toLowerCase().includes(q)) return false;
     return true;
   });
-
   if (!filtered.length) { wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">कोई आइटम नहीं मिला</div>`; return; }
-
   wrap.innerHTML = filtered.map(code => {
     const p = productsMap[code] || { photos: [], isNew: false, inStock: true, name: "", stockCount: "", price: "", moq: "" };
     const photos = p.photos || [];
     const dispName = p.name || p.title || "";
     const isLow = p.stockCount !== undefined && p.stockCount !== null && p.stockCount !== "" && Number(p.stockCount) > 0 && Number(p.stockCount) <= 3;
-    return `<div class="card">
-      <div class="grid-item">
-        <div class="thumb">${photos[0] ? `<img src="${photos[0]}" />` : "🖼️"}</div>
-        <div>
-          <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-            <strong style="font-family:'Inter',sans-serif;">${code}</strong>
-            <div class="row" style="gap:5px;">
-              ${p.isNew ? `<span class="pill pill-new">NEW</span>` : ""}
-              ${isLow ? `<span class="pill pill-low">Low: ${p.stockCount}</span>` : ""}
-              ${p.inStock === false ? `<span class="pill pill-oos">स्टॉक खत्म</span>` : `<span class="pill" style="color:var(--emerald);">स्टॉक में${p.stockCount !== undefined && p.stockCount !== null && p.stockCount !== "" ? ` (${p.stockCount})` : ""}</span>`}
-            </div>
-          </div>
-          <div class="two-col">
-            <input id="n-${code}" placeholder="नाम (जैसे Bridal Jhumka)" value="${dispName.replace(/"/g,'&quot;')}" />
-            <input id="sc-${code}" type="number" min="0" placeholder="स्टॉक संख्या" value="${p.stockCount ?? ""}" />
-          </div>
-          <div class="two-col">
-            <input id="pr-${code}" type="number" min="0" placeholder="₹ रेट (वैकल्पिक)" value="${p.price ?? ""}" />
-            <input id="mq-${code}" type="number" min="1" placeholder="MOQ (e.g. 6)" value="${p.moq ?? ""}" />
-          </div>
-          <div class="photo-row">
-            <input id="p1-${code}" placeholder="फ़ोटो 1 URL" value="${photos[0] || ""}" />
-            ${photos[0] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',0)">×</button>` : ""}
-          </div>
-          <div class="photo-row">
-            <input id="p2-${code}" placeholder="फ़ोटो 2 URL" value="${photos[1] || ""}" />
-            ${photos[1] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',1)">×</button>` : ""}
-          </div>
-          <div class="photo-row">
-            <input id="p3-${code}" placeholder="फ़ोटो 3 URL" value="${photos[2] || ""}" />
-            ${photos[2] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',2)">×</button>` : ""}
-          </div>
-          <div class="row" style="margin-top:6px;">
-            <label class="upload-lbl">📷 गैलरी से जोड़ें
-              <input type="file" accept="image/*" style="display:none;" onchange="uploadPhotoFile('${code}', this)" />
-            </label>
-            <button class="btn btn-gold btn-sm" onclick="saveProduct('${code}')">💾 सेव</button>
-            <button class="btn btn-dark btn-sm" onclick="toggleFlag('${code}','isNew',${!p.isNew})">${p.isNew ? "NEW हटाएं" : "NEW"}</button>
-            <button class="btn ${p.inStock === false ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleFlag('${code}','inStock',${p.inStock === false})">${p.inStock === false ? "चालू करें" : "खत्म"}</button>
-          </div>
-        </div>
-      </div>
-    </div>`;
+    return `<div class="card"><div class="grid-item"><div class="thumb">${photos[0] ? `<img src="${photos[0]}" />` : "🖼️"}</div><div>
+      <div class="row" style="justify-content:space-between; margin-bottom:6px;"><strong style="font-family:'Inter',sans-serif;">${code}</strong><div class="row" style="gap:5px;">${p.isNew ? `<span class="pill pill-new">NEW</span>` : ""}${isLow ? `<span class="pill pill-low">Low: ${p.stockCount}</span>` : ""}${p.inStock === false ? `<span class="pill pill-oos">स्टॉक खत्म</span>` : `<span class="pill" style="color:var(--emerald);">स्टॉक में${p.stockCount !== undefined && p.stockCount !== null && p.stockCount !== "" ? ` (${p.stockCount})` : ""}</span>`}</div></div>
+      <div class="two-col"><input id="n-${code}" placeholder="नाम (जैसे Bridal Jhumka)" value="${dispName.replace(/"/g,'&quot;')}" /><input id="sc-${code}" type="number" min="0" placeholder="स्टॉक संख्या" value="${p.stockCount ?? ""}" /></div>
+      <div class="two-col"><input id="pr-${code}" type="number" min="0" placeholder="₹ रेट (वैकल्पिक)" value="${p.price ?? ""}" /><input id="mq-${code}" type="number" min="1" placeholder="MOQ (e.g. 6)" value="${p.moq ?? ""}" /></div>
+      <div class="photo-row"><input id="p1-${code}" placeholder="फ़ोटो 1 URL" value="${photos[0] || ""}" />${photos[0] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',0)">×</button>` : ""}</div>
+      <div class="photo-row"><input id="p2-${code}" placeholder="फ़ोटो 2 URL" value="${photos[1] || ""}" />${photos[1] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',1)">×</button>` : ""}</div>
+      <div class="photo-row"><input id="p3-${code}" placeholder="फ़ोटो 3 URL" value="${photos[2] || ""}" />${photos[2] ? `<button class="btn btn-red btn-sm" onclick="clearPhoto('${code}',2)">×</button>` : ""}</div>
+      <div class="row" style="margin-top:6px;"><label class="upload-lbl">📷 गैलरी से जोड़ें<input type="file" accept="image/*" style="display:none;" onchange="uploadPhotoFile('${code}', this)" /></label><button class="btn btn-gold btn-sm" onclick="saveProduct('${code}')">💾 सेव</button><button class="btn btn-dark btn-sm" onclick="toggleFlag('${code}','isNew',${!p.isNew})">${p.isNew ? "NEW हटाएं" : "NEW"}</button><button class="btn ${p.inStock === false ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleFlag('${code}','inStock',${p.inStock === false})">${p.inStock === false ? "चालू करें" : "खत्म"}</button></div>
+    </div></div></div>`;
   }).join("");
 };
 
 window.saveProduct = async (code) => {
   const photos = [$("p1-"+code).value.trim(), $("p2-"+code).value.trim(), $("p3-"+code).value.trim()].filter(Boolean);
   const name = $("n-"+code).value.trim();
-  const scRaw = $("sc-"+code).value.trim();
-  const prRaw = $("pr-"+code).value.trim();
-  const mqRaw = $("mq-"+code).value.trim();
+  const scRaw = $("sc-"+code).value.trim(), prRaw = $("pr-"+code).value.trim(), mqRaw = $("mq-"+code).value.trim();
   const prev = productsMap[code] || {};
-  await setDoc(doc(db, "shop_products", code), {
-    code, cat: code.slice(0,2), name, title: name,
-    stockCount: scRaw === "" ? null : Number(scRaw),
-    price: prRaw === "" ? null : Number(prRaw),
-    moq: mqRaw === "" ? null : Number(mqRaw),
-    photos, isNew: !!prev.isNew, inStock: prev.inStock !== false,
-    updatedAt: Date.now()
-  }, { merge: true });
+  await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), name, title: name, stockCount: scRaw===""?null:Number(scRaw), price: prRaw===""?null:Number(prRaw), moq: mqRaw===""?null:Number(mqRaw), photos, isNew: !!prev.isNew, inStock: prev.inStock !== false, updatedAt: Date.now() }, { merge: true });
   toast(`${code} लाइव अपडेट हो गया!`);
 };
-
-window.clearPhoto = async (code, idx) => {
-  const prev = productsMap[code] || {};
-  const photos = (prev.photos || []).filter((_,i) => i !== idx);
-  await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), photos, updatedAt: Date.now() }, { merge: true });
-  toast(`फ़ोटो हट गई`);
-};
-
+window.clearPhoto = async (code, idx) => { const prev = productsMap[code] || {}; const photos = (prev.photos || []).filter((_,i) => i !== idx); await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), photos, updatedAt: Date.now() }, { merge: true }); toast(`फ़ोटो हट गई`); };
 window.uploadPhotoFile = async (code, input) => {
   const file = input.files[0]; if (!file) return;
   toast("फ़ोटो प्रोसेस हो रही है...");
@@ -777,15 +939,11 @@ window.uploadPhotoFile = async (code, input) => {
   reader.onload = (e) => {
     const img = new Image();
     img.onload = async () => {
-      const canvas = document.createElement("canvas");
-      const max = 480;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
+      const canvas = document.createElement("canvas"), max = 480, scale = Math.min(1, max / Math.max(img.width, img.height));
+      canvas.width = img.width * scale; canvas.height = img.height * scale;
       canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL("image/jpeg", 0.65);
-      const prev = productsMap[code] || {};
-      const photos = [...(prev.photos || []).slice(0,2), dataUrl];
+      const prev = productsMap[code] || {}; const photos = [...(prev.photos || []).slice(0,2), dataUrl];
       await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), photos, updatedAt: Date.now() }, { merge: true });
       toast(`${code} फ़ोटो अपलोड हो गई!`);
     };
@@ -793,12 +951,7 @@ window.uploadPhotoFile = async (code, input) => {
   };
   reader.readAsDataURL(file);
 };
-
-window.toggleFlag = async (code, field, val) => {
-  await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), [field]: val, updatedAt: Date.now() }, { merge: true });
-  toast(`${code} अपडेट हो गया`);
-};
-
+window.toggleFlag = async (code, field, val) => { await setDoc(doc(db, "shop_products", code), { code, cat: code.slice(0,2), [field]: val, updatedAt: Date.now() }, { merge: true }); toast(`${code} अपडेट हो गया`); };
 window.addNewProduct = async () => {
   const code = prompt(`नया कोड डालें (जैसे ${prodCat}-21):`, `${prodCat}-21`);
   if (!code || !code.trim()) return;
@@ -807,34 +960,19 @@ window.addNewProduct = async () => {
   toast(`${clean} जुड़ गया!`);
 };
 
+// === DEMAND ALERTS & USERS ===
 function renderAlerts() {
   const wrap = $("alerts-list");
   if (!alertsList.length) { wrap.innerHTML = `<div class="card" style="text-align:center; color:var(--muted);">अभी कोई आउट-ऑफ-स्टॉक डिमांड अलर्ट नहीं आया है</div>`; return; }
   const grouped = {};
-  alertsList.forEach(a => {
-    const code = a.code || a.productCode || "UNKNOWN";
-    if (!grouped[code]) grouped[code] = [];
-    grouped[code].push(a);
-  });
+  alertsList.forEach(a => { const code = a.code || a.productCode || "UNKNOWN"; if (!grouped[code]) grouped[code] = []; grouped[code].push(a); });
   wrap.innerHTML = Object.keys(grouped).sort((a,b) => grouped[b].length - grouped[a].length).map(code => {
     const rows = grouped[code];
     const people = rows.map(r => `<div class="row" style="justify-content:space-between; margin-bottom:4px;"><span>${r.name || "दुकानदार"} (+91${r.mobile || "-"})</span>${r.mobile ? `<a class="btn btn-green btn-sm" style="text-decoration:none;" target="_blank" href="https://wa.me/91${r.mobile}?text=${encodeURIComponent(`नमस्ते ${r.name||""}, आपका इंतज़ार किया हुआ डिज़ाइन *${code}* अब R Group में फिर से स्टॉक में आ गया है!`)}">💬 बताएं</a>` : ""}</div>`).join("");
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
-        <strong style="color:var(--gold-soft); font-family:'Inter',sans-serif;">🔥 ${code}</strong>
-        <span class="pill st-pending">${rows.length} डिमांड</span>
-      </div>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:8px;">${people}</div>
-      <button class="btn btn-red btn-sm" onclick="clearAlertForCode('${code}')">सभी साफ करें</button>
-    </div>`;
+    return `<div class="card"><div class="row" style="justify-content:space-between; margin-bottom:8px;"><strong style="color:var(--gold-soft); font-family:'Inter',sans-serif;">🔥 ${code}</strong><span class="pill st-pending">${rows.length} डिमांड</span></div><div style="font-size:12px; color:var(--muted); margin-bottom:8px;">${people}</div><button class="btn btn-red btn-sm" onclick="clearAlertForCode('${code}')">सभी साफ करें</button></div>`;
   }).join("");
 }
-window.clearAlertForCode = async (code) => {
-  if (!confirm(`${code} के सभी डिमांड अलर्ट हटाएं?`)) return;
-  const targets = alertsList.filter(a => (a.code || a.productCode) === code);
-  for (const t of targets) await deleteDoc(doc(db, "stock_alerts", t.id));
-  toast(`${code} अलर्ट साफ हो गए`);
-};
+window.clearAlertForCode = async (code) => { if (!confirm(`${code} के सभी डिमांड अलर्ट हटाएं?`)) return; const targets = alertsList.filter(a => (a.code || a.productCode) === code); for (const t of targets) await deleteDoc(doc(db, "stock_alerts", t.id)); toast(`${code} अलर्ट साफ हो गए`); };
 
 window.renderUsers = () => {
   const wrap = $("users-list");
@@ -844,77 +982,29 @@ window.renderUsers = () => {
   wrap.innerHTML = list.map(u => {
     const mob = u.mobile || u.id;
     const oCount = ordersList.filter(o => o.mobile === mob).length;
-    return `<div class="card">
-      <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-        <div>
-          <strong>${u.name || "दुकानदार"}</strong>
-          <span class="pill" style="margin-left:6px;">📦 ${oCount} ऑर्डर</span>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">+91 ${mob} • PIN: <b>${u.pin || "----"}</b></div>
-        </div>
-        <div class="row">
-          <button class="btn btn-gold btn-sm" onclick="resetPin('${u.id}','${mob}')">PIN रीसेट</button>
-          <button class="btn btn-green btn-sm" onclick="sendPinWA('${mob}','${u.name||""}','${u.pin||""}')">💬 PIN भेजें</button>
-          <button class="btn ${u.blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleBlock('${u.id}', ${!u.blocked})">${u.blocked ? "अनब्लॉक" : "ब्लॉक"}</button>
-        </div>
-      </div>
-      <div class="row">
-        <input id="unote-${u.id}" placeholder="प्राइवेट नोट (जैसे: Regular party)" value="${(u.note||"").replace(/"/g,'&quot;')}" style="flex:1;" />
-        <button class="btn btn-dark btn-sm" onclick="saveUserNote('${u.id}')">सेव</button>
-      </div>
-    </div>`;
+    return `<div class="card"><div class="row" style="justify-content:space-between; margin-bottom:6px;"><div><strong>${u.name || "दुकानदार"}</strong><span class="pill" style="margin-left:6px;">📦 ${oCount} ऑर्डर</span><div style="font-size:12px; color:var(--muted); margin-top:2px;">+91 ${mob} • PIN: <b>${u.pin || "----"}</b></div></div><div class="row"><button class="btn btn-gold btn-sm" onclick="resetPin('${u.id}','${mob}')">PIN रीसेट</button><button class="btn btn-green btn-sm" onclick="sendPinWA('${mob}','${u.name||""}','${u.pin||""}')">💬 PIN भेजें</button><button class="btn ${u.blocked ? 'btn-green' : 'btn-red'} btn-sm" onclick="toggleBlock('${u.id}', ${!u.blocked})">${u.blocked ? "अनब्लॉक" : "ब्लॉक"}</button></div></div><div class="row"><input id="unote-${u.id}" placeholder="प्राइवेट नोट" value="${(u.note||"").replace(/"/g,'&quot;')}" style="flex:1;" /><button class="btn btn-dark btn-sm" onclick="saveUserNote('${u.id}')">सेव</button></div></div>`;
   }).join("");
 };
-window.resetPin = async (id, mob) => {
-  const np = prompt("नया 4-अंक का PIN डालें:", "1234");
-  if (!np || !/^\d{4}$/.test(np)) return;
-  await updateDoc(doc(db, "shop_users", id), { pin: np, pinResetAt: Date.now() });
-  toast("PIN रीसेट हो गया!");
-  if (confirm("क्या नया PIN सीधे WhatsApp पर भेजना है?")) window.sendPinWA(mob, "", np);
-};
-window.sendPinWA = (mob, name, pin) => {
-  window.open(`https://wa.me/91${mob}?text=${encodeURIComponent(`नमस्ते ${name},\nआपका R Group Wholesale ऐप का नया लॉगिन PIN है: *${pin}*`)}`, "_blank");
-};
+window.resetPin = async (id, mob) => { const np = prompt("नया 4-अंक का PIN डालें:", "1234"); if (!np || !/^\d{4}$/.test(np)) return; await updateDoc(doc(db, "shop_users", id), { pin: np, pinResetAt: Date.now() }); toast("PIN रीसेट हो गया!"); if (confirm("क्या नया PIN सीधे WhatsApp पर भेजना है?")) window.sendPinWA(mob, "", np); };
+window.sendPinWA = (mob, name, pin) => { window.open(`https://wa.me/91${mob}?text=${encodeURIComponent(`नमस्ते ${name},\nआपका R Group Wholesale ऐप का नया लॉगिन PIN है: *${pin}*`)}`, "_blank"); };
 window.toggleBlock = async (id, blocked) => { await updateDoc(doc(db, "shop_users", id), { blocked }); toast(blocked ? "अकाउंट ब्लॉक किया गया" : "अकाउंट चालू किया गया"); };
 window.saveUserNote = async (id) => { await updateDoc(doc(db, "shop_users", id), { note: $("unote-"+id).value.trim() }); toast("नोट सेव हो गया"); };
 
-window.saveBanner = async (active) => {
-  await setDoc(doc(db, "app_settings", "banner"), { text: $("banner-text").value.trim(), active, updatedAt: Date.now() }, { merge: true });
-  toast(active ? "लाइव बैनर चालू हो गया!" : "बैनर बंद कर दिया गया");
-};
-window.toggleHolidayMode = async () => {
-  const next = !holidayActive;
-  await setDoc(doc(db, "app_settings", "holidayMode"), { active: next, updatedAt: Date.now() }, { merge: true });
-  toast(next ? "Holiday Mode चालू — ऑर्डर रोके गए" : "Holiday Mode बंद — ऑर्डर चालू");
-};
-window.saveNewAdminPin = async () => {
-  const np = $("new-admin-pin").value.trim();
-  if (!/^\d{4}$/.test(np)) return toast("सही 4-अंक का PIN डालें");
-  await setDoc(doc(db, "admin_config", "security"), { pin: np, updatedAt: Date.now() }, { merge: true });
-  adminPin = np; $("new-admin-pin").value = ""; closeModal("settings-modal");
-  toast("Admin PIN बदल गया!");
-};
-window.shareCatalogLink = () => {
-  window.open(`https://wa.me/?text=${encodeURIComponent(`R Group Wholesale कैटलॉग देखें और सीधे ऑर्डर करें:\n${SHOP_URL}`)}`, "_blank");
-};
+// === SETTINGS & EXPORTS ===
+window.saveBanner = async (active) => { await setDoc(doc(db, "app_settings", "banner"), { text: $("banner-text").value.trim(), active, updatedAt: Date.now() }, { merge: true }); toast(active ? "लाइव बैनर चालू हो गया!" : "बैनर बंद कर दिया गया"); };
+window.toggleHolidayMode = async () => { const next = !holidayActive; await setDoc(doc(db, "app_settings", "holidayMode"), { active: next, updatedAt: Date.now() }, { merge: true }); toast(next ? "Holiday Mode चालू — ऑर्डर रोके गए" : "Holiday Mode बंद — ऑर्डर चालू"); };
+window.saveNewAdminPin = async () => { const np = $("new-admin-pin").value.trim(); if (!/^\d{4}$/.test(np)) return toast("सही 4-अंक का PIN डालें"); await setDoc(doc(db, "admin_config", "security"), { pin: np, updatedAt: Date.now() }, { merge: true }); adminPin = np; $("new-admin-pin").value = ""; closeModal("settings-modal"); toast("Admin PIN बदल गया!"); };
+window.shareCatalogLink = () => { window.open(`https://wa.me/?text=${encodeURIComponent(`R Group Wholesale कैटलॉग देखें और सीधे ऑर्डर करें:\n${SHOP_URL}`)}`, "_blank"); };
 window.exportOrdersCSV = () => {
   const rows = [["OrderID","Name","Mobile","Status","Priority","Transport","LR_No","BoxInfo","Items"]];
-  ordersList.forEach(o => {
-    const items = (o.items || []).map(i => i.code).join(" | ");
-    rows.push([o.orderId||o.id, o.name||"", o.mobile||"", o.status||"Pending", o.priority||"Normal", o.transport||"", o.biltyNo||"", o.boxInfo||"", items]);
-  });
+  ordersList.forEach(o => rows.push([o.orderId||o.id, o.name||"", o.mobile||"", o.status||"Pending", o.priority||"Normal", o.transport||"", o.biltyNo||"", o.boxInfo||"", (o.items||[]).map(i=>i.code).join(" | ")]));
   const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = `r-group-orders-${new Date().toISOString().slice(0,10)}.csv`;
-  a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `r-group-orders-${new Date().toISOString().slice(0,10)}.csv`; a.click();
   toast("Orders CSV डाउनलोड हो गई!");
 };
 window.exportBackup = () => {
-  const data = { exportedAt: new Date().toISOString(), orders: ordersList, users: usersList, products: productsMap, stockAlerts: alertsList };
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-  a.download = `r-group-backup-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
+  const data = { exportedAt: new Date().toISOString(), orders: ordersList, users: usersList, products: productsMap, properties: propertiesList, stockAlerts: alertsList };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = `r-group-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
   toast("Backup डाउनलोड हो गया!");
 };
 window.clearRememberSession = () => { localStorage.removeItem("rg_admin_sess"); toast("सेशन याद रखना बंद कर दिया गया"); };
