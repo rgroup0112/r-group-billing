@@ -137,7 +137,7 @@
     }
     .sidebar-backdrop.show { display: block; }
 
-    /* Main Content Area (Full Width by default, opens via R Logo) */
+    /* Main Content Area */
     .main-wrap {
       flex: 1;
       width: 100%;
@@ -282,7 +282,7 @@
     }
     .fab.show { display: flex; align-items: center; justify-content: center; }
 
-    /* Full-Screen Admin Overlay (No small box) */
+    /* Full-Screen Admin Overlay */
     #adminOverlay {
       display: none;
       position: fixed;
@@ -299,7 +299,6 @@
       border: none;
       display: block;
     }
-    /* Small Floating Billing Return Icon inside Admin */
     .admin-return-fab {
       position: fixed;
       top: 14px;
@@ -511,6 +510,7 @@
         <div class="card">
           <div style="font-weight:800;font-size:15px;margin-bottom:6px;">R Group</div>
           <div style="font-size:13px;color:var(--muted);">मोबाइल: +91 7654759543</div>
+          <div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:6px;" id="syncStatusText">☁️ क्लाउड सिंक कनेक्ट हो रहा है...</div>
           <div style="margin-top:14px;">
             <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">सेल परसेंटेज (%) सेट करें:</label>
             <div style="display:flex;gap:8px;max-width:240px;">
@@ -523,7 +523,7 @@
     </main>
   </div>
 
-  <!-- Full-Screen Admin Overlay with small floating Home/Billing icon -->
+  <!-- Full-Screen Admin Overlay -->
   <div id="adminOverlay">
     <button class="admin-return-fab" onclick="closeAdmin()" title="बिलिंग ऐप पर वापस जाएं">🏠</button>
     <iframe id="adminFrame" src="admin.html" title="Admin"></iframe>
@@ -597,8 +597,35 @@
 
   <div id="toast" class="toast"></div>
 
+  <!-- Firebase Compat SDK for Direct HTML Auto Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
+    /* Firebase Cloud Auto Sync + Offline Persistence Setup (r-group-billing) */
+    const firebaseConfig = {
+      apiKey: "AIzaSyCf6Z19JOZbRgClrrTztFtjDYK0Wp2dAmk",
+      authDomain: "r-group-billing.firebaseapp.com",
+      projectId: "r-group-billing",
+      storageBucket: "r-group-billing.firebasestorage.app",
+      messagingSenderId: "861968493087",
+      appId: "1:861968493087:web:a86a933941cebccacdc32a",
+      measurementId: "G-J8NCN4V4TW"
+    };
+
+    let db = null;
+    let docRef = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      db.enablePersistence().catch(err => console.warn('Offline persistence:', err.code));
+      docRef = db.collection('app_settings').doc('rgroup_billing_main');
+    } catch (e) {
+      console.warn('Firebase init error:', e);
+    }
+
     const KEY = 'rgroup_unified_suite_2027_v2';
+    const PENDING_SYNC_KEY = 'rgroup_pending_sync_2027';
     const FIXED_EMI_DAILY = 380;
     const MONTHLY_EMI_TARGET = 10200;
 
@@ -618,11 +645,7 @@
       clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
+    function defaultState() {
       return {
         customers: [
           { id: 'c1', name: 'हैदर भाई', addr: 'चेनारी, बिहार', phone: '', due: 0 },
@@ -638,12 +661,86 @@
       };
     }
 
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return defaultState();
+    }
+
     let state = loadState();
     let activePage = 'home';
     let selectedExpDate = todayISO();
     let activeCustId = null;
+    let isRemoteUpdate = false;
 
-    function save() { localStorage.setItem(KEY, JSON.stringify(state)); renderAll(); }
+    function setSyncStatus(msg) {
+      const el = document.getElementById('syncStatusText');
+      if (el) el.textContent = msg;
+    }
+
+    function pushToCloud() {
+      if (!docRef) return;
+      docRef.set(state)
+        .then(() => {
+          localStorage.removeItem(PENDING_SYNC_KEY);
+          setSyncStatus('☁️ क्लाउड सिंक: लाइव चालू और सेव्ड');
+        })
+        .catch(() => {
+          localStorage.setItem(PENDING_SYNC_KEY, '1');
+          setSyncStatus('⚠️ ऑफ़लाइन (नेट आते ही अपने आप सिंक होगा)');
+        });
+    }
+
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+      if (!isRemoteUpdate) {
+        if (navigator.onLine) {
+          pushToCloud();
+        } else {
+          localStorage.setItem(PENDING_SYNC_KEY, '1');
+          setSyncStatus('⚠️ ऑफ़लाइन (नेट आते ही अपने आप सिंक होगा)');
+        }
+      }
+    }
+
+    /* Auto-Sync when device comes back Online */
+    window.addEventListener('online', () => {
+      if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+        pushToCloud();
+        toast('ऑनलाइन होते ही डेटा सिंक हो गया');
+      } else {
+        setSyncStatus('☁️ क्लाउड सिंक: लाइव चालू');
+      }
+    });
+    window.addEventListener('offline', () => {
+      setSyncStatus('⚠️ ऑफ़लाइन (डेटा फोन में सुरक्षित है)');
+    });
+
+    /* Real-time Firestore Listener */
+    if (docRef) {
+      docRef.onSnapshot(snap => {
+        if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
+          if (navigator.onLine) pushToCloud();
+          return;
+        }
+        if (snap.exists) {
+          isRemoteUpdate = true;
+          state = Object.assign(defaultState(), snap.data());
+          localStorage.setItem(KEY, JSON.stringify(state));
+          renderAll();
+          isRemoteUpdate = false;
+          setSyncStatus('☁️ क्लाउड सिंक: लाइव चालू');
+        } else if (navigator.onLine) {
+          pushToCloud();
+        }
+      }, err => {
+        console.warn('Sync error:', err);
+        setSyncStatus('⚠️ ऑफ़लाइन (लोकल सुरक्षित)');
+      });
+    }
 
     function toggleSidebar(forceState) {
       const sb = document.getElementById('sidebar');
@@ -709,7 +806,7 @@
       const val = Math.max(0, parseFloat(document.getElementById('todayEmiInput').value) || 0);
       state.emiRecords[t] = val;
       save();
-      toast('आज की EMI लॉक हो गई');
+      toast('आज की EMI लॉक और सेव हो गई');
     }
 
     function saveSalePct() {
@@ -728,7 +825,7 @@
       state.purchases.push({ id: 'p' + Date.now(), note, amt, date: fmtDateDisp(todayISO()), time });
       document.getElementById('purNote').value = '';
       document.getElementById('purAmt').value = '';
-      save(); toast('खरीदारी दर्ज हुई');
+      save(); toast('खरीदारी दर्ज और सेव हुई');
     }
 
     function updateExpFab() {
@@ -812,7 +909,7 @@
       if (total <= 0) return toast('रेट या राशि डालें');
       state.bills.push({ id: 'b' + Date.now(), custId: c.id, total, date: fmtDateDisp(todayISO()) });
       c.due = (c.due || 0) + total;
-      closeModal('custModal'); save(); toast('A4 बिल सेव हुआ');
+      closeModal('custModal'); save(); toast('A4 बिल सेव हो गया');
     }
 
     function renderAll() {
