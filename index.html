@@ -78,8 +78,17 @@
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
     }
+    .logo-img {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      object-fit: contain;
+      border: 1.5px solid var(--accent);
+      background: #ffffff;
+      padding: 2px;
+      flex-shrink: 0;
+    }
     .logo-badge {
-      width: 40px; height: 40px;
+      width: 42px; height: 42px;
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1.5px solid var(--accent);
@@ -254,7 +263,7 @@
     }
     .exp-row:last-child { border-bottom: none; }
 
-    /* Floating '+' Button (Only visible on Today's Expenses) */
+    /* Floating '+' Button (Only on Today's Expenses) */
     .fab {
       display: none; position: fixed; right: 22px; bottom: 24px;
       width: 54px; height: 54px; border-radius: 18px;
@@ -341,7 +350,7 @@
   <aside id="sidebar" class="sidebar">
     <div>
       <div class="sidebar-brand">
-        <div class="logo-badge brand-font">R</div>
+        <img src="logo.png" alt="R Group Logo" class="logo-img" onerror="this.outerHTML='<div class=&quot;logo-badge brand-font&quot;>R</div>';" />
         <div>
           <h1 class="brand-font">R GROUP</h1>
           <p>+91 7654759543</p>
@@ -533,9 +542,12 @@
         </div>
         <div class="a4-bill num" id="a4PreviewBox">
           <div class="a4-head">
-            <div>
-              <div class="brand-font" style="font-size:17px;font-weight:900;color:#0d6e52;">R GROUP</div>
-              <div style="font-size:10.5px;color:#475569;">मो: +91 7654759543</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <img src="logo.png" alt="R Group Logo" style="width:40px;height:40px;object-fit:contain;border-radius:8px;border:1px solid #0d6e52;background:#fff;padding:2px;" onerror="this.style.display='none';" />
+              <div>
+                <div class="brand-font" style="font-size:17px;font-weight:900;color:#0d6e52;">R GROUP</div>
+                <div style="font-size:10.5px;color:#475569;">मो: +91 7654759543</div>
+              </div>
             </div>
             <div style="text-align:right;font-size:11px;color:#1e293b;">
               <div>तारीख: <strong id="a4Date"></strong></div>
@@ -611,8 +623,8 @@
         ],
         bills: [],
         purchases: [],
-        emiRecords: {}, // { 'YYYY-MM-DD': amount }
-        expensesByDate: {}, // { 'YYYY-MM-DD': [{ note, amt, time }] }
+        emiRecords: {},
+        expensesByDate: {},
         verticalItems: { plot: [], wholesale: [], saree: [], partner: [] }
       };
     }
