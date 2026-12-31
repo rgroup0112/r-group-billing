@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f4f7f6" />
-  <title>R Group — बिलिंग और बिज़नेस मैनेजमेंट</title>
+  <title>R Group — बिलिंग और बिज़नेस मैनेजमेंट (v100-PRO)</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="manifest" href="manifest.json" />
@@ -13,369 +13,141 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f7f6;
-      --surface: #ffffff;
-      --surface-soft: #e6f4ef;
-      --accent: #0d6e52;
-      --accent-dark: #09523d;
-      --accent-border: #b6dfd1;
-      --text: #111827;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --danger-bg: #fff5f5;
-      --danger-border: #fecaca;
-      --sidebar-w: 256px;
-      --radius: 16px;
-      --shadow: 0 4px 14px rgba(13, 110, 82, 0.06);
+      --bg: #f4f7f6; --surface: #ffffff; --surface-soft: #e6f4ef;
+      --accent: #0d6e52; --accent-dark: #09523d; --accent-border: #b6dfd1;
+      --text: #111827; --muted: #64748b; --border: #e2e8f0;
+      --danger: #dc2626; --danger-bg: #fff5f5; --danger-border: #fecaca;
+      --warn-bg: #fffbeb; --warn-border: #fde68a; --warn: #b45309;
+      --sidebar-w: 256px; --radius: 16px; --shadow: 0 4px 14px rgba(13, 110, 82, 0.06);
+      --base-fs: 14px;
     }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0c1210;
-        --surface: #131c19;
-        --surface-soft: #172b24;
-        --accent: #10b981;
-        --accent-dark: #059669;
-        --accent-border: #1e4235;
-        --text: #f3f6f4;
-        --muted: #94a3b8;
-        --border: #1f2e29;
-        --danger: #f87171;
-        --danger-bg: #261414;
-        --danger-border: #4a2020;
-        --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-      }
+    body.dark {
+      --bg: #0c1210; --surface: #131c19; --surface-soft: #172b24;
+      --accent: #10b981; --accent-dark: #059669; --accent-border: #1e4235;
+      --text: #f3f6f4; --muted: #94a3b8; --border: #1f2e29;
+      --danger: #f87171; --danger-bg: #261414; --danger-border: #4a2020;
+      --warn-bg: #29200b; --warn-border: #5c4514; --warn: #fbbf24;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Devanagari', sans-serif; -webkit-tap-highlight-color: transparent; }
     .brand-font { font-family: 'Cinzel Decorative', Georgia, serif; letter-spacing: 0.7px; }
     .num { font-variant-numeric: tabular-nums; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; font-size: var(--base-fs); }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-    }
-
-    /* Collapsible Left Sidebar (Toggle via R Logo) */
     .sidebar {
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      width: var(--sidebar-w);
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px 12px;
-      z-index: 120;
-      transform: translateX(-100%);
-      transition: transform 0.24s ease;
+      position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w);
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 16px 12px; z-index: 120; transform: translateX(-100%); transition: transform 0.22s ease;
     }
-    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.12); }
-
-    .sidebar-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 8px 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-      cursor: pointer;
-    }
-    .logo-img {
-      width: 40px; height: 40px;
-      border-radius: 12px;
-      object-fit: contain;
-      border: 1.5px solid var(--accent);
-      background: #ffffff;
-      padding: 2px;
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .logo-badge {
-      width: 40px; height: 40px;
-      border-radius: 12px;
-      background: var(--surface-soft);
-      border: 1.5px solid var(--accent);
-      color: var(--accent);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px; flex-shrink: 0;
-      cursor: pointer;
-    }
+    .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.14); }
+    .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 10px; cursor: pointer; }
+    .logo-img { width: 40px; height: 40px; border-radius: 12px; object-fit: contain; border: 1.5px solid var(--accent); background: #fff; padding: 2px; flex-shrink: 0; }
+    .logo-badge { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-soft); border: 1.5px solid var(--accent); color: var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0; }
     .sidebar-brand h1 { font-size: 17px; color: var(--accent); line-height: 1.1; }
     .sidebar-brand p { font-size: 11px; color: var(--muted); }
-
-    .nav-list { display: flex; flex-direction: column; gap: 4px; flex: 1; overflow-y: auto; }
-    .nav-item {
-      display: flex; align-items: center; gap: 11px;
-      width: 100%; border: none; background: transparent;
-      color: var(--muted); font-size: 14px; font-weight: 600;
-      padding: 11px 12px; border-radius: 12px; cursor: pointer;
-      text-align: left; transition: all 0.16s ease;
-    }
-    .nav-item:hover { background: var(--surface-soft); color: var(--accent); }
-    .nav-item.active {
-      background: var(--surface-soft);
-      color: var(--accent);
-      font-weight: 800;
-      box-shadow: inset 0 0 0 1px var(--accent-border);
-    }
-    .nav-item .ico { font-size: 17px; width: 22px; text-align: center; }
-
-    .sidebar-bottom {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-
-    .sidebar-backdrop {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.35); z-index: 110;
-    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; flex: 1; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; gap: 10px; width: 100%; border: none; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; padding: 9px 11px; border-radius: 11px; cursor: pointer; text-align: left; }
+    .nav-item:hover, .nav-item.active { background: var(--surface-soft); color: var(--accent); font-weight: 800; }
+    .nav-item .ico { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-bottom { border-top: 1px solid var(--border); padding-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 110; }
     .sidebar-backdrop.show { display: block; }
 
-    /* Main Content Area */
-    .main-wrap {
-      flex: 1;
-      width: 100%;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-    .topbar {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex; align-items: center; gap: 12px;
-    }
-    .topbar-logo-btn {
-      background: transparent;
-      border: none;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-    }
-    .topbar h2 { font-size: 17px; font-weight: 800; color: var(--text); }
+    .main-wrap { flex: 1; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding: 9px 14px; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo-btn { background: transparent; border: none; padding: 0; display: flex; align-items: center; cursor: pointer; }
+    .topbar h2 { font-size: 16.5px; font-weight: 800; }
+    .top-tools { display: flex; align-items: center; gap: 6px; }
+    .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .ver-pill { font-size: 10px; font-weight: 800; color: var(--accent); background: var(--surface-soft); border: 1px solid var(--accent-border); padding: 3px 7px; border-radius: 99px; }
 
-    .content {
-      max-width: 820px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 18px 16px 96px;
-    }
-    .page { display: none; animation: fadeIn 0.18s ease; }
+    .content { max-width: 920px; width: 100%; margin: 0 auto; padding: 16px 14px 96px; }
+    .page { display: none; }
     .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Bento Cards */
-    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .bento-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 16px;
-      box-shadow: var(--shadow);
-    }
-    .bento-card.span-2 { grid-column: 1 / -1; padding: 22px 20px; }
-    .bento-card.hero {
-      background: linear-gradient(135deg, var(--surface) 0%, var(--surface-soft) 100%);
-      border: 1.5px solid var(--accent-border);
-    }
-    .bento-card.alert {
-      background: var(--danger-bg);
-      border: 1px solid var(--danger-border);
-    }
-    .bento-label {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      margin-bottom: 8px;
-    }
+    .notice-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px; }
+    .bento-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .bento-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 14px; box-shadow: var(--shadow); }
+    .bento-card.span-2 { grid-column: 1 / -1; padding: 18px; }
+    .bento-card.hero { background: linear-gradient(135deg, var(--surface) 0%, var(--surface-soft) 100%); border: 1.5px solid var(--accent-border); }
+    .bento-card.alert { background: var(--danger-bg); border: 1px solid var(--danger-border); }
+    .bento-label { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
     .dot.red { background: var(--danger); }
     .dot.slate { background: #64748b; }
-    .bento-value { font-size: 24px; font-weight: 900; color: var(--text); }
-    .bento-card.hero .bento-value { font-size: 32px; color: var(--accent); }
+    .bento-value { font-size: 22px; font-weight: 900; }
+    .bento-card.hero .bento-value { font-size: 30px; color: var(--accent); }
     .bento-card.alert .bento-value { color: var(--danger); }
 
-    /* Cards & Controls */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 11px; padding: 10px 14px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .btn-primary { background: var(--accent); color: #ffffff; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px; margin-bottom: 11px; box-shadow: var(--shadow); }
+    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: none; border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #fff; }
     .btn-outline { background: var(--surface-soft); color: var(--accent); border: 1px solid var(--accent-border); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
-    .input {
-      width: 100%; padding: 10px 12px;
-      border: 1px solid var(--border); border-radius: 10px;
-      background: var(--bg); color: var(--text);
-      font-size: 13.5px; outline: none;
-    }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); font-size: 13px; outline: none; }
 
-    /* EMI Module */
-    .emi-badge {
-      font-size: 11px; font-weight: 800; color: var(--accent);
-      background: var(--surface-soft); border: 1px solid var(--accent-border);
-      padding: 3px 10px; border-radius: 99px;
-    }
-    .prog-track {
-      height: 10px; background: var(--border);
-      border-radius: 99px; overflow: hidden; margin: 12px 0 8px;
-    }
+    .emi-badge { font-size: 10.5px; font-weight: 800; color: var(--accent); background: var(--surface-soft); border: 1px solid var(--accent-border); padding: 3px 9px; border-radius: 99px; }
+    .badge-red { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
+    .prog-track { height: 9px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 10px 0 6px; }
     .prog-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
 
-    .today-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface-soft); border: 1.5px solid var(--accent-border);
-      border-radius: 14px; padding: 11px 13px; margin-bottom: 14px;
-    }
-    .today-bar input {
-      width: 92px; padding: 7px 9px; border-radius: 9px;
-      border: 1px solid var(--accent-border); background: var(--surface);
-      color: var(--text); font-weight: 800; text-align: right;
-    }
-    .arrow-btn {
-      width: 34px; height: 34px; border-radius: 9px;
-      border: 1px solid var(--accent-border); background: var(--surface);
-      color: var(--accent); font-size: 18px; font-weight: 800; cursor: pointer;
-    }
+    .today-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-soft); border: 1.5px solid var(--accent-border); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; }
+    .today-bar input { width: 88px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--accent-border); background: var(--surface); color: var(--text); font-weight: 800; text-align: right; }
+    .arrow-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--accent-border); background: var(--surface); color: var(--accent); font-size: 17px; font-weight: 800; cursor: pointer; }
 
-    /* Date Chips (Expenses) */
-    .date-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
-    .date-chip {
-      padding: 8px 14px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--muted); font-size: 12.5px; font-weight: 700;
-      white-space: nowrap; cursor: pointer;
-    }
-    .date-chip.active {
-      background: var(--accent); color: #ffffff; border-color: var(--accent);
-    }
-    .exp-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 12px 0; border-bottom: 1px dashed var(--border);
-    }
+    .date-strip { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 7px; margin-bottom: 9px; }
+    .date-chip { padding: 7px 13px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .date-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .exp-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
     .exp-row:last-child { border-bottom: none; }
 
-    /* Floating '+' Button (Only on Today's Expenses) */
-    .fab {
-      display: none; position: fixed; right: 22px; bottom: 24px;
-      width: 54px; height: 54px; border-radius: 18px;
-      background: var(--accent); color: #ffffff;
-      border: none; font-size: 28px; font-weight: 700;
-      box-shadow: 0 10px 24px rgba(13, 110, 82, 0.35);
-      cursor: pointer; z-index: 60;
-    }
+    .fab { display: none; position: fixed; right: 20px; bottom: 22px; width: 52px; height: 52px; border-radius: 16px; background: var(--accent); color: #fff; border: none; font-size: 26px; font-weight: 700; box-shadow: 0 10px 24px rgba(13,110,82,0.35); cursor: pointer; z-index: 60; }
     .fab.show { display: flex; align-items: center; justify-content: center; }
 
-    /* Full-Screen Admin Overlay */
-    #adminOverlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      z-index: 500;
-      width: 100vw;
-      height: 100vh;
-    }
+    #adminOverlay { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 500; width: 100vw; height: 100vh; }
     #adminOverlay.open { display: block; }
-    #adminFrame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-    .admin-return-fab {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      z-index: 520;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
+    #adminFrame { width: 100%; height: 100%; border: none; display: block; }
+    .admin-return-fab { position: fixed; top: 14px; left: 14px; z-index: 520; width: 42px; height: 42px; border-radius: 50%; background: var(--accent); color: #fff; border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.22); font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-    /* Modals */
-    .modal-bg {
-      display: none; position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(3px);
-      z-index: 200; align-items: center; justify-content: center; padding: 14px;
-    }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); z-index: 200; align-items: center; justify-content: center; padding: 12px; }
     .modal-bg.active { display: flex; }
-    .modal {
-      background: var(--surface); color: var(--text);
-      border: 1px solid var(--accent-border);
-      width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
-      border-radius: 20px; padding: 18px;
-    }
-    .modal-head {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 14px;
-    }
-    .modal-head h3 { font-size: 16px; color: var(--accent); }
-    .close-x {
-      background: var(--surface-soft); color: var(--text);
-      border: none; width: 32px; height: 32px; border-radius: 9px;
-      font-size: 18px; cursor: pointer;
-    }
+    .modal { background: var(--surface); color: var(--text); border: 1px solid var(--accent-border); width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; border-radius: 18px; padding: 16px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 15.5px; color: var(--accent); }
+    .close-x { background: var(--surface-soft); color: var(--text); border: none; width: 30px; height: 30px; border-radius: 8px; font-size: 17px; cursor: pointer; }
 
-    /* A4 Bill Preview */
-    .a4-bill {
-      background: #f2fbf7; color: #111827;
-      border: 2.5px double #0d6e52; border-radius: 10px;
-      padding: 16px; margin-top: 10px;
-    }
-    .a4-head {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #e1f5ec; padding: 10px 12px; border-radius: 8px;
-      border-bottom: 2.5px solid #0d6e52; margin-bottom: 10px;
-    }
-    .a4-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-    .a4-table th { background: #0d6e52; color: #ffffff; padding: 7px 6px; text-align: left; }
-    .a4-table td { padding: 7px 6px; border-bottom: 1px dashed #b6dfd1; }
+    .item-row-grid { display: grid; grid-template-columns: 2fr 0.8fr 0.9fr auto; gap: 5px; margin-bottom: 6px; align-items: center; }
+    .a4-bill { background: #f2fbf7; color: #111827; border: 2.5px double #0d6e52; border-radius: 10px; padding: 14px; margin-top: 10px; }
+    .a4-head { display: flex; justify-content: space-between; align-items: center; background: #e1f5ec; padding: 10px 12px; border-radius: 8px; border-bottom: 2.5px solid #0d6e52; margin-bottom: 10px; }
+    .a4-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .a4-table th { background: #0d6e52; color: #fff; padding: 6px; text-align: left; }
+    .a4-table td { padding: 6px; border-bottom: 1px dashed #b6dfd1; }
 
-    .toast {
-      position: fixed; left: 50%; bottom: 24px;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--accent); color: #ffffff;
-      padding: 9px 16px; border-radius: 99px;
-      font-size: 12.5px; font-weight: 700; opacity: 0;
-      pointer-events: none; transition: all 0.2s ease; z-index: 600;
-    }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .calc-btn { padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 800; cursor: pointer; }
+    .calc-btn.op { background: var(--surface-soft); color: var(--accent); }
+
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--accent); color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 800; white-space: nowrap; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media print {
+      .sidebar, .topbar, .fab, #adminOverlay, .toast, .no-print { display: none !important; }
+      body { background: #fff; display: block; }
+      .content { padding: 0; max-width: 100%; }
+    }
   </style>
 </head>
 <body>
 
   <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
-  <!-- Left Sidebar (Opens/Closes on R Logo Tap) -->
   <aside id="sidebar" class="sidebar">
     <div>
-      <div class="sidebar-brand" onclick="toggleSidebar(false)" title="बंद करने के लिए टच करें">
+      <div class="sidebar-brand" onclick="toggleSidebar(false)">
         <img src="logo.png" alt="R Group Logo" class="logo-img" onerror="this.outerHTML='<div class=&quot;logo-badge brand-font&quot;>R</div>';" />
         <div>
           <h1 class="brand-font">R GROUP</h1>
@@ -384,11 +156,17 @@
       </div>
       <nav class="nav-list">
         <button class="nav-item active" data-page="home" onclick="goPage('home')"><span class="ico">🏠</span><span>होम</span></button>
+        <button class="nav-item" data-page="inventory" onclick="goPage('inventory')"><span class="ico">📦</span><span>स्टॉक / आइटम</span></button>
+        <button class="nav-item" data-page="cashbook" onclick="goPage('cashbook')"><span class="ico">💵</span><span>गल्ला / कैशबुक</span></button>
         <button class="nav-item" data-page="loans" onclick="goPage('loans')"><span class="ico">🏦</span><span>लोन / EMI</span></button>
-        <button class="nav-item" data-page="purchases" onclick="goPage('purchases')"><span class="ico">🛒</span><span>खरीद</span></button>
+        <button class="nav-item" data-page="purchases" onclick="goPage('purchases')"><span class="ico">🛒</span><span>खरीद / सप्लायर</span></button>
         <button class="nav-item" data-page="customers" onclick="goPage('customers')"><span class="ico">👥</span><span>ग्राहक</span></button>
-        <button class="nav-item" data-page="dues" onclick="goPage('dues')"><span class="ico">💰</span><span>बाकी</span></button>
+        <button class="nav-item" data-page="dues" onclick="goPage('dues')"><span class="ico">💰</span><span>बाकी / रिकवरी</span></button>
         <button class="nav-item" data-page="expenses" onclick="goPage('expenses')"><span class="ico">💸</span><span>खर्च</span></button>
+        <button class="nav-item" data-page="staff" onclick="goPage('staff')"><span class="ico">👷</span><span>स्टाफ / सैलरी</span></button>
+        <button class="nav-item" data-page="delivery" onclick="goPage('delivery')"><span class="ico">🚚</span><span>डिलीवरी / भाड़ा</span></button>
+        <button class="nav-item" data-page="bills" onclick="goPage('bills')"><span class="ico">🧾</span><span>बिल हिस्ट्री</span></button>
+        <button class="nav-item" data-page="reports" onclick="goPage('reports')"><span class="ico">📊</span><span>रिपोर्ट / CA एक्सपोर्ट</span></button>
       </nav>
     </div>
     <div class="sidebar-bottom">
@@ -398,48 +176,86 @@
   </aside>
 
   <div class="main-wrap">
-    <!-- Clean Header with R Logo replacing 3 lines -->
     <header class="topbar">
-      <button class="topbar-logo-btn" onclick="toggleSidebar()" aria-label="मेनू खोलें / बंद करें">
-        <img src="logo.png" alt="R" class="logo-img" onerror="this.outerHTML='<div class=&quot;logo-badge brand-font&quot;>R</div>';" />
-      </button>
-      <h2 id="pageTitle">होम</h2>
+      <div class="topbar-left">
+        <button class="topbar-logo-btn" onclick="toggleSidebar()" aria-label="मेनू">
+          <img src="logo.png" alt="R" class="logo-img" onerror="this.outerHTML='<div class=&quot;logo-badge brand-font&quot;>R</div>';" />
+        </button>
+        <h2 id="pageTitle">होम</h2>
+      </div>
+      <div class="top-tools">
+        <button class="icon-btn" onclick="openModal('searchModal')" title="ग्लोबल सर्च">🔍</button>
+        <button class="icon-btn" onclick="openModal('calcModal')" title="कैलकुलेटर">🧮</button>
+        <button class="icon-btn" onclick="openQuickCashSale()" title="तुरंत कैश बिल">⚡</button>
+        <button class="icon-btn" onclick="toggleTheme()" title="डार्क/लाइट मोड">🌓</button>
+        <span class="ver-pill">v100</span>
+      </div>
     </header>
 
     <main class="content">
+      <div id="emiCycleBanner" class="notice-warn" style="display:none;"></div>
+
       <!-- 1. होम -->
       <section id="page-home" class="page active">
         <div class="bento-grid num">
           <div class="bento-card hero span-2">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <div class="bento-label"><span class="dot"></span>हमारी सेल</div>
+            <div class="row-flex" style="justify-content:space-between;">
+              <div class="bento-label" style="margin:0;"><span class="dot"></span>हमारी सेल</div>
               <span class="emi-badge" id="homePctBadge">मेरा हिस्सा (10%): ₹0</span>
             </div>
             <div class="bento-value" id="homeSales">₹0</div>
           </div>
-          <div class="bento-card">
-            <div class="bento-label"><span class="dot slate"></span>खरीदारी</div>
-            <div class="bento-value" id="homePurchase">₹0</div>
-          </div>
-          <div class="bento-card">
-            <div class="bento-label"><span class="dot"></span>सेविंग / बचत</div>
-            <div class="bento-value" id="homeSaving">₹0</div>
-          </div>
-          <div class="bento-card">
-            <div class="bento-label"><span class="dot"></span>EMI देना है</div>
-            <div class="bento-value">₹10,200</div>
-          </div>
-          <div class="bento-card alert">
-            <div class="bento-label"><span class="dot red"></span>खर्च</div>
-            <div class="bento-value" id="homeExpense">₹0</div>
-          </div>
+          <div class="bento-card"><div class="bento-label"><span class="dot slate"></span>खरीदारी</div><div class="bento-value" id="homePurchase">₹0</div></div>
+          <div class="bento-card"><div class="bento-label"><span class="dot"></span>सेविंग / बचत</div><div class="bento-value" id="homeSaving">₹0</div></div>
+          <div class="bento-card"><div class="bento-label"><span class="dot"></span>EMI देना है</div><div class="bento-value">₹10,200</div></div>
+          <div class="bento-card alert"><div class="bento-label"><span class="dot red"></span>खर्च</div><div class="bento-value" id="homeExpense">₹0</div></div>
+          <div class="bento-card"><div class="bento-label"><span class="dot"></span>गल्ला (कैश)</div><div class="bento-value" id="homeCash">₹0</div></div>
+          <div class="bento-card"><div class="bento-label"><span class="dot slate"></span>लो-स्टॉक आइटम</div><div class="bento-value" id="homeLowStock">0</div></div>
         </div>
       </section>
 
-      <!-- 2. लोन / EMI -->
+      <!-- 2. स्टॉक / आइटम -->
+      <section id="page-inventory" class="page">
+        <div class="card">
+          <div class="row-flex">
+            <input type="text" id="invName" class="input" style="flex:1.5;min-width:130px;" placeholder="आइटम नाम" />
+            <input type="number" id="invQty" class="input" style="width:85px;" placeholder="स्टॉक" min="0" />
+            <select id="invUnit" style="width:95px;"><option>Pcs</option><option>Box</option><option>Kg</option><option>Bag</option><option>Dozen</option></select>
+            <input type="number" id="invBuy" class="input" style="width:95px;" placeholder="खरीद ₹" min="0" />
+            <input type="number" id="invSell" class="input" style="width:95px;" placeholder="बिक्री ₹" min="0" />
+            <button class="btn btn-primary" onclick="addInventoryItem()">+ जोड़ें</button>
+          </div>
+        </div>
+        <div class="card num" id="inventoryList"></div>
+      </section>
+
+      <!-- 3. गल्ला / कैशबुक -->
+      <section id="page-cashbook" class="page">
+        <div class="bento-grid num" style="margin-bottom:12px;">
+          <div class="bento-card"><div class="bento-label"><span class="dot"></span>ओपनिंग कैश</div><div class="bento-value" id="cbOpening">₹0</div></div>
+          <div class="bento-card hero"><div class="bento-label"><span class="dot"></span>क्लोजिंग गल्ला</div><div class="bento-value" id="cbClosing">₹0</div></div>
+        </div>
+        <div class="card">
+          <div class="row-flex">
+            <select id="cbType" style="width:140px;">
+              <option value="OPEN">ओपनिंग कैश</option>
+              <option value="IN">कैश आया (+)</option>
+              <option value="DRAWING">ओनर ड्रॉइंग (-)</option>
+              <option value="BANK">बैंक जमा (-)</option>
+            </select>
+            <input type="text" id="cbNote" class="input" style="flex:1;min-width:120px;" placeholder="विवरण" />
+            <input type="number" id="cbAmt" class="input" style="width:110px;" placeholder="₹ राशि" />
+            <button class="btn btn-primary" onclick="addCashEntry()">सेव</button>
+            <button class="btn btn-outline btn-sm" onclick="openModal('denomModal')">नोट गिनें</button>
+          </div>
+        </div>
+        <div class="card num" id="cashbookList"></div>
+      </section>
+
+      <!-- 4. लोन / EMI -->
       <section id="page-loans" class="page">
         <div class="card num">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="row-flex" style="justify-content:space-between;">
             <div>
               <div style="font-size:12px;color:var(--muted);font-weight:700;">मासिक EMI लक्ष्य (2 तारीख चक्र)</div>
               <div style="font-size:26px;font-weight:900;color:var(--accent);">₹10,200</div>
@@ -455,49 +271,72 @@
             <div style="font-size:12.5px;font-weight:800;color:var(--accent);">आज की EMI एंट्री</div>
             <div style="font-size:11px;color:var(--muted);" id="todayEmiSub">लक्ष्य: ₹380 / दिन</div>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div class="row-flex" style="gap:6px;">
             <input type="number" id="todayEmiInput" value="380" min="0" />
             <button class="btn btn-primary btn-sm" id="todayEmiTickBtn" onclick="lockTodayEmi()">✓</button>
             <button class="arrow-btn" onclick="goPage('emiHistory')" title="दैनिक रिकॉर्ड">›</button>
           </div>
         </div>
-
+        <div id="emiShortfallBox" class="notice-warn" style="display:none;"></div>
         <div id="loansGrid" class="bento-grid num"></div>
       </section>
 
-      <!-- 2B. EMI दैनिक रिकॉर्ड -->
       <section id="page-emiHistory" class="page">
         <button class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="goPage('loans')">‹ लोन / EMI पर वापस</button>
         <div class="card num" id="emiHistoryList"></div>
       </section>
 
-      <!-- 3. खरीद -->
+      <!-- 5. खरीद / सप्लायर -->
       <section id="page-purchases" class="page">
         <div class="card">
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="purNote" class="input" placeholder="माल / सप्लायर विवरण" />
-            <input type="number" id="purAmt" class="input" style="max-width:120px;" placeholder="₹ राशि" />
+          <div class="row-flex">
+            <input type="text" id="purSupplier" class="input" style="width:135px;" placeholder="सप्लायर नाम" />
+            <input type="text" id="purNote" class="input" style="flex:1.4;min-width:120px;" placeholder="माल विवरण" />
+            <input type="number" id="purAmt" class="input" style="width:105px;" placeholder="₹ राशि" />
+            <select id="purStatus" style="width:105px;"><option value="PAID">पेड</option><option value="DUE">उधार</option></select>
             <button class="btn btn-primary" onclick="addPurchase()">जोड़ें</button>
           </div>
         </div>
         <div id="purchasesList" class="num"></div>
       </section>
 
-      <!-- 4. ग्राहक -->
+      <!-- 6. ग्राहक -->
       <section id="page-customers" class="page">
+        <div class="card">
+          <div class="row-flex">
+            <input type="text" id="newCustName" class="input" style="flex:1.2;min-width:120px;" placeholder="ग्राहक नाम" />
+            <input type="text" id="newCustAddr" class="input" style="flex:1.2;min-width:120px;" placeholder="एरिया / पता" />
+            <input type="text" id="newCustPhone" class="input" style="width:125px;" placeholder="मोबाइल" />
+            <input type="number" id="newCustLimit" class="input" style="width:110px;" placeholder="क्रेडिट लिमिट" />
+            <button class="btn btn-primary" onclick="addCustomer()">+ ग्राहक</button>
+          </div>
+        </div>
         <div class="bento-grid num" id="customersGrid"></div>
       </section>
 
-      <!-- 5. बाकी -->
+      <!-- 7. बाकी / रिकवरी -->
       <section id="page-dues" class="page">
+        <div class="row-flex" style="margin-bottom:10px;">
+          <button class="btn btn-outline btn-sm" onclick="setDueFilter('all')">सभी</button>
+          <button class="btn btn-outline btn-sm" onclick="setDueFilter('overdue')">बकाया (₹0 से अधिक)</button>
+        </div>
         <div class="card num" id="duesList"></div>
       </section>
 
-      <!-- 6. खर्च -->
+      <!-- 8. खर्च -->
       <section id="page-expenses" class="page">
         <div class="date-strip" id="expDateStrip"></div>
+        <div class="card" style="margin-bottom:10px;">
+          <div class="row-flex">
+            <input type="text" id="expSearchInp" class="input" style="flex:1;" placeholder="खर्च खोजें..." oninput="renderAll()" />
+            <select id="expCatFilter" style="width:140px;" onchange="renderAll()">
+              <option value="ALL">सभी श्रेणी</option><option value="सामान्य">सामान्य</option><option value="पेट्रोल">पेट्रोल</option><option value="चाय/नाश्ता">चाय/नाश्ता</option><option value="रिचार्ज">रिचार्ज</option><option value="भाड़ा/पैकिंग">भाड़ा/पैकिंग</option>
+            </select>
+            <button class="btn btn-outline btn-sm" id="undoExpBtn" style="display:none;" onclick="undoLastExpense()">↩ Undo</button>
+          </div>
+        </div>
         <div class="card num">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
             <strong id="expDateLabel" style="font-size:14px;">आज का खर्च</strong>
             <span class="emi-badge" id="expDayTotal">₹380</span>
           </div>
@@ -505,18 +344,74 @@
         </div>
       </section>
 
-      <!-- 7. सेटिंग्स -->
+      <!-- 9. स्टाफ / सैलरी -->
+      <section id="page-staff" class="page">
+        <div class="card">
+          <div class="row-flex">
+            <input type="text" id="stName" class="input" style="flex:1.4;min-width:130px;" placeholder="स्टाफ नाम" />
+            <input type="number" id="stSalary" class="input" style="width:120px;" placeholder="मासिक सैलरी ₹" />
+            <button class="btn btn-primary" onclick="addStaff()">+ स्टाफ</button>
+          </div>
+        </div>
+        <div class="card num" id="staffList"></div>
+      </section>
+
+      <!-- 10. डिलीवरी / भाड़ा -->
+      <section id="page-delivery" class="page">
+        <div class="card">
+          <div class="row-flex">
+            <input type="text" id="delParty" class="input" style="flex:1.2;min-width:120px;" placeholder="ग्राहक / बिल #" />
+            <input type="text" id="delDriver" class="input" style="flex:1;min-width:110px;" placeholder="ड्राइवर / गाड़ी नं." />
+            <input type="number" id="delFare" class="input" style="width:95px;" placeholder="भाड़ा ₹" />
+            <button class="btn btn-primary" onclick="addDelivery()">+ जोड़ें</button>
+          </div>
+        </div>
+        <div class="card num" id="deliveryList"></div>
+      </section>
+
+      <!-- 11. बिल हिस्ट्री -->
+      <section id="page-bills" class="page">
+        <div class="card num" id="billsHistoryList"></div>
+      </section>
+
+      <!-- 12. रिपोर्ट / CA एक्सपोर्ट -->
+      <section id="page-reports" class="page">
+        <div class="card">
+          <div class="row-flex" style="justify-content:space-between;">
+            <strong>मासिक क्लोजिंग व CA एक्सपोर्ट</strong>
+            <div class="row-flex" style="gap:6px;">
+              <select id="reportMonthSel" style="width:135px;" onchange="renderAll()"></select>
+              <button class="btn btn-outline btn-sm no-print" onclick="exportCSV()">📥 CSV</button>
+              <button class="btn btn-outline btn-sm no-print" onclick="window.print()">🖨️</button>
+            </div>
+          </div>
+        </div>
+        <div class="card num" id="reportSummary"></div>
+      </section>
+
+      <!-- 13. सेटिंग्स -->
       <section id="page-settings" class="page">
         <div class="card">
-          <div style="font-weight:800;font-size:15px;margin-bottom:6px;">R Group</div>
-          <div style="font-size:13px;color:var(--muted);">मोबाइल: +91 7654759543</div>
-          <div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:6px;" id="syncStatusText">☁️ क्लाउड सिंक कनेक्ट हो रहा है...</div>
-          <div style="margin-top:14px;">
-            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">सेल परसेंटेज (%) सेट करें:</label>
-            <div style="display:flex;gap:8px;max-width:240px;">
-              <input type="number" id="pctSettingInp" class="input" min="0" max="100" value="10" />
-              <button class="btn btn-primary btn-sm" onclick="saveSalePct()">सेव</button>
+          <div style="font-weight:800;font-size:15px;margin-bottom:4px;">R Group (Local-Only v100-PRO)</div>
+          <div style="font-size:13px;color:var(--muted);">मोबाइल: +91 7654759543 • क्लाउड सिंक बंद • <span id="storageUsageTxt"></span></div>
+          <div class="row-flex" style="margin-top:14px;">
+            <div>
+              <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">सेल %:</label>
+              <div class="row-flex"><input type="number" id="pctSettingInp" class="input" style="width:90px;" min="0" max="100" value="10" /><button class="btn btn-primary btn-sm" onclick="saveSalePct()">सेव</button></div>
             </div>
+            <div>
+              <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">फ़ॉन्ट साइज:</label>
+              <div class="row-flex">
+                <button class="btn btn-outline btn-sm" onclick="setFontSize(13)">छोटा</button>
+                <button class="btn btn-outline btn-sm" onclick="setFontSize(14)">मीडियम</button>
+                <button class="btn btn-outline btn-sm" onclick="setFontSize(16)">बड़ा</button>
+              </div>
+            </div>
+          </div>
+          <div class="row-flex" style="margin-top:16px;">
+            <button class="btn btn-outline btn-sm" onclick="exportBackup()">⬇️ JSON बैकअप</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">⬆️ रिस्टोर<input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
+            <button class="btn btn-danger btn-sm" onclick="resetLocalData()">रीसेट</button>
           </div>
         </div>
       </section>
@@ -525,55 +420,107 @@
 
   <!-- Full-Screen Admin Overlay -->
   <div id="adminOverlay">
-    <button class="admin-return-fab" onclick="closeAdmin()" title="बिलिंग ऐप पर वापस जाएं">🏠</button>
-    <iframe id="adminFrame" src="admin.html" title="Admin"></iframe>
+    <button class="admin-return-fab" onclick="closeAdmin()" title="होम पर वापस जाएं">🏠</button>
+    <iframe id="adminFrame" src="admin.html" title="एडमिन"></iframe>
   </div>
 
-  <!-- Expenses Floating '+' Button -->
+  <!-- Expense FAB & Modal -->
   <button id="expFab" class="fab" onclick="openModal('expModal')" title="नया खर्च">+</button>
-
-  <!-- Expense Modal -->
   <div id="expModal" class="modal-bg">
     <div class="modal">
       <div class="modal-head"><h3>नया खर्च जोड़ें</h3><button class="close-x" onclick="closeModal('expModal')">×</button></div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="expNoteInp" class="input" placeholder="विवरण (जैसे: पेट्रोल, चाय, रिचार्ज)" />
+        <input type="text" id="expNoteInp" class="input" placeholder="विवरण (पेट्रोल, चाय, रिचार्ज)" />
+        <select id="expCatInp"><option value="सामान्य">सामान्य</option><option value="पेट्रोल">पेट्रोल</option><option value="चाय/नाश्ता">चाय/नाश्ता</option><option value="रिचार्ज">रिचार्ज</option><option value="भाड़ा/पैकिंग">भाड़ा/पैकिंग</option></select>
         <input type="number" id="expAmtInp" class="input" placeholder="राशि (₹)" min="1" />
-        <button class="btn btn-primary" onclick="saveTodayExpense()">सेव करें (सही समय के साथ)</button>
+        <button class="btn btn-primary" onclick="saveTodayExpense()">सेव करें</button>
       </div>
     </div>
   </div>
 
-  <!-- Customer Detail & A4 Bill Modal -->
+  <!-- Global Search Modal -->
+  <div id="searchModal" class="modal-bg">
+    <div class="modal">
+      <div class="modal-head"><h3>🔍 ग्लोबल सर्च</h3><button class="close-x" onclick="closeModal('searchModal')">×</button></div>
+      <input type="text" id="globalSearchInp" class="input" placeholder="ग्राहक, बिल #, या आइटम खोजें..." oninput="runGlobalSearch()" />
+      <div id="globalSearchRes" style="margin-top:10px;font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- Quick Calculator Modal -->
+  <div id="calcModal" class="modal-bg">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-head"><h3>🧮 कैलकुलेटर</h3><button class="close-x" onclick="closeModal('calcModal')">×</button></div>
+      <input type="text" id="calcDisp" class="input num" readonly style="text-align:right;font-size:20px;font-weight:800;" value="0" />
+      <div class="calc-grid">
+        <button class="calc-btn op" onclick="calcAct('C')">C</button><button class="calc-btn op" onclick="calcAct('/')">÷</button><button class="calc-btn op" onclick="calcAct('*')">×</button><button class="calc-btn op" onclick="calcAct('B')">⌫</button>
+        <button class="calc-btn" onclick="calcAct('7')">7</button><button class="calc-btn" onclick="calcAct('8')">8</button><button class="calc-btn" onclick="calcAct('9')">9</button><button class="calc-btn op" onclick="calcAct('-')">−</button>
+        <button class="calc-btn" onclick="calcAct('4')">4</button><button class="calc-btn" onclick="calcAct('5')">5</button><button class="calc-btn" onclick="calcAct('6')">6</button><button class="calc-btn op" onclick="calcAct('+')">+</button>
+        <button class="calc-btn" onclick="calcAct('1')">1</button><button class="calc-btn" onclick="calcAct('2')">2</button><button class="calc-btn" onclick="calcAct('3')">3</button><button class="calc-btn op" onclick="calcAct('=')">=</button>
+        <button class="calc-btn" style="grid-column:span 2;" onclick="calcAct('0')">0</button><button class="calc-btn" onclick="calcAct('.')">.</button><button class="calc-btn op" onclick="calcAct('=')">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Note Denomination Counter Modal -->
+  <div id="denomModal" class="modal-bg">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head"><h3>💵 नोट गिनती कैलकुलेटर</h3><button class="close-x" onclick="closeModal('denomModal')">×</button></div>
+      <div class="num" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row-flex"><span style="width:65px;font-weight:700;">₹500 ×</span><input type="number" id="dn500" class="input" style="flex:1;" value="0" oninput="calcDenom()" /></div>
+        <div class="row-flex"><span style="width:65px;font-weight:700;">₹200 ×</span><input type="number" id="dn200" class="input" style="flex:1;" value="0" oninput="calcDenom()" /></div>
+        <div class="row-flex"><span style="width:65px;font-weight:700;">₹100 ×</span><input type="number" id="dn100" class="input" style="flex:1;" value="0" oninput="calcDenom()" /></div>
+        <div class="row-flex"><span style="width:65px;font-weight:700;">₹50 ×</span><input type="number" id="dn50" class="input" style="flex:1;" value="0" oninput="calcDenom()" /></div>
+        <div class="row-flex"><span style="width:65px;font-weight:700;">₹20 ×</span><input type="number" id="dn20" class="input" style="flex:1;" value="0" oninput="calcDenom()" /></div>
+        <div class="row-flex"><span style="width:65px;font-weight:700;">₹10 ×</span><input type="number" id="dn10" class="input" style="flex:1;" value="0" oninput="calcDenom()" /></div>
+        <div style="font-size:18px;font-weight:900;color:var(--accent);text-align:right;margin-top:6px;">कुल कैश: <span id="dnTotal">₹0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer & Multi-Item A4 Bill Modal -->
   <div id="custModal" class="modal-bg">
     <div class="modal">
       <div class="modal-head"><h3 id="cmName">ग्राहक</h3><button class="close-x" onclick="closeModal('custModal')">×</button></div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;" id="cmMeta"></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--surface-soft);border:1px solid var(--accent-border);border-radius:12px;margin-bottom:12px;" class="num">
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;" id="cmMeta"></div>
+      <div class="row-flex" style="justify-content:space-between;padding:11px;background:var(--surface-soft);border:1px solid var(--accent-border);border-radius:12px;margin-bottom:9px;" class="num">
         <span style="font-size:13px;font-weight:700;">बाकी राशि</span>
         <strong style="font-size:18px;color:var(--accent);" id="cmDue">₹0</strong>
       </div>
-      <button class="btn btn-primary" style="width:100%;" onclick="toggleA4Builder()">🧾 नया बिल (A4)</button>
+      <div class="row-flex" style="margin-bottom:9px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="toggleA4Builder()">🧾 नया बिल (A4)</button>
+        <button class="btn btn-outline" style="flex:1;" onclick="receivePartialPayment()">💵 जमा लें</button>
+        <button class="btn btn-outline btn-sm" onclick="sendDueReminder()">📲 रिमाइंडर</button>
+        <button class="btn btn-outline btn-sm" onclick="editActiveCustomer()">✏️</button>
+        <button class="btn btn-outline btn-sm" onclick="printCustomerStatement()">📄</button>
+      </div>
+      <div id="cmLedgerBox" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
 
-      <div id="a4BuilderWrap" style="display:none;margin-top:12px;">
-        <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px;margin-bottom:6px;">
-          <input type="text" id="biName" class="input" placeholder="सामान" />
-          <input type="number" id="biQty" class="input" placeholder="मात्रा" value="1" min="1" oninput="updateA4Preview()" />
-          <input type="number" id="biRate" class="input" placeholder="रेट" min="0" oninput="updateA4Preview()" />
+      <div id="a4BuilderWrap" style="display:none;margin-top:8px;">
+        <div id="billItemsContainer"></div>
+        <div class="row-flex" style="margin:6px 0 8px;">
+          <button class="btn btn-outline btn-sm" onclick="addBillItemRow()">+ आइटम</button>
+          <input type="number" id="biFreight" class="input" style="flex:1;" placeholder="भाड़ा ₹" min="0" oninput="updateA4Preview()" />
+          <input type="number" id="biDiscount" class="input" style="width:85px;" placeholder="छूट ₹" min="0" oninput="updateA4Preview()" />
+          <input type="number" id="biPaidNow" class="input" style="width:95px;" placeholder="अभी जमा ₹" min="0" oninput="updateA4Preview()" />
         </div>
-        <div style="margin-bottom:8px;">
-          <input type="number" id="biFreight" class="input" placeholder="भाड़ा (₹) — वैकल्पिक" value="" min="0" oninput="updateA4Preview()" />
+        <div class="row-flex" style="margin-bottom:8px;">
+          <select id="biType" style="width:110px;" onchange="updateA4Preview()"><option value="TAX">पक्का बिल</option><option value="EST">कच्चा/एस्टीमेट</option></select>
+          <select id="biMode" style="width:105px;" onchange="updateA4Preview()"><option value="Cash">Cash</option><option value="UPI / QR">UPI / QR</option><option value="Bank">Bank</option></select>
+          <select id="biGstType" style="width:125px;" onchange="updateA4Preview()"><option value="NONE">No GST</option><option value="CGST">CGST+SGST 18%</option><option value="IGST">IGST 18%</option></select>
         </div>
+
         <div class="a4-bill num" id="a4PreviewBox">
           <div class="a4-head">
             <div style="display:flex;align-items:center;gap:8px;">
-              <img src="logo.png" alt="R Group Logo" style="width:42px;height:42px;object-fit:contain;border-radius:8px;border:1px solid #0d6e52;background:#fff;padding:2px;" onerror="this.style.display='none';" />
+              <img src="logo.png" alt="R Group Logo" style="width:40px;height:40px;object-fit:contain;border-radius:8px;border:1px solid #0d6e52;background:#fff;padding:2px;" onerror="this.style.display='none';" />
               <div>
-                <div class="brand-font" style="font-size:17px;font-weight:900;color:#0d6e52;">R GROUP</div>
-                <div style="font-size:10.5px;color:#475569;">मो: +91 7654759543</div>
+                <div class="brand-font" style="font-size:16px;font-weight:900;color:#0d6e52;">R GROUP</div>
+                <div style="font-size:10px;color:#475569;" id="a4DocType">TAX INVOICE • +91 7654759543</div>
               </div>
             </div>
-            <div style="text-align:right;font-size:11px;color:#1e293b;">
+            <div style="text-align:right;font-size:10.5px;color:#1e293b;">
+              <div>बिल #: <strong id="a4InvNo"></strong></div>
               <div>तारीख: <strong id="a4Date"></strong></div>
               <div>ग्राहक: <strong id="a4Cust"></strong></div>
             </div>
@@ -582,52 +529,36 @@
             <thead><tr><th>सामान</th><th style="text-align:right;">मात्रा</th><th style="text-align:right;">रेट</th><th style="text-align:right;">राशि</th></tr></thead>
             <tbody id="a4Body"></tbody>
           </table>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed #0d6e52;">
+          <div id="a4MetaExtra" style="font-size:11px;color:#334155;margin-top:8px;text-align:right;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #0d6e52;">
             <div style="text-align:center;">
-              <img src="qr.png" alt="Payment QR" style="width:76px;height:76px;object-fit:contain;border:1px solid #0d6e52;border-radius:6px;background:#fff;padding:2px;" onerror="this.style.display='none';" />
+              <img src="qr.png" alt="Payment QR" style="width:74px;height:74px;object-fit:contain;border:1px solid #0d6e52;border-radius:6px;background:#fff;padding:2px;" onerror="this.style.display='none';" />
               <div style="font-size:9px;color:#0d6e52;font-weight:700;">स्कैन कर पेमेंट करें</div>
             </div>
-            <div style="text-align:right;font-size:16px;font-weight:900;color:#0d6e52;">कुल अमाउंट: <span id="a4Total">₹0</span></div>
+            <div style="text-align:right;">
+              <div style="font-size:15.5px;font-weight:900;color:#0d6e52;">बिल अमाउंट: <span id="a4Total">₹0</span></div>
+              <div style="font-size:11px;color:#334155;" id="a4NetDueLine"></div>
+            </div>
           </div>
         </div>
-        <button class="btn btn-primary" style="width:100%;margin-top:10px;" onclick="saveCustomerBill()">बिल सेव करें</button>
+
+        <div class="row-flex" style="margin-top:10px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="saveCustomerBill()">बिल सेव करें</button>
+          <button class="btn btn-outline" style="flex:1;" onclick="shareBillWhatsAppImage()">📲 WhatsApp इमेज</button>
+          <button class="btn btn-outline btn-sm" onclick="copyBillWhatsAppText()">📋</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️</button>
+        </div>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase Compat SDK for Direct HTML Auto Sync -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
   <script>
-    /* Firebase Cloud Auto Sync + Offline Persistence Setup (r-group-billing) */
-    const firebaseConfig = {
-      apiKey: "AIzaSyCf6Z19JOZbRgClrrTztFtjDYK0Wp2dAmk",
-      authDomain: "r-group-billing.firebaseapp.com",
-      projectId: "r-group-billing",
-      storageBucket: "r-group-billing.firebasestorage.app",
-      messagingSenderId: "861968493087",
-      appId: "1:861968493087:web:a86a933941cebccacdc32a",
-      measurementId: "G-J8NCN4V4TW"
-    };
-
-    let db = null;
-    let docRef = null;
-    try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      db.enablePersistence().catch(err => console.warn('Offline persistence:', err.code));
-      docRef = db.collection('app_settings').doc('rgroup_billing_main');
-    } catch (e) {
-      console.warn('Firebase init error:', e);
-    }
-
-    const KEY = 'rgroup_unified_suite_2027_v2';
-    const PENDING_SYNC_KEY = 'rgroup_pending_sync_2027';
+    const KEY = 'rgroup_local_v100_pro_2027';
     const FIXED_EMI_DAILY = 380;
     const MONTHLY_EMI_TARGET = 10200;
+    const ADMIN_HASH = '#rgroup-admin';
 
     const PERMANENT_LOANS = [
       { id: 'l1', title: 'Kotak Mahindra Bank', amt: 3500, totalMonths: 24, paidMonths: 1, nextDate: '2 जनवरी 2027' },
@@ -636,9 +567,18 @@
       { id: 'l4', title: 'Jewellery Loan', amt: 1200, totalMonths: 48, paidMonths: 1, nextDate: '2 जनवरी 2027' }
     ];
 
+    const TITLES = {
+      home: 'होम', inventory: 'स्टॉक / आइटम', cashbook: 'गल्ला / कैशबुक',
+      loans: 'लोन / EMI', emiHistory: 'EMI दैनिक रिकॉर्ड', purchases: 'खरीद / सप्लायर',
+      customers: 'ग्राहक', dues: 'बाकी / रिकवरी', expenses: 'खर्च',
+      staff: 'स्टाफ / सैलरी', delivery: 'डिलीवरी / भाड़ा', bills: 'बिल हिस्ट्री',
+      reports: 'रिपोर्ट / CA एक्सपोर्ट', settings: 'सेटिंग्स'
+    };
+
     function todayISO() { return new Date().toISOString().slice(0, 10); }
     function fmtINR(n) { return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN'); }
     function fmtDateDisp(iso) { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
+    function nowTime() { return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }); }
     function toast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.add('show');
@@ -648,24 +588,20 @@
     function defaultState() {
       return {
         customers: [
-          { id: 'c1', name: 'हैदर भाई', addr: 'चेनारी, बिहार', phone: '', due: 0 },
-          { id: 'c2', name: 'पप्पू भाई', addr: 'विंध्याचल, यूपी', phone: '', due: 0 },
-          { id: 'c3', name: 'इमरान भाई', addr: 'कुदरा, बिहार', phone: '', due: 0 },
-          { id: 'c4', name: 'अमरजीत भाई', addr: 'कुदरा, बिहार', phone: '', due: 0 }
+          { id: 'c0', name: 'वॉक-इन ग्राहक (Cash)', addr: 'काउंटर सेल', phone: '', due: 0, limit: 0, payments: [] },
+          { id: 'c1', name: 'हैदर भाई', addr: 'चेनारी, बिहार', phone: '', due: 0, limit: 50000, payments: [] },
+          { id: 'c2', name: 'पप्पू भाई', addr: 'विंध्याचल, यूपी', phone: '', due: 0, limit: 50000, payments: [] },
+          { id: 'c3', name: 'इमरान भाई', addr: 'कुदरा, बिहार', phone: '', due: 0, limit: 50000, payments: [] },
+          { id: 'c4', name: 'अमरजीत भाई', addr: 'कुदरा, बिहार', phone: '', due: 0, limit: 50000, payments: [] }
         ],
-        bills: [],
-        purchases: [],
-        emiRecords: {},
-        expensesByDate: {},
-        salePct: 10
+        inventory: [], cashbook: [], staff: [], deliveries: [],
+        bills: [], purchases: [], emiRecords: {}, loanPaidMap: {}, expensesByDate: {},
+        salePct: 10, billSeq: 101, dark: false, fontSize: 14
       };
     }
 
     function loadState() {
-      try {
-        const raw = localStorage.getItem(KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
+      try { const raw = localStorage.getItem(KEY); if (raw) return Object.assign(defaultState(), JSON.parse(raw)); } catch (e) {}
       return defaultState();
     }
 
@@ -673,107 +609,40 @@
     let activePage = 'home';
     let selectedExpDate = todayISO();
     let activeCustId = null;
-    let isRemoteUpdate = false;
+    let draftItems = [{ name: '', qty: 1, rate: 0 }];
+    let dueFilter = 'all';
+    let lastDeletedExpense = null;
+    let calcExpr = '';
 
-    function setSyncStatus(msg) {
-      const el = document.getElementById('syncStatusText');
-      if (el) el.textContent = msg;
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); renderAll(); }
+    function toggleTheme() { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); save(); }
+    function setFontSize(px) { state.fontSize = px; document.documentElement.style.setProperty('--base-fs', px + 'px'); save(); toast('फ़ॉन्ट अपडेट हुआ'); }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar'), bd = document.getElementById('sidebarBackdrop');
+      const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+      sb.classList.toggle('open', open); bd.classList.toggle('show', open);
     }
 
-    function pushToCloud() {
-      if (!docRef) return;
-      docRef.set(state)
-        .then(() => {
-          localStorage.removeItem(PENDING_SYNC_KEY);
-          setSyncStatus('☁️ क्लाउड सिंक: लाइव चालू और सेव्ड');
-        })
-        .catch(() => {
-          localStorage.setItem(PENDING_SYNC_KEY, '1');
-          setSyncStatus('⚠️ ऑफ़लाइन (नेट आते ही अपने आप सिंक होगा)');
-        });
-    }
-
-    function save() {
-      localStorage.setItem(KEY, JSON.stringify(state));
-      renderAll();
-      if (!isRemoteUpdate) {
-        if (navigator.onLine) {
-          pushToCloud();
-        } else {
-          localStorage.setItem(PENDING_SYNC_KEY, '1');
-          setSyncStatus('⚠️ ऑफ़लाइन (नेट आते ही अपने आप सिंक होगा)');
-        }
-      }
-    }
-
-    /* Auto-Sync when device comes back Online */
-    window.addEventListener('online', () => {
-      if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
-        pushToCloud();
-        toast('ऑनलाइन होते ही डेटा सिंक हो गया');
-      } else {
-        setSyncStatus('☁️ क्लाउड सिंक: लाइव चालू');
-      }
-    });
-    window.addEventListener('offline', () => {
-      setSyncStatus('⚠️ ऑफ़लाइन (डेटा फोन में सुरक्षित है)');
-    });
-
-    /* Real-time Firestore Listener */
-    if (docRef) {
-      docRef.onSnapshot(snap => {
-        if (localStorage.getItem(PENDING_SYNC_KEY) === '1') {
-          if (navigator.onLine) pushToCloud();
-          return;
-        }
-        if (snap.exists) {
-          isRemoteUpdate = true;
-          state = Object.assign(defaultState(), snap.data());
-          localStorage.setItem(KEY, JSON.stringify(state));
-          renderAll();
-          isRemoteUpdate = false;
-          setSyncStatus('☁️ क्लाउड सिंक: लाइव चालू');
-        } else if (navigator.onLine) {
-          pushToCloud();
-        }
-      }, err => {
-        console.warn('Sync error:', err);
-        setSyncStatus('⚠️ ऑफ़लाइन (लोकल सुरक्षित)');
-      });
-    }
-
-    function toggleSidebar(forceState) {
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('sidebarBackdrop');
-      const isOpen = typeof forceState === 'boolean' ? forceState : !sb.classList.contains('open');
-      sb.classList.toggle('open', isOpen);
-      bd.classList.toggle('show', isOpen);
-    }
-
-    /* Full-Screen Admin + Hardware/Browser Back Button Support */
     function openAdmin() {
       toggleSidebar(false);
       document.getElementById('adminFrame').src = 'admin.html';
       document.getElementById('adminOverlay').classList.add('open');
-      history.pushState({ view: 'admin' }, '', '#admin');
+      if (location.hash !== ADMIN_HASH) history.pushState({ rgroupOverlay: 'admin' }, '', ADMIN_HASH);
     }
-    function closeAdmin() {
+    function closeAdmin(fromHistory = false) {
       document.getElementById('adminOverlay').classList.remove('open');
-      if (location.hash === '#admin') {
-        history.back();
-      }
+      if (!fromHistory && location.hash === ADMIN_HASH) history.back();
+    }
+    function syncOverlayWithHash() {
+      if (location.hash !== ADMIN_HASH && document.getElementById('adminOverlay').classList.contains('open')) closeAdmin(true);
     }
     window.addEventListener('popstate', () => {
-      if (document.getElementById('adminOverlay').classList.contains('open')) {
-        document.getElementById('adminOverlay').classList.remove('open');
-      }
+      if (document.getElementById('adminOverlay').classList.contains('open')) { closeAdmin(true); return; }
+      const openModalEl = document.querySelector('.modal-bg.active');
+      if (openModalEl) openModalEl.classList.remove('active');
     });
-
-    const TITLES = {
-      home: 'होम', loans: 'लोन / EMI', emiHistory: 'EMI दैनिक रिकॉर्ड',
-      purchases: 'खरीद', customers: 'ग्राहक', dues: 'बाकी',
-      expenses: 'खर्च', settings: 'सेटिंग्स'
-    };
+    window.addEventListener('hashchange', syncOverlayWithHash);
 
     function goPage(p) {
       activePage = p;
@@ -781,227 +650,554 @@
       document.getElementById('page-' + p).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === p || (p === 'emiHistory' && b.dataset.page === 'loans')));
       document.getElementById('pageTitle').textContent = TITLES[p] || 'R Group';
-      toggleSidebar(false);
-      updateExpFab();
-      renderAll();
+      toggleSidebar(false); updateExpFab(); renderAll();
     }
 
     function openModal(id) { document.getElementById(id).classList.add('active'); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+    function openQuickCashSale() { openCustomerModal('c0'); document.getElementById('a4BuilderWrap').style.display = 'block'; }
+
+    // Calculator
+    function calcAct(k) {
+      if (k === 'C') calcExpr = '';
+      else if (k === 'B') calcExpr = calcExpr.slice(0, -1);
+      else if (k === '=') { try { calcExpr = String(Function('"use strict";return (' + (calcExpr || '0') + ')')()); } catch (e) { calcExpr = 'Err'; } }
+      else calcExpr += k;
+      document.getElementById('calcDisp').value = calcExpr || '0';
+    }
+    function calcDenom() {
+      const sum = (Number(dn500.value)||0)*500 + (Number(dn200.value)||0)*200 + (Number(dn100.value)||0)*100 + (Number(dn50.value)||0)*50 + (Number(dn20.value)||0)*20 + (Number(dn10.value)||0)*10;
+      document.getElementById('dnTotal').textContent = fmtINR(sum);
+    }
+
+    // Global Search
+    function runGlobalSearch() {
+      const q = (document.getElementById('globalSearchInp').value || '').trim().toLowerCase();
+      if (!q) { document.getElementById('globalSearchRes').innerHTML = ''; return; }
+      const cs = state.customers.filter(c => c.name.toLowerCase().includes(q)).map(c => `<div class="exp-row" style="cursor:pointer;" onclick="closeModal('searchModal');openCustomerModal('${c.id}')"><span>👥 ${c.name}</span><strong>${fmtINR(c.due)}</strong></div>`);
+      const bs = state.bills.filter(b => (b.invNo + ' ' + b.custName).toLowerCase().includes(q)).map(b => `<div class="exp-row"><span>🧾 ${b.invNo} • ${b.custName}</span><strong>${fmtINR(b.total)}</strong></div>`);
+      const is = state.inventory.filter(i => i.name.toLowerCase().includes(q)).map(i => `<div class="exp-row"><span>📦 ${i.name} (${i.qty} ${i.unit})</span><strong>₹${i.sell}</strong></div>`);
+      document.getElementById('globalSearchRes').innerHTML = [...cs, ...bs, ...is].join('') || '<div style="color:var(--muted);">कोई परिणाम नहीं</div>';
+    }
+
+    // Inventory
+    function addInventoryItem() {
+      const name = document.getElementById('invName').value.trim();
+      const qty = parseFloat(document.getElementById('invQty').value) || 0;
+      const unit = document.getElementById('invUnit').value;
+      const buy = parseFloat(document.getElementById('invBuy').value) || 0;
+      const sell = parseFloat(document.getElementById('invSell').value) || 0;
+      if (!name) return toast('आइटम नाम लिखें');
+      state.inventory.push({ id: 'i' + Date.now(), name, qty, unit, buy, sell });
+      document.getElementById('invName').value = ''; document.getElementById('invQty').value = ''; document.getElementById('invBuy').value = ''; document.getElementById('invSell').value = '';
+      save(); toast('स्टॉक जुड़ गया');
+    }
+    function adjStock(id, delta) {
+      const it = state.inventory.find(x => x.id === id); if (!it) return;
+      it.qty = Math.max(0, Number(it.qty || 0) + delta); save();
+    }
+
+    // Cashbook
+    function addCashEntry() {
+      const type = document.getElementById('cbType').value;
+      const note = document.getElementById('cbNote').value.trim() || type;
+      const amt = parseFloat(document.getElementById('cbAmt').value) || 0;
+      if (!amt) return toast('राशि लिखें');
+      state.cashbook.push({ id: 'cb' + Date.now(), type, note, amt, date: fmtDateDisp(todayISO()), time: nowTime() });
+      document.getElementById('cbNote').value = ''; document.getElementById('cbAmt').value = '';
+      save(); toast('कैशबुक अपडेट हुई');
+    }
+
+    // Staff
+    function addStaff() {
+      const name = document.getElementById('stName').value.trim();
+      const salary = parseFloat(document.getElementById('stSalary').value) || 0;
+      if (!name) return toast('स्टाफ नाम लिखें');
+      state.staff.push({ id: 's' + Date.now(), name, salary, days: 0, advance: 0 });
+      document.getElementById('stName').value = ''; document.getElementById('stSalary').value = '';
+      save(); toast('स्टाफ जुड़ गया');
+    }
+    function markStaffDay(id, d) { const s = state.staff.find(x => x.id === id); if (!s) return; s.days = Math.max(0, (s.days || 0) + d); save(); }
+    function addStaffAdv(id) {
+      const s = state.staff.find(x => x.id === id); if (!s) return;
+      const a = parseFloat(prompt(`${s.name} को एडवांस/खर्ची (₹):`, '')); if (!a) return;
+      s.advance = (s.advance || 0) + a; save(); toast('एडवांस दर्ज हुआ');
+    }
+
+    // Delivery
+    function addDelivery() {
+      const party = document.getElementById('delParty').value.trim();
+      const driver = document.getElementById('delDriver').value.trim() || 'लोकल';
+      const fare = parseFloat(document.getElementById('delFare').value) || 0;
+      if (!party) return toast('ग्राहक/बिल लिखें');
+      state.deliveries.push({ id: 'd' + Date.now(), party, driver, fare, status: 'Pending', date: fmtDateDisp(todayISO()) });
+      document.getElementById('delParty').value = ''; document.getElementById('delDriver').value = ''; document.getElementById('delFare').value = '';
+      save(); toast('डिलीवरी जुड़ी');
+    }
+    function nextDelStatus(id) {
+      const d = state.deliveries.find(x => x.id === id); if (!d) return;
+      const order = ['Pending', 'Packed', 'Dispatched', 'Delivered'];
+      d.status = order[(order.indexOf(d.status) + 1) % order.length]; save();
+    }
 
     function getPastDates(count = 10) {
-      const arr = [];
-      const now = new Date();
-      for (let i = 0; i < count; i++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() - i);
-        arr.push(d.toISOString().slice(0, 10));
-      }
+      const arr = [], now = new Date();
+      for (let i = 0; i < count; i++) { const d = new Date(now); d.setDate(now.getDate() - i); arr.push(d.toISOString().slice(0, 10)); }
       return arr;
     }
 
     function lockTodayEmi() {
-      const t = todayISO();
-      if (state.emiRecords[t] !== undefined) return;
-      const val = Math.max(0, parseFloat(document.getElementById('todayEmiInput').value) || 0);
-      state.emiRecords[t] = val;
-      save();
-      toast('आज की EMI लॉक और सेव हो गई');
+      const t = todayISO(); if (state.emiRecords[t] !== undefined) return;
+      state.emiRecords[t] = Math.max(0, parseFloat(document.getElementById('todayEmiInput').value) || 0);
+      save(); toast('आज की EMI लॉक हो गई');
     }
-
+    function toggleLoanPaid(id) {
+      const k = id + '_2027_01'; state.loanPaidMap[k] = !state.loanPaidMap[k];
+      save(); toast(state.loanPaidMap[k] ? 'किस्त जमा मार्क हुई' : 'किस्त पेंडिंग मार्क हुई');
+    }
     function saveSalePct() {
       const val = parseFloat(document.getElementById('pctSettingInp').value);
-      if (isNaN(val) || val < 0 || val > 100) return toast('0 से 100 के बीच % डालें');
-      state.salePct = val;
-      save();
-      toast('सेल परसेंटेज अपडेट हुआ: ' + val + '%');
+      if (isNaN(val) || val < 0 || val > 100) return toast('0–100 % डालें');
+      state.salePct = val; save(); toast('सेल % सेव हुआ');
     }
 
     function addPurchase() {
+      const supplier = document.getElementById('purSupplier').value.trim() || 'सामान्य सप्लायर';
       const note = document.getElementById('purNote').value.trim() || 'खरीदारी';
       const amt = parseFloat(document.getElementById('purAmt').value) || 0;
+      const status = document.getElementById('purStatus').value;
       if (!amt) return toast('राशि लिखें');
-      const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-      state.purchases.push({ id: 'p' + Date.now(), note, amt, date: fmtDateDisp(todayISO()), time });
-      document.getElementById('purNote').value = '';
-      document.getElementById('purAmt').value = '';
-      save(); toast('खरीदारी दर्ज और सेव हुई');
+      state.purchases.push({ id: 'p' + Date.now(), supplier, note, amt, status, date: fmtDateDisp(todayISO()), time: nowTime() });
+      document.getElementById('purSupplier').value = ''; document.getElementById('purNote').value = ''; document.getElementById('purAmt').value = '';
+      save(); toast('खरीद दर्ज हुई');
     }
 
-    function updateExpFab() {
-      const show = activePage === 'expenses' && selectedExpDate === todayISO();
-      document.getElementById('expFab').classList.toggle('show', show);
+    function addCustomer() {
+      const name = document.getElementById('newCustName').value.trim();
+      const addr = document.getElementById('newCustAddr').value.trim() || 'स्थानीय';
+      const phone = document.getElementById('newCustPhone').value.trim();
+      const limit = parseFloat(document.getElementById('newCustLimit').value) || 0;
+      if (!name) return toast('ग्राहक नाम लिखें');
+      state.customers.push({ id: 'c' + Date.now(), name, addr, phone, due: 0, limit, payments: [] });
+      document.getElementById('newCustName').value = ''; document.getElementById('newCustAddr').value = ''; document.getElementById('newCustPhone').value = ''; document.getElementById('newCustLimit').value = '';
+      save(); toast('ग्राहक जुड़ गया');
     }
+
+    function editActiveCustomer() {
+      const c = state.customers.find(x => x.id === activeCustId); if (!c) return;
+      const name = prompt('नाम:', c.name); if (name === null) return;
+      const addr = prompt('पता:', c.addr); if (addr === null) return;
+      const phone = prompt('मोबाइल:', c.phone || ''); if (phone === null) return;
+      c.name = name.trim() || c.name; c.addr = addr.trim() || c.addr; c.phone = phone.trim();
+      save(); openCustomerModal(c.id); toast('ग्राहक अपडेट हुआ');
+    }
+
+    function sendDueReminder() {
+      const c = state.customers.find(x => x.id === activeCustId); if (!c) return;
+      const txt = `नमस्ते ${c.name}, R Group की ओर से आपका बकाया ${fmtINR(c.due)} है। कृपया भुगतान करें। (+91 7654759543)`;
+      const num = (c.phone || '').replace(/\D/g, '');
+      window.open(`https://wa.me/${num ? '91' + num.slice(-10) : ''}?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+
+    function setDueFilter(mode) { dueFilter = mode; renderAll(); }
+    function updateExpFab() { document.getElementById('expFab').classList.toggle('show', activePage === 'expenses' && selectedExpDate === todayISO()); }
 
     function saveTodayExpense() {
-      const t = todayISO();
-      if (selectedExpDate !== t) return;
+      const t = todayISO(); if (selectedExpDate !== t) return;
       const note = document.getElementById('expNoteInp').value.trim() || 'अन्य खर्च';
+      const cat = document.getElementById('expCatInp').value;
       const amt = parseFloat(document.getElementById('expAmtInp').value) || 0;
       if (!amt) return toast('राशि लिखें');
       if (!Array.isArray(state.expensesByDate[t])) state.expensesByDate[t] = [];
-      const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-      state.expensesByDate[t].push({ id: 'e' + Date.now(), note, amt, time });
-      document.getElementById('expNoteInp').value = '';
-      document.getElementById('expAmtInp').value = '';
-      closeModal('expModal'); save(); toast('खर्च जुड़ गया (' + time + ')');
+      state.expensesByDate[t].push({ id: 'e' + Date.now(), note, cat, amt, time: nowTime() });
+      document.getElementById('expNoteInp').value = ''; document.getElementById('expAmtInp').value = '';
+      closeModal('expModal'); save(); toast('खर्च जुड़ गया');
     }
 
     function editExpense(dateKey, idx) {
-      const list = state.expensesByDate[dateKey];
-      if (!list || !list[idx]) return;
+      const list = state.expensesByDate[dateKey]; if (!list || !list[idx]) return;
       const item = list[idx];
-      const newNote = prompt('विवरण बदलें:', item.note);
-      if (newNote === null) return;
-      const newAmt = prompt('नई राशि (₹):', item.amt);
-      if (newAmt === null || isNaN(parseFloat(newAmt))) return;
-      item.note = newNote.trim() || item.note;
-      item.amt = parseFloat(newAmt);
-      item.editedAt = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-      save();
-      toast('खर्च अपडेट हो गया');
+      const note = prompt('विवरण बदलें:', item.note); if (note === null) return;
+      const amt = prompt('नई राशि (₹):', item.amt); if (amt === null || isNaN(parseFloat(amt))) return;
+      item.note = note.trim() || item.note; item.amt = parseFloat(amt); item.editedAt = nowTime();
+      save(); toast('खर्च अपडेट हो गया');
     }
 
+    function deleteExpense(dateKey, idx) {
+      const list = state.expensesByDate[dateKey]; if (!list || !list[idx]) return;
+      if (!confirm('यह खर्च डिलीट करें?')) return;
+      const [removed] = list.splice(idx, 1);
+      lastDeletedExpense = { dateKey, idx, item: removed };
+      save(); toast('खर्च डिलीट (Undo उपलब्ध)');
+    }
+    function undoLastExpense() {
+      if (!lastDeletedExpense) return;
+      const { dateKey, idx, item } = lastDeletedExpense;
+      state.expensesByDate[dateKey] = state.expensesByDate[dateKey] || [];
+      state.expensesByDate[dateKey].splice(Math.min(idx, state.expensesByDate[dateKey].length), 0, item);
+      lastDeletedExpense = null; save(); toast('खर्च वापस आ गया');
+    }
+
+    // Multi-item A4 Billing
     function openCustomerModal(id) {
       activeCustId = id;
-      const c = state.customers.find(x => x.id === id);
-      if (!c) return;
+      const c = state.customers.find(x => x.id === id); if (!c) return;
       document.getElementById('cmName').textContent = c.name;
-      document.getElementById('cmMeta').textContent = `${c.addr} ${c.phone ? '• ' + c.phone : ''}`;
+      document.getElementById('cmMeta').textContent = `${c.addr} ${c.phone ? '• ' + c.phone : ''} ${c.limit ? '• लिमिट: ' + fmtINR(c.limit) : ''}`;
       document.getElementById('cmDue').textContent = fmtINR(c.due);
+      const pays = (c.payments || []).map(p => `${p.date}: ${fmtINR(p.amt)}`).join(' | ');
+      document.getElementById('cmLedgerBox').textContent = pays ? `जमा रिकॉर्ड: ${pays}` : '';
       document.getElementById('a4BuilderWrap').style.display = 'none';
-      document.getElementById('biName').value = '';
-      document.getElementById('biQty').value = '1';
-      document.getElementById('biRate').value = '';
+      draftItems = [{ name: '', qty: 1, rate: 0 }];
       document.getElementById('biFreight').value = '';
+      document.getElementById('biDiscount').value = '';
+      document.getElementById('biPaidNow').value = '';
+      document.getElementById('biType').value = 'TAX';
+      document.getElementById('biMode').value = 'Cash';
+      document.getElementById('biGstType').value = 'NONE';
+      document.getElementById('a4InvNo').textContent = 'RG-' + state.billSeq;
       document.getElementById('a4Date').textContent = fmtDateDisp(todayISO());
       document.getElementById('a4Cust').textContent = c.name;
-      updateA4Preview();
-      openModal('custModal');
+      renderBillItemInputs(); updateA4Preview(); openModal('custModal');
     }
 
     function toggleA4Builder() {
       const el = document.getElementById('a4BuilderWrap');
       el.style.display = el.style.display === 'none' ? 'block' : 'none';
+      renderBillItemInputs(); updateA4Preview();
+    }
+
+    function renderBillItemInputs() {
+      document.getElementById('billItemsContainer').innerHTML = draftItems.map((it, idx) => `
+        <div class="item-row-grid">
+          <input type="text" class="input" list="invDataList" placeholder="सामान ${idx + 1}" value="${it.name}" oninput="onBillItemName(${idx}, this.value)" />
+          <input type="number" class="input" placeholder="मात्रा" min="1" value="${it.qty}" oninput="draftItems[${idx}].qty=parseFloat(this.value)||0;updateA4Preview()" />
+          <input type="number" class="input" placeholder="रेट" min="0" value="${it.rate || ''}" oninput="draftItems[${idx}].rate=parseFloat(this.value)||0;updateA4Preview()" />
+          ${draftItems.length > 1 ? `<button class="close-x" onclick="removeBillItemRow(${idx})">×</button>` : `<span style="width:30px;"></span>`}
+        </div>`).join('') + `<datalist id="invDataList">${state.inventory.map(i => `<option value="${i.name}">`).join('')}</datalist>`;
+    }
+    function onBillItemName(idx, val) {
+      draftItems[idx].name = val;
+      const found = state.inventory.find(i => i.name.toLowerCase() === val.trim().toLowerCase());
+      if (found && !draftItems[idx].rate) { draftItems[idx].rate = found.sell; renderBillItemInputs(); }
+      updateA4Preview();
+    }
+    function addBillItemRow() { draftItems.push({ name: '', qty: 1, rate: 0 }); renderBillItemInputs(); updateA4Preview(); }
+    function removeBillItemRow(idx) { draftItems.splice(idx, 1); renderBillItemInputs(); updateA4Preview(); }
+
+    function calcBillTotals() {
+      const c = state.customers.find(x => x.id === activeCustId) || { due: 0 };
+      const items = draftItems.map(it => ({ name: (it.name || 'सामान').trim(), qty: Number(it.qty || 0), rate: Number(it.rate || 0), amt: Number(it.qty || 0) * Number(it.rate || 0) }));
+      const subTotal = items.reduce((s, x) => s + x.amt, 0);
+      const freight = Math.max(0, parseFloat(document.getElementById('biFreight').value) || 0);
+      const discount = Math.max(0, parseFloat(document.getElementById('biDiscount').value) || 0);
+      const paidNow = Math.max(0, parseFloat(document.getElementById('biPaidNow').value) || 0);
+      const docType = document.getElementById('biType').value;
+      const gstType = document.getElementById('biGstType').value;
+      const gstAmt = gstType === 'NONE' ? 0 : Math.round((subTotal + freight) * 0.18);
+      const mode = document.getElementById('biMode').value || 'Cash';
+      const grandTotal = Math.round(Math.max(0, subTotal + freight + gstAmt - discount));
+      const newTotalDue = Math.max(0, (c.due || 0) + grandTotal - paidNow);
+      return { items, subTotal, freight, discount, paidNow, docType, gstType, gstAmt, mode, grandTotal, oldDue: c.due || 0, newTotalDue };
     }
 
     function updateA4Preview() {
-      const name = document.getElementById('biName').value.trim() || 'सामान';
-      const qty = parseFloat(document.getElementById('biQty').value) || 0;
-      const rate = parseFloat(document.getElementById('biRate').value) || 0;
-      const freight = parseFloat(document.getElementById('biFreight').value) || 0;
-      const itemAmt = qty * rate;
-      let rows = `<tr><td>${name}</td><td style="text-align:right;">${qty}</td><td style="text-align:right;">₹${rate}</td><td style="text-align:right;"><strong>₹${itemAmt}</strong></td></tr>`;
-      if (freight > 0) {
-        rows += `<tr><td colspan="3"><strong>भाड़ा</strong></td><td style="text-align:right;"><strong>₹${freight}</strong></td></tr>`;
-      }
-      document.getElementById('a4Body').innerHTML = rows;
-      document.getElementById('a4Total').textContent = fmtINR(itemAmt + freight);
+      const b = calcBillTotals();
+      document.getElementById('a4DocType').textContent = (b.docType === 'EST' ? 'ESTIMATE / कच्चा बिल' : 'TAX INVOICE') + ' • +91 7654759543';
+      document.getElementById('a4Body').innerHTML = b.items.map(x => `<tr><td>${x.name}</td><td style="text-align:right;">${x.qty}</td><td style="text-align:right;">₹${x.rate}</td><td style="text-align:right;"><strong>₹${x.amt}</strong></td></tr>`).join('');
+      const meta = [`मोड: ${b.mode}`];
+      if (b.freight > 0) meta.push(`भाड़ा: ${fmtINR(b.freight)}`);
+      if (b.gstType === 'CGST') meta.push(`CGST 9%: ${fmtINR(b.gstAmt/2)} | SGST 9%: ${fmtINR(b.gstAmt/2)}`);
+      if (b.gstType === 'IGST') meta.push(`IGST 18%: ${fmtINR(b.gstAmt)}`);
+      if (b.discount > 0) meta.push(`छूट: -${fmtINR(b.discount)}`);
+      if (b.paidNow > 0) meta.push(`अभी जमा: ${fmtINR(b.paidNow)}`);
+      document.getElementById('a4MetaExtra').textContent = meta.join('  |  ');
+      document.getElementById('a4Total').textContent = fmtINR(b.grandTotal);
+      document.getElementById('a4NetDueLine').textContent = `पिछला बाकी ${fmtINR(b.oldDue)} + नया = कुल बाकी ${fmtINR(b.newTotalDue)}`;
     }
 
     function saveCustomerBill() {
-      const c = state.customers.find(x => x.id === activeCustId);
-      if (!c) return;
-      const qty = parseFloat(document.getElementById('biQty').value) || 0;
-      const rate = parseFloat(document.getElementById('biRate').value) || 0;
-      const freight = parseFloat(document.getElementById('biFreight').value) || 0;
-      const total = qty * rate + freight;
-      if (total <= 0) return toast('रेट या राशि डालें');
-      state.bills.push({ id: 'b' + Date.now(), custId: c.id, total, date: fmtDateDisp(todayISO()) });
-      c.due = (c.due || 0) + total;
-      closeModal('custModal'); save(); toast('A4 बिल सेव हो गया');
+      const c = state.customers.find(x => x.id === activeCustId); if (!c) return;
+      const b = calcBillTotals();
+      if (b.grandTotal <= 0) return toast('कम से कम एक आइटम डालें');
+      if (b.grandTotal >= 50000) toast('⚠️ ₹50,000+ बिल: E-Way बिल चेक करें');
+      const invNo = (b.docType === 'EST' ? 'EST-' : 'RG-') + state.billSeq++;
+      state.bills.push({ id: 'b' + Date.now(), invNo, custId: c.id, custName: c.name, ...b, total: b.grandTotal, cancelled: false, date: fmtDateDisp(todayISO()), isoDate: todayISO(), time: nowTime() });
+      if (b.docType !== 'EST') {
+        c.due = b.newTotalDue;
+        b.items.forEach(it => {
+          const st = state.inventory.find(x => x.name.toLowerCase() === it.name.toLowerCase());
+          if (st) st.qty = Math.max(0, Number(st.qty || 0) - it.qty);
+        });
+      }
+      closeModal('custModal'); save(); toast(`बिल ${invNo} सेव हो गया`);
     }
 
+    function toggleCancelBill(billId) {
+      const b = state.bills.find(x => x.id === billId); if (!b) return;
+      if (!confirm('इस बिल को CANCELLED मार्क करें?')) return;
+      b.cancelled = !b.cancelled; save(); toast(b.cancelled ? 'बिल कैंसिल हुआ' : 'बिल रिस्टोर हुआ');
+    }
+
+    function reopenBill(billId) {
+      const b = state.bills.find(x => x.id === billId); if (!b) return;
+      openCustomerModal(b.custId);
+      document.getElementById('a4BuilderWrap').style.display = 'block';
+      draftItems = (b.items || []).map(x => ({ name: x.name, qty: x.qty, rate: x.rate }));
+      document.getElementById('biFreight').value = b.freight || '';
+      document.getElementById('biDiscount').value = b.discount || '';
+      document.getElementById('biMode').value = b.mode || 'Cash';
+      document.getElementById('biGstType').value = b.gstType || 'NONE';
+      renderBillItemInputs(); updateA4Preview(); toast('बिल डुप्लीकेट मोड में खुला');
+    }
+
+    function copyBillWhatsAppText() {
+      const c = state.customers.find(x => x.id === activeCustId) || { name: 'ग्राहक' };
+      const b = calcBillTotals();
+      const invNo = document.getElementById('a4InvNo').textContent;
+      const lines = [`*R GROUP* (+91 7654759543)`, `बिल: ${invNo} | ${fmtDateDisp(todayISO())}`, `ग्राहक: ${c.name} (${b.mode})`,
+        ...b.items.map(i => `• ${i.name} (${i.qty} x ₹${i.rate}) = ₹${i.amt}`),
+        b.freight ? `भाड़ा: ₹${b.freight}` : '', b.gstAmt ? `GST: ₹${b.gstAmt}` : '', b.discount ? `छूट: -₹${b.discount}` : '',
+        `*बिल अमाउंट: ${fmtINR(b.grandTotal)}*`, `कुल बाकी: ${fmtINR(b.newTotalDue)}`].filter(Boolean);
+      navigator.clipboard?.writeText(lines.join('\n')).then(() => toast('WhatsApp टेक्स्ट कॉपी हुआ')).catch(() => toast('कॉपी नहीं हो सका'));
+    }
+
+    function printCustomerStatement() {
+      const c = state.customers.find(x => x.id === activeCustId); if (!c) return;
+      const cbills = state.bills.filter(b => b.custId === c.id && !b.cancelled);
+      const w = window.open('', '_blank');
+      w.document.write(`<h3>R Group — ${c.name} लेजर</h3><p>पता: ${c.addr} | बाकी: ${fmtINR(c.due)}</p>` +
+        cbills.map(b => `<div>${b.invNo} (${b.date}): ${fmtINR(b.total)} [${b.mode || 'Cash'}]</div>`).join(''));
+      w.print();
+    }
+
+    function receivePartialPayment() {
+      const c = state.customers.find(x => x.id === activeCustId); if (!c) return;
+      const amt = parseFloat(prompt(`${c.name} से जमा राशि (₹) (बाकी: ${fmtINR(c.due)}):`, ''));
+      if (!amt || amt <= 0) return;
+      c.due = Math.max(0, (c.due || 0) - amt);
+      c.payments = c.payments || [];
+      c.payments.push({ amt, date: fmtDateDisp(todayISO()), time: nowTime() });
+      save(); openCustomerModal(c.id); toast(`${fmtINR(amt)} जमा हो गया`);
+    }
+
+    async function shareBillWhatsAppImage() {
+      const c = state.customers.find(x => x.id === activeCustId) || { name: 'ग्राहक' };
+      const b = calcBillTotals();
+      const invNo = document.getElementById('a4InvNo').textContent || 'RG-BILL';
+      const canvas = document.createElement('canvas');
+      canvas.width = 900; canvas.height = 600 + b.items.length * 46;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f2fbf7'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0d6e52'; ctx.lineWidth = 8; ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+      ctx.fillStyle = '#e1f5ec'; ctx.fillRect(42, 42, canvas.width - 84, 124);
+      ctx.fillStyle = '#0d6e52'; ctx.font = 'bold 38px Georgia, serif'; ctx.fillText('R GROUP', 68, 98);
+      ctx.fillStyle = '#334155'; ctx.font = '22px sans-serif'; ctx.fillText('मो: +91 7654759543', 68, 138);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#111827'; ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(`बिल: ${invNo}`, canvas.width - 68, 86); ctx.fillText(`तारीख: ${fmtDateDisp(todayISO())}`, canvas.width - 68, 118); ctx.fillText(`ग्राहक: ${c.name}`, canvas.width - 68, 150);
+      ctx.textAlign = 'left';
+
+      let y = 212;
+      ctx.fillStyle = '#0d6e52'; ctx.fillRect(42, y - 34, canvas.width - 84, 48);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('सामान', 60, y - 2);
+      ctx.textAlign = 'right'; ctx.fillText('मात्रा', 610, y - 2); ctx.fillText('रेट', 725, y - 2); ctx.fillText('राशि', canvas.width - 60, y - 2);
+      ctx.textAlign = 'left'; y += 28; ctx.font = '22px sans-serif'; ctx.fillStyle = '#111827';
+      b.items.forEach(it => {
+        ctx.fillText(it.name, 60, y); ctx.textAlign = 'right';
+        ctx.fillText(String(it.qty), 610, y); ctx.fillText(`₹${it.rate}`, 725, y); ctx.fillText(`₹${it.amt}`, canvas.width - 60, y);
+        ctx.textAlign = 'left'; y += 46;
+      });
+      y += 12; ctx.fillStyle = '#334155'; ctx.font = '22px sans-serif';
+      if (b.freight > 0) { ctx.fillText(`भाड़ा: ₹${b.freight}`, 60, y); y += 34; }
+      if (b.gstAmt > 0) { ctx.fillText(`GST: ₹${b.gstAmt}`, 60, y); y += 34; }
+      if (b.discount > 0) { ctx.fillText(`छूट: -₹${b.discount}`, 60, y); y += 34; }
+      ctx.fillStyle = '#0d6e52'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillText(`कुल अमाउंट: ${fmtINR(b.grandTotal)}`, canvas.width - 60, canvas.height - 96);
+      ctx.font = '22px sans-serif'; ctx.fillStyle = '#334155';
+      ctx.fillText(`कुल बाकी: ${fmtINR(b.newTotalDue)}`, canvas.width - 60, canvas.height - 56);
+
+      const qrImg = document.querySelector('#a4PreviewBox img[src="qr.png"]');
+      if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) { try { ctx.drawImage(qrImg, 64, canvas.height - 178, 128, 128); } catch (e) {} }
+
+      canvas.toBlob(async blob => {
+        if (!blob) return toast('इमेज नहीं बन सकी');
+        const file = new File([blob], `${invNo}.png`, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: `R Group Bill ${invNo}`, text: `R Group बिल ${invNo} — ${fmtINR(b.grandTotal)}` }); return; } catch (e) {}
+        }
+        const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${invNo}.png`; a.click(); URL.revokeObjectURL(url);
+        toast('बिल PNG डाउनलोड हुआ — WhatsApp में भेजें');
+      }, 'image/png');
+    }
+
+    function exportCSV() {
+      const rows = [['InvNo', 'Date', 'Customer', 'Mode', 'Total', 'Status'], ...state.bills.map(b => [b.invNo, b.date, b.custName, b.mode, b.total, b.cancelled ? 'CANCELLED' : 'OK'])];
+      const csv = rows.map(r => r.map(x => `"${String(x || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `rgroup-ca-sales-${todayISO()}.csv`; a.click(); URL.revokeObjectURL(url);
+      toast('CA CSV एक्सपोर्ट हुआ');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `rgroup-backup-${todayISO()}.json`; a.click(); URL.revokeObjectURL(url);
+      toast('JSON बैकअप डाउनलोड हुआ');
+    }
+    function importBackup(ev) {
+      const file = ev.target.files && ev.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { try { state = Object.assign(defaultState(), JSON.parse(reader.result)); save(); toast('बैकअप रिस्टोर हुआ'); } catch (e) { toast('गलत बैकअप फ़ाइल'); } };
+      reader.readAsText(file);
+    }
+    function resetLocalData() { if (!confirm('सारा लोकल डेटा रीसेट करें?')) return; state = defaultState(); save(); toast('डेटा रीसेट हो गया'); }
+
     function renderAll() {
+      document.body.classList.toggle('dark', !!state.dark);
+      document.documentElement.style.setProperty('--base-fs', (state.fontSize || 14) + 'px');
+
       const t = todayISO();
-      const totalSales = state.bills.reduce((s, b) => s + Number(b.total || 0), 0);
+      const dayOfMonth = new Date().getDate();
+      const cycleBanner = document.getElementById('emiCycleBanner');
+      cycleBanner.style.display = (dayOfMonth <= 3 || dayOfMonth >= 28) ? 'block' : 'none';
+      cycleBanner.textContent = '⏰ EMI चक्र रिमाइंडर: हर महीने की 2 तारीख को ₹10,200 लक्ष्य (2 जनवरी 2027)';
+
+      const monthSel = document.getElementById('reportMonthSel');
+      const months = Array.from(new Set([t.slice(0, 7), ...state.bills.map(b => (b.isoDate || t).slice(0, 7))])).sort().reverse();
+      const selMonth = monthSel.value || months[0];
+      monthSel.innerHTML = months.map(m => `<option value="${m}" ${m === selMonth ? 'selected' : ''}>${m}</option>`).join('');
+
+      const activeBills = state.bills.filter(b => !b.cancelled && b.docType !== 'EST');
+      const monthBills = activeBills.filter(b => (b.isoDate || t).startsWith(selMonth));
+      const totalSales = monthBills.reduce((s, b) => s + Number(b.total || 0), 0);
       const totalPur = state.purchases.reduce((s, p) => s + Number(p.amt || 0), 0);
       const todayExtraExp = (state.expensesByDate[t] || []).reduce((s, e) => s + Number(e.amt || 0), 0);
-      const todayTotalExp = FIXED_EMI_DAILY + todayExtraExp;
-      const pct = state.salePct !== undefined ? state.salePct : 10;
+      const totalAllExp = Object.values(state.expensesByDate).flat().reduce((s, e) => s + Number(e.amt || 0), 0);
+      const pct = state.salePct ?? 10;
 
-      // Home
+      // Cashbook calc
+      let openCash = 0, cashIn = 0, cashOut = 0;
+      state.cashbook.forEach(c => {
+        if (c.type === 'OPEN') openCash += Number(c.amt || 0);
+        else if (c.type === 'IN') cashIn += Number(c.amt || 0);
+        else cashOut += Number(c.amt || 0);
+      });
+      const closingCash = openCash + cashIn - cashOut - todayExtraExp;
+      const lowStockCount = state.inventory.filter(i => Number(i.qty || 0) <= 5).length;
+
       document.getElementById('homeSales').textContent = fmtINR(totalSales);
       document.getElementById('homePctBadge').textContent = `मेरा हिस्सा (${pct}%): ${fmtINR(totalSales * pct / 100)}`;
       document.getElementById('homePurchase').textContent = fmtINR(totalPur);
-      document.getElementById('homeSaving').textContent = fmtINR(totalSales - totalPur - MONTHLY_EMI_TARGET - todayExtraExp);
-      document.getElementById('homeExpense').textContent = fmtINR(todayTotalExp);
+      document.getElementById('homeSaving').textContent = fmtINR(totalSales - totalPur - MONTHLY_EMI_TARGET - totalAllExp);
+      document.getElementById('homeExpense').textContent = fmtINR(FIXED_EMI_DAILY + todayExtraExp);
+      document.getElementById('homeCash').textContent = fmtINR(closingCash);
+      document.getElementById('homeLowStock').textContent = lowStockCount;
       document.getElementById('pctSettingInp').value = pct;
 
-      // Loans / EMI
+      document.getElementById('cbOpening').textContent = fmtINR(openCash);
+      document.getElementById('cbClosing').textContent = fmtINR(closingCash);
+      document.getElementById('cashbookList').innerHTML = state.cashbook.length
+        ? state.cashbook.slice().reverse().map(c => `<div class="exp-row"><div><strong>${c.note}</strong> <span class="emi-badge">${c.type}</span><div style="font-size:11px;color:var(--muted);">${c.date} • ${c.time}</div></div><strong style="color:${c.type==='IN'||c.type==='OPEN'?'var(--accent)':'var(--danger)'};">${fmtINR(c.amt)}</strong></div>`).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:13px;">गल्ला एंट्री नहीं है।</div>`;
+
+      document.getElementById('inventoryList').innerHTML = state.inventory.length
+        ? state.inventory.map(i => `
+          <div class="exp-row">
+            <div><strong>${i.name}</strong> <span class="emi-badge ${i.qty<=5?'badge-red':''}">${i.qty} ${i.unit}</span><div style="font-size:11px;color:var(--muted);">खरीद: ₹${i.buy} • बिक्री: ₹${i.sell} • मार्जिन: ₹${i.sell - i.buy}</div></div>
+            <div class="row-flex" style="gap:5px;"><button class="btn btn-outline btn-sm" onclick="adjStock('${i.id}', -1)">-</button><button class="btn btn-primary btn-sm" onclick="adjStock('${i.id}', 1)">+</button></div>
+          </div>`).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:13px;">कोई आइटम स्टॉक में नहीं है।</div>`;
+
+      document.getElementById('staffList').innerHTML = state.staff.length
+        ? state.staff.map(s => {
+          const earned = Math.round((s.salary / 30) * (s.days || 0));
+          const net = Math.max(0, earned - (s.advance || 0));
+          return `<div class="exp-row"><div><strong>${s.name}</strong><div style="font-size:11px;color:var(--muted);">सैलरी: ${fmtINR(s.salary)} • हाजिरी: ${s.days} दिन • एडवांस: ${fmtINR(s.advance)} • देय: ${fmtINR(net)}</div></div><div class="row-flex" style="gap:4px;"><button class="btn btn-primary btn-sm" onclick="markStaffDay('${s.id}',1)">+P</button><button class="btn btn-outline btn-sm" onclick="markStaffDay('${s.id}',0.5)">½</button><button class="btn btn-outline btn-sm" onclick="addStaffAdv('${s.id}')">₹</button></div></div>`;
+        }).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:13px;">कोई स्टाफ दर्ज नहीं है।</div>`;
+
+      document.getElementById('deliveryList').innerHTML = state.deliveries.length
+        ? state.deliveries.slice().reverse().map(d => `<div class="exp-row"><div><strong>${d.party}</strong><div style="font-size:11px;color:var(--muted);">${d.driver} • भाड़ा: ${fmtINR(d.fare)} • ${d.date}</div></div><button class="btn btn-outline btn-sm" onclick="nextDelStatus('${d.id}')">${d.status}</button></div>`).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:13px;">कोई डिलीवरी दर्ज नहीं है।</div>`;
+
+      const kb = Math.round((new Blob([localStorage.getItem(KEY) || '']).size) / 1024);
+      document.getElementById('storageUsageTxt').textContent = `स्टोरेज: ${kb} KB`;
+
       const paidEmi = Object.values(state.emiRecords).reduce((s, v) => s + Number(v || 0), 0);
       const remainEmi = Math.max(0, MONTHLY_EMI_TARGET - paidEmi);
-      const emiPct = Math.min(100, Math.round((paidEmi / MONTHLY_EMI_TARGET) * 100));
       document.getElementById('emiPaidBadge').textContent = `जमा हुआ: ${fmtINR(paidEmi)}`;
-      document.getElementById('emiProgFill').style.width = `${emiPct}%`;
+      document.getElementById('emiProgFill').style.width = `${Math.min(100, Math.round((paidEmi / MONTHLY_EMI_TARGET) * 100))}%`;
       document.getElementById('emiRemainText').textContent = `${fmtINR(remainEmi)} और जमा करना है`;
 
-      const isLockedToday = state.emiRecords[t] !== undefined;
-      document.getElementById('todayEmiInput').style.display = isLockedToday ? 'none' : 'inline-block';
-      document.getElementById('todayEmiTickBtn').style.display = isLockedToday ? 'none' : 'inline-flex';
-      document.getElementById('todayEmiSub').textContent = isLockedToday
-        ? `आज लॉक: ${fmtINR(state.emiRecords[t])} ✓`
-        : 'लक्ष्य: ₹380 / दिन';
+      const locked = state.emiRecords[t] !== undefined;
+      document.getElementById('todayEmiInput').style.display = locked ? 'none' : 'inline-block';
+      document.getElementById('todayEmiTickBtn').style.display = locked ? 'none' : 'inline-flex';
+      document.getElementById('todayEmiSub').textContent = locked ? `आज लॉक: ${fmtINR(state.emiRecords[t])} ✓` : 'लक्ष्य: ₹380 / दिन';
+      const sfBox = document.getElementById('emiShortfallBox');
+      if (locked && Number(state.emiRecords[t]) < FIXED_EMI_DAILY) { sfBox.style.display = 'block'; sfBox.textContent = `⚠️ आज ₹${FIXED_EMI_DAILY - Number(state.emiRecords[t])} कम जमा हुआ है।`; } else sfBox.style.display = 'none';
 
-      document.getElementById('loansGrid').innerHTML = PERMANENT_LOANS.map(l => `
-        <div class="bento-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <div class="bento-label" style="margin:0;"><span class="dot"></span>${l.title}</div>
-            <span class="emi-badge" style="font-size:10px;">${l.paidMonths}/${l.totalMonths} माह</span>
-          </div>
-          <div class="bento-value" style="font-size:21px;">${fmtINR(l.amt)}</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">अगली किस्त: <strong>${l.nextDate}</strong></div>
-        </div>`).join('');
+      document.getElementById('loansGrid').innerHTML = PERMANENT_LOANS.map(l => {
+        const isPaid = !!state.loanPaidMap[l.id + '_2027_01'];
+        const remMonths = Math.max(0, l.totalMonths - (l.paidMonths + (isPaid ? 1 : 0)));
+        return `<div class="bento-card"><div class="row-flex" style="justify-content:space-between;margin-bottom:5px;"><div class="bento-label" style="margin:0;"><span class="dot"></span>${l.title}</div><span class="emi-badge" style="font-size:10px;">${l.paidMonths + (isPaid ? 1 : 0)}/${l.totalMonths} माह</span></div><div class="bento-value" style="font-size:20px;">${fmtINR(l.amt)}</div><div style="font-size:11px;color:var(--muted);margin-top:2px;">बाकी: ${remMonths} माह (${fmtINR(remMonths * l.amt)})</div><div class="row-flex" style="justify-content:space-between;margin-top:7px;"><span style="font-size:11px;color:var(--muted);">${l.nextDate}</span><button class="btn ${isPaid ? 'btn-primary' : 'btn-outline'} btn-sm" onclick="toggleLoanPaid('${l.id}')">${isPaid ? 'जमा ✓' : 'जमा करें'}</button></div></div>`;
+      }).join('');
 
-      // EMI History
-      const pastDays = getPastDates(14);
-      document.getElementById('emiHistoryList').innerHTML = pastDays.map(d => {
-        const val = state.emiRecords[d] !== undefined ? state.emiRecords[d] : 0;
+      document.getElementById('emiHistoryList').innerHTML = getPastDates(14).map(d => {
+        const val = state.emiRecords[d] ?? 0;
         return `<div class="exp-row"><span>${d === t ? 'आज (' + fmtDateDisp(d) + ')' : fmtDateDisp(d)}</span><strong style="color:${val > 0 ? 'var(--accent)' : 'var(--muted)'};">${fmtINR(val)}</strong></div>`;
       }).join('');
 
-      // Purchases
       document.getElementById('purchasesList').innerHTML = state.purchases.length
-        ? state.purchases.slice().reverse().map(p => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div><strong>${p.note}</strong><div style="font-size:11px;color:var(--muted);">${p.date} ${p.time ? '• ' + p.time : ''}</div></div><strong style="color:var(--accent);">${fmtINR(p.amt)}</strong></div>`).join('')
+        ? state.purchases.slice().reverse().map(p => `<div class="card exp-row"><div><strong>${p.note}</strong> <span class="emi-badge ${p.status==='DUE'?'badge-red':''}">${p.supplier} • ${p.status||'PAID'}</span><div style="font-size:11px;color:var(--muted);">${p.date} • ${p.time || ''}</div></div><strong style="color:var(--accent);">${fmtINR(p.amt)}</strong></div>`).join('')
         : `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">कोई खरीदारी दर्ज नहीं है।</div>`;
 
-      // Customers
       document.getElementById('customersGrid').innerHTML = state.customers.map(c => `
         <div class="bento-card" style="cursor:pointer;" onclick="openCustomerModal('${c.id}')">
           <div class="bento-label"><span class="dot ${c.due > 0 ? 'red' : ''}"></span>${c.addr}</div>
-          <div style="font-size:16px;font-weight:800;">${c.name}</div>
-          <div style="font-size:14px;font-weight:800;color:var(--accent);margin-top:6px;">${fmtINR(c.due)}</div>
+          <div style="font-size:15.5px;font-weight:800;">${c.name}</div>
+          <div style="font-size:14px;font-weight:800;color:${c.limit && c.due > c.limit ? 'var(--danger)' : 'var(--accent)'};margin-top:5px;">${fmtINR(c.due)}</div>
         </div>`).join('');
 
-      // Dues
-      const dueCusts = state.customers.filter(c => c.due > 0);
-      document.getElementById('duesList').innerHTML = dueCusts.length
-        ? dueCusts.map(c => `<div class="exp-row" style="cursor:pointer;" onclick="openCustomerModal('${c.id}')"><span><strong>${c.name}</strong></span><strong style="color:var(--danger);">${fmtINR(c.due)}</strong></div>`).join('')
+      const listCusts = dueFilter === 'overdue' ? state.customers.filter(c => c.due > 0) : state.customers;
+      document.getElementById('duesList').innerHTML = listCusts.length
+        ? listCusts.map(c => `<div class="exp-row" style="cursor:pointer;" onclick="openCustomerModal('${c.id}')"><span><strong>${c.name}</strong> <span style="font-size:11px;color:var(--muted);">${c.addr}</span></span><strong style="color:${c.due > 0 ? 'var(--danger)' : 'var(--muted)'};">${fmtINR(c.due)}</strong></div>`).join('')
         : `<div style="text-align:center;color:var(--muted);font-size:13px;">कोई बकाया नहीं है।</div>`;
 
-      // Expenses
-      const expDates = getPastDates(7);
-      document.getElementById('expDateStrip').innerHTML = expDates.map(d => `
-        <button class="date-chip ${d === selectedExpDate ? 'active' : ''}" onclick="selectedExpDate='${d}';updateExpFab();renderAll();">${d === t ? 'आज' : fmtDateDisp(d).slice(0,5)}</button>`).join('');
-      const selList = state.expensesByDate[selectedExpDate] || [];
+      document.getElementById('undoExpBtn').style.display = lastDeletedExpense ? 'inline-flex' : 'none';
+      document.getElementById('expDateStrip').innerHTML = getPastDates(7).map(d => `<button class="date-chip ${d === selectedExpDate ? 'active' : ''}" onclick="selectedExpDate='${d}';updateExpFab();renderAll();">${d === t ? 'आज' : fmtDateDisp(d).slice(0,5)}</button>`).join('');
+      const q = (document.getElementById('expSearchInp').value || '').trim().toLowerCase();
+      const catF = document.getElementById('expCatFilter').value;
+      const selList = (state.expensesByDate[selectedExpDate] || []).filter(e => (!q || (e.note || '').toLowerCase().includes(q)) && (catF === 'ALL' || (e.cat || 'सामान्य') === catF));
       const selSum = FIXED_EMI_DAILY + selList.reduce((s, e) => s + Number(e.amt || 0), 0);
       document.getElementById('expDateLabel').textContent = selectedExpDate === t ? `आज (${fmtDateDisp(selectedExpDate)})` : `${fmtDateDisp(selectedExpDate)} (रीड-ओनली)`;
       document.getElementById('expDayTotal').textContent = fmtINR(selSum);
       let expHtml = `<div class="exp-row"><div><strong>● फिक्स EMI खर्च</strong><div style="font-size:11px;color:var(--muted);">लॉक • अनिवार्य दैनिक किस्त</div></div><strong style="color:var(--accent);">${fmtINR(FIXED_EMI_DAILY)}</strong></div>`;
       expHtml += selList.map((e, i) => `
         <div class="exp-row">
-          <div>
-            <strong>${e.note}</strong>
-            <div style="font-size:11px;color:var(--muted);">${e.time || ''}${e.editedAt ? ' (Edited: ' + e.editedAt + ')' : ''}</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <strong style="color:var(--danger);">${fmtINR(e.amt)}</strong>
-            <button class="btn btn-outline btn-sm" style="padding:3px 7px;font-size:11px;" onclick="editExpense('${selectedExpDate}', ${i})">Edit</button>
-          </div>
+          <div><strong>${e.note}</strong> <span class="emi-badge" style="font-size:10px;">${e.cat || 'सामान्य'}</span><div style="font-size:11px;color:var(--muted);">${e.time || ''}${e.editedAt ? ' (Edited: ' + e.editedAt + ')' : ''}</div></div>
+          <div class="row-flex" style="gap:5px;"><strong style="color:var(--danger);">${fmtINR(e.amt)}</strong><button class="btn btn-outline btn-sm" onclick="editExpense('${selectedExpDate}', ${i})">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteExpense('${selectedExpDate}', ${i})">Delete</button></div>
         </div>`).join('');
       document.getElementById('expRows').innerHTML = expHtml;
+
+      document.getElementById('billsHistoryList').innerHTML = state.bills.length
+        ? state.bills.slice().reverse().map(b => `
+          <div class="exp-row" style="${b.cancelled?'opacity:0.5;text-decoration:line-through;':''}">
+            <div><strong>${b.invNo} • ${b.custName}</strong> <span class="emi-badge">${b.mode || 'Cash'}</span><div style="font-size:11px;color:var(--muted);">${b.date} • ${(b.items || []).length} आइटम</div></div>
+            <div class="row-flex" style="gap:5px;"><strong style="color:var(--accent);">${fmtINR(b.total)}</strong><button class="btn btn-outline btn-sm" onclick="reopenBill('${b.id}')">डुप्लीकेट</button><button class="btn btn-danger btn-sm" onclick="toggleCancelBill('${b.id}')">${b.cancelled?'अंडू':'रद्द'}</button></div>
+          </div>`).join('')
+        : `<div style="text-align:center;color:var(--muted);font-size:13px;">अभी कोई बिल सेव नहीं है।</div>`;
+
+      const totalDue = state.customers.reduce((s, c) => s + Number(c.due || 0), 0);
+      const totalPayable = state.purchases.filter(p => p.status === 'DUE').reduce((s, p) => s + Number(p.amt || 0), 0);
+      document.getElementById('reportSummary').innerHTML = `
+        <div class="exp-row"><span>मासिक बिलिंग सेल (${selMonth})</span><strong>${fmtINR(totalSales)}</strong></div>
+        <div class="exp-row"><span>कुल खरीदारी (उधार: ${fmtINR(totalPayable)})</span><strong>${fmtINR(totalPur)}</strong></div>
+        <div class="exp-row"><span>कुल अतिरिक्त खर्च</span><strong>${fmtINR(totalAllExp)}</strong></div>
+        <div class="exp-row"><span>कुल ग्राहक बकाया</span><strong style="color:var(--danger);">${fmtINR(totalDue)}</strong></div>
+        <div class="exp-row"><span>क्लोजिंग गल्ला (कैश)</span><strong>${fmtINR(closingCash)}</strong></div>
+        <div class="exp-row"><span>आपका हिस्सा (${pct}%)</span><strong style="color:var(--accent);">${fmtINR(totalSales * pct / 100)}</strong></div>`;
     }
 
+    syncOverlayWithHash();
     renderAll();
   </script>
 </body>
