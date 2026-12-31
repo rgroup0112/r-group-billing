@@ -1,5 +1,4 @@
-
-// R Group Smart Features (v2.0 — % Calculator + Smart Tools)
+// R Group Smart Features (v2.1 — Full Expression Calculator 15+15=30 + % + Smart Tools)
 (function () {
   const RG = window.RGroup;
   const PREF_KEY = 'rgroup_smart_prefs_v2';
@@ -9,50 +8,111 @@
   try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
   function savePrefs() { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }
 
-  // ── 1. Calculator Percentage (%) Upgrade ──
+  // ── 1. Smart Calculator (Full Expression "15+15=30" + Percentage "%") ──
   function upgradeCalculator() {
     const grid = document.querySelector('#calcModal .calc-grid');
     const disp = document.getElementById('calcDisp');
-    if (!grid || !disp || document.getElementById('calcPctBtn')) return;
+    if (!grid || !disp) return;
 
-    // Replace the duplicate "OK" button at the end with "%"
+    // Last "OK" button ko "%" bana dein
     const btns = grid.querySelectorAll('button');
     const lastBtn = btns[btns.length - 1];
-    if (lastBtn) {
+    if (lastBtn && lastBtn.id !== 'calcPctBtn') {
       lastBtn.id = 'calcPctBtn';
       lastBtn.textContent = '%';
-      lastBtn.onclick = () => smartCalcPct();
+      lastBtn.setAttribute('onclick', "calcAct('%')");
     }
 
-    function smartCalcPct() {
-      let expr = (disp.value || '').trim();
-      if (!expr || expr === '0' || expr === 'Err') return;
-      try {
-        // Match: base [op] num  (e.g. 1000*10, 1000+18, 500-5)
-        const m = expr.match(/^(.+?)([+\-*/])(\d+(?:\.\d+)?)$/);
-        let res;
-        if (m) {
-          const base = Number(Function('"use strict";return (' + m[1] + ')')());
-          const op = m[2];
-          const pct = Number(m[3]);
-          if (op === '*') res = (base * pct) / 100;
-          else if (op === '+') res = base + (base * pct) / 100;
-          else if (op === '-') res = base - (base * pct) / 100;
-          else if (op === '/') res = (base / pct) * 100;
-        } else {
-          res = Number(Function('"use strict";return (' + expr + ')')()) / 100;
-        }
-        res = Math.round(res * 100) / 100;
-        disp.value = String(res);
-        // Sync internal calcExpr by triggering C then typing result
-        if (typeof window.calcAct === 'function') {
-          window.calcAct('C');
-          String(res).split('').forEach(ch => window.calcAct(ch));
-        }
-      } catch (e) {
-        disp.value = 'Err';
+    let expr = '';
+    let lastResult = null;
+    let showingEq = false;
+
+    window.calcAct = function (k) {
+      const isOp = ['+', '-', '*', '/'].includes(k);
+
+      if (k === 'C') {
+        expr = '';
+        lastResult = null;
+        showingEq = false;
+        disp.value = '0';
+        return;
       }
-    }
+
+      if (k === 'B') {
+        if (showingEq) {
+          expr = lastResult !== null ? String(lastResult) : '';
+          showingEq = false;
+        } else {
+          expr = expr.slice(0, -1);
+        }
+        disp.value = expr || '0';
+        return;
+      }
+
+      if (k === '%') {
+        if (showingEq && lastResult !== null) {
+          expr = String(lastResult);
+          showingEq = false;
+        }
+        if (!expr) return;
+        try {
+          const m = expr.match(/^(.+?)([+\-*/])(\d+(?:\.\d+)?)$/);
+          let res;
+          if (m) {
+            const base = Number(Function('"use strict";return (' + m[1] + ')')());
+            const op = m[2];
+            const pct = Number(m[3]);
+            if (op === '*') res = (base * pct) / 100;
+            else if (op === '+') res = base + (base * pct) / 100;
+            else if (op === '-') res = base - (base * pct) / 100;
+            else if (op === '/') res = (base / pct) * 100;
+          } else {
+            res = Number(Function('"use strict";return (' + expr + ')')()) / 100;
+          }
+          res = Math.round(res * 100) / 100;
+          disp.value = `${expr}%=${res}`;
+          lastResult = res;
+          expr = String(res);
+          showingEq = true;
+        } catch (e) {
+          disp.value = 'Err';
+          expr = '';
+          showingEq = false;
+        }
+        return;
+      }
+
+      if (k === '=') {
+        if (!expr || showingEq) return;
+        try {
+          let res = Number(Function('"use strict";return (' + expr + ')')());
+          if (!isFinite(res)) throw new Error('Err');
+          res = Math.round(res * 100) / 100;
+          disp.value = `${expr}=${res}`;
+          lastResult = res;
+          expr = String(res);
+          showingEq = true;
+        } catch (e) {
+          disp.value = 'Err';
+          expr = '';
+          showingEq = false;
+        }
+        return;
+      }
+
+      // Naya number ya operator dabane par
+      if (showingEq) {
+        if (isOp) {
+          expr = (lastResult !== null ? String(lastResult) : '0') + k;
+        } else {
+          expr = k;
+        }
+        showingEq = false;
+      } else {
+        expr += k;
+      }
+      disp.value = expr || '0';
+    };
   }
 
   // ── 2. Custom Brand Accent Themes ──
@@ -72,7 +132,7 @@
   }
   applyAccent(prefs.accentIdx);
 
-  // ── 3. Smart Sound Effect (Web Audio Beep) ──
+  // ── 3. Smart Sound Effect ──
   function playTing() {
     if (!prefs.sound) return;
     try {
@@ -88,7 +148,7 @@
     } catch (e) {}
   }
 
-  // ── 4. Bill Voice Readout + Sound on Bill Save ──
+  // ── 4. Bill Voice Readout + Sound ──
   window.addEventListener('rgroup:billSaved', (e) => {
     const b = e.detail;
     playTing();
@@ -98,7 +158,7 @@
     window.speechSynthesis.speak(msg);
   });
 
-  // ── 5. Helper to create Smart Modals ──
+  // ── 5. Smart Popup Helper ──
   function showSmartPopup(title, bodyHtml) {
     let m = document.getElementById('smartDynamicModal');
     if (!m) {
@@ -113,7 +173,7 @@
     m.classList.add('active');
   }
 
-  // ── 6. Add Smart Buttons to Settings -> Features ──
+  // ── 6. Settings -> Features Buttons ──
   function injectFeatureButtons() {
     const box = document.getElementById('smartFeaturesBox');
     if (!box || document.getElementById('sfBlurBtn')) return;
@@ -128,7 +188,6 @@
       return b;
     };
 
-    // Privacy Blur (Boss Mode)
     let blurred = false;
     addBtn('sfBlurBtn', '👁️ प्राइवेसी मोड (Blur)', () => {
       blurred = !blurred;
@@ -138,7 +197,6 @@
       RG?.toast(blurred ? 'प्राइवेसी मोड चालू' : 'प्राइवेसी मोड बंद');
     });
 
-    // Morning Business Brief
     addBtn('sfBriefBtn', '☀️ मॉर्निंग ब्रीफ', () => {
       const st = RG?.getState() || {};
       const totalDue = (st.customers || []).reduce((s, c) => s + Number(c.due || 0), 0);
@@ -151,7 +209,6 @@
       `);
     });
 
-    // Night Closing Checklist
     addBtn('sfNightBtn', '🌙 नाइट चेकलिस्ट', () => {
       showSmartPopup('🌙 दुकान बंद करने से पहले', `
         <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
@@ -163,7 +220,6 @@
       `);
     });
 
-    // Floating Quick Note
     addBtn('sfNoteBtn', '📝 क्विक नोट', () => {
       const saved = localStorage.getItem(NOTE_KEY) || '';
       showSmartPopup('📝 कच्चा हिसाब / क्विक नोट', `
@@ -172,7 +228,6 @@
       `);
     });
 
-    // Custom Brand Theme
     addBtn('sfThemeBtn', '🎨 कलर थीम बदलें', () => {
       prefs.accentIdx = (prefs.accentIdx + 1) % ACCENTS.length;
       savePrefs();
@@ -180,7 +235,6 @@
       RG?.toast('थीम: ' + ACCENTS[prefs.accentIdx].name);
     });
 
-    // Voice & Sound Toggles
     const vBtn = addBtn('sfVoiceBtn', prefs.voice ? '🔊 वॉइस: ON' : '🔇 वॉइस: OFF', () => {
       prefs.voice = !prefs.voice; savePrefs();
       vBtn.textContent = prefs.voice ? '🔊 वॉइस: ON' : '🔇 वॉइस: OFF';
