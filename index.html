@@ -383,7 +383,7 @@
       <section id="page-settings" class="page">
         <div class="card">
           <div style="font-weight:800;font-size:15px;margin-bottom:10px;color:var(--accent);">✨ फीचर्स (Features)</div>
-          <div class="row-flex">
+          <div class="row-flex" id="smartFeaturesBox">
             <button class="btn btn-outline" onclick="openModal('searchModal')">🔍 ग्लोबल सर्च</button>
             <button class="btn btn-outline" onclick="openQuickCashSale()">⚡ तुरंत कैश बिल</button>
             <button class="btn btn-outline" onclick="toggleTheme()">🌓 डार्क / लाइट मोड</button>
@@ -568,7 +568,6 @@
     const MONTHLY_EMI_TARGET = 10200;
     const ADMIN_HASH = '#rgroup-admin';
 
-    // ── Firebase Multi-User Sync Config (Apna apiKey/senderId/appId yahan dalein) ──
     const firebaseConfig = {
       apiKey: "YAHAN_API_KEY_DALEIN",
       authDomain: "r-group-billing.firebaseapp.com",
@@ -886,7 +885,6 @@
       lastDeletedExpense = null; save(); toast('खर्च वापस आ गया');
     }
 
-    // Multi-item A4 Billing + Enter-to-Next-Line
     function openCustomerModal(id) {
       activeCustId = id;
       const c = state.customers.find(x => x.id === id); if (!c) return;
@@ -922,11 +920,8 @@
       if (field === 'name') { document.getElementById(`bi_qty_${idx}`)?.focus(); return; }
       if (field === 'qty') { document.getElementById(`bi_rate_${idx}`)?.focus(); return; }
       if (field === 'rate') {
-        if (idx === draftItems.length - 1) {
-          addBillItemRow(true);
-        } else {
-          document.getElementById(`bi_name_${idx + 1}`)?.focus();
-        }
+        if (idx === draftItems.length - 1) addBillItemRow(true);
+        else document.getElementById(`bi_name_${idx + 1}`)?.focus();
       }
     }
 
@@ -949,8 +944,7 @@
 
     function addBillItemRow(focusNew = false) {
       draftItems.push({ name: '', qty: 1, rate: 0 });
-      renderBillItemInputs();
-      updateA4Preview();
+      renderBillItemInputs(); updateA4Preview();
       if (focusNew) {
         const newIdx = draftItems.length - 1;
         setTimeout(() => document.getElementById(`bi_name_${newIdx}`)?.focus(), 30);
@@ -995,7 +989,8 @@
       if (b.grandTotal <= 0) return toast('कम से कम एक आइटम डालें');
       if (b.grandTotal >= 50000) toast('⚠️ ₹50,000+ बिल: E-Way बिल चेक करें');
       const invNo = (b.docType === 'EST' ? 'EST-' : 'RG-') + state.billSeq++;
-      state.bills.push({ id: 'b' + Date.now(), invNo, custId: c.id, custName: c.name, ...b, total: b.grandTotal, cancelled: false, date: fmtDateDisp(todayISO()), isoDate: todayISO(), time: nowTime() });
+      const billObj = { id: 'b' + Date.now(), invNo, custId: c.id, custName: c.name, ...b, total: b.grandTotal, cancelled: false, date: fmtDateDisp(todayISO()), isoDate: todayISO(), time: nowTime() };
+      state.bills.push(billObj);
       if (b.docType !== 'EST') {
         c.due = b.newTotalDue;
         b.items.forEach(it => {
@@ -1004,6 +999,7 @@
         });
       }
       closeModal('custModal'); save(); toast(`बिल ${invNo} सेव हो गया`);
+      window.dispatchEvent(new CustomEvent('rgroup:billSaved', { detail: billObj }));
     }
 
     function toggleCancelBill(billId) {
@@ -1266,9 +1262,25 @@
         <div class="exp-row"><span>आपका हिस्सा (${pct}%)</span><strong style="color:var(--accent);">${fmtINR(totalSales * pct / 100)}</strong></div>`;
     }
 
+    // Bridge for smart.js
+    window.RGroup = {
+      getState: () => state,
+      save, renderAll, toast, fmtINR, openModal, closeModal, goPage
+    };
+
     initLiveSync();
     syncOverlayWithHash();
     renderAll();
+  </script>
+
+  <!-- Smart Features Auto-Loader (Iske baad saare naye features sirf smart.js mein aayenge) -->
+  <script>
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'smart.js?v=' + Date.now();
+      s.defer = true;
+      document.body.appendChild(s);
+    })();
   </script>
 </body>
 </html>
