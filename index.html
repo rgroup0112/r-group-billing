@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f4f7f6" />
-  <title>R Group — बिलिंग और बिज़नेस मैनेजमेंट (v100-PRO)</title>
+  <title>R Group — बिलिंग और बिज़नेस मैनेजमेंट</title>
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link rel="manifest" href="manifest.json" />
@@ -59,9 +59,7 @@
     .topbar-left { display: flex; align-items: center; gap: 10px; }
     .topbar-logo-btn { background: transparent; border: none; padding: 0; display: flex; align-items: center; cursor: pointer; }
     .topbar h2 { font-size: 16.5px; font-weight: 800; }
-    .top-tools { display: flex; align-items: center; gap: 6px; }
-    .icon-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .ver-pill { font-size: 10px; font-weight: 800; color: var(--accent); background: var(--surface-soft); border: 1px solid var(--accent-border); padding: 3px 7px; border-radius: 99px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
     .content { max-width: 920px; width: 100%; margin: 0 auto; padding: 16px 14px 96px; }
     .page { display: none; }
@@ -183,19 +181,13 @@
         </button>
         <h2 id="pageTitle">होम</h2>
       </div>
-      <div class="top-tools">
-        <button class="icon-btn" onclick="openModal('searchModal')" title="ग्लोबल सर्च">🔍</button>
-        <button class="icon-btn" onclick="openModal('calcModal')" title="कैलकुलेटर">🧮</button>
-        <button class="icon-btn" onclick="openQuickCashSale()" title="तुरंत कैश बिल">⚡</button>
-        <button class="icon-btn" onclick="toggleTheme()" title="डार्क/लाइट मोड">🌓</button>
-        <span class="ver-pill">v100</span>
-      </div>
+      <button class="icon-btn" onclick="openModal('calcModal')" title="कैलकुलेटर">🧮</button>
     </header>
 
     <main class="content">
       <div id="emiCycleBanner" class="notice-warn" style="display:none;"></div>
 
-      <!-- 1. होम -->
+      <!-- 1. होम (क्लीन फ्रंट पेज) -->
       <section id="page-home" class="page active">
         <div class="bento-grid num">
           <div class="bento-card hero span-2">
@@ -209,8 +201,6 @@
           <div class="bento-card"><div class="bento-label"><span class="dot"></span>सेविंग / बचत</div><div class="bento-value" id="homeSaving">₹0</div></div>
           <div class="bento-card"><div class="bento-label"><span class="dot"></span>EMI देना है</div><div class="bento-value">₹10,200</div></div>
           <div class="bento-card alert"><div class="bento-label"><span class="dot red"></span>खर्च</div><div class="bento-value" id="homeExpense">₹0</div></div>
-          <div class="bento-card"><div class="bento-label"><span class="dot"></span>गल्ला (कैश)</div><div class="bento-value" id="homeCash">₹0</div></div>
-          <div class="bento-card"><div class="bento-label"><span class="dot slate"></span>लो-स्टॉक आइटम</div><div class="bento-value" id="homeLowStock">0</div></div>
         </div>
       </section>
 
@@ -389,11 +379,24 @@
         <div class="card num" id="reportSummary"></div>
       </section>
 
-      <!-- 13. सेटिंग्स -->
+      <!-- 13. सेटिंग्स (फीचर्स + सिंक + बैकअप) -->
       <section id="page-settings" class="page">
         <div class="card">
-          <div style="font-weight:800;font-size:15px;margin-bottom:4px;">R Group (Local-Only v100-PRO)</div>
-          <div style="font-size:13px;color:var(--muted);">मोबाइल: +91 7654759543 • क्लाउड सिंक बंद • <span id="storageUsageTxt"></span></div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:10px;color:var(--accent);">✨ फीचर्स (Features)</div>
+          <div class="row-flex">
+            <button class="btn btn-outline" onclick="openModal('searchModal')">🔍 ग्लोबल सर्च</button>
+            <button class="btn btn-outline" onclick="openQuickCashSale()">⚡ तुरंत कैश बिल</button>
+            <button class="btn btn-outline" onclick="toggleTheme()">🌓 डार्क / लाइट मोड</button>
+            <button class="btn btn-outline" onclick="openModal('denomModal')">💵 नोट गिनती</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-flex" style="justify-content:space-between;margin-bottom:4px;">
+            <strong style="font-size:15px;">R Group • Multi-User Live Sync</strong>
+            <span class="emi-badge" id="syncStatusBadge">लोकल मोड</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);">मोबाइल: +91 7654759543 • <span id="storageUsageTxt"></span></div>
           <div class="row-flex" style="margin-top:14px;">
             <div>
               <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:4px;">सेल %:</label>
@@ -497,9 +500,10 @@
       <div id="cmLedgerBox" style="font-size:11.5px;color:var(--muted);margin-bottom:8px;"></div>
 
       <div id="a4BuilderWrap" style="display:none;margin-top:8px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:5px;">💡 टिप: रेट डालकर <strong>Enter</strong> दबाते ही अगली लाइन अपने आप खुल जाएगी</div>
         <div id="billItemsContainer"></div>
         <div class="row-flex" style="margin:6px 0 8px;">
-          <button class="btn btn-outline btn-sm" onclick="addBillItemRow()">+ आइटम</button>
+          <button class="btn btn-outline btn-sm" onclick="addBillItemRow(true)">+ आइटम</button>
           <input type="number" id="biFreight" class="input" style="flex:1;" placeholder="भाड़ा ₹" min="0" oninput="updateA4Preview()" />
           <input type="number" id="biDiscount" class="input" style="width:85px;" placeholder="छूट ₹" min="0" oninput="updateA4Preview()" />
           <input type="number" id="biPaidNow" class="input" style="width:95px;" placeholder="अभी जमा ₹" min="0" oninput="updateA4Preview()" />
@@ -554,11 +558,57 @@
 
   <div id="toast" class="toast"></div>
 
+  <!-- Firebase SDKs for 5-25 Staff Real-Time Multi-User Sync -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
   <script>
-    const KEY = 'rgroup_local_v100_pro_2027';
+    const KEY = 'rgroup_live_v105_2027';
     const FIXED_EMI_DAILY = 380;
     const MONTHLY_EMI_TARGET = 10200;
     const ADMIN_HASH = '#rgroup-admin';
+
+    // ── Firebase Multi-User Sync Config (Apna apiKey/senderId/appId yahan dalein) ──
+    const firebaseConfig = {
+      apiKey: "YAHAN_API_KEY_DALEIN",
+      authDomain: "r-group-billing.firebaseapp.com",
+      projectId: "r-group-billing",
+      storageBucket: "r-group-billing.appspot.com",
+      messagingSenderId: "YAHAN_SENDER_ID",
+      appId: "YAHAN_APP_ID"
+    };
+
+    let syncDoc = null;
+    let isRemoteUpdate = false;
+    function initLiveSync() {
+      if (typeof firebase === 'undefined' || !firebaseConfig.apiKey || firebaseConfig.apiKey.includes('YAHAN_')) {
+        document.getElementById('syncStatusBadge').textContent = 'लोकल मोड (Config डालें)';
+        return;
+      }
+      try {
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        db.enablePersistence().catch(() => {});
+        syncDoc = db.collection('rgroup_live').doc('main_data');
+        document.getElementById('syncStatusBadge').textContent = '🟢 Live Sync चालू';
+        syncDoc.onSnapshot((doc) => {
+          if (!doc.exists) return;
+          const remote = doc.data();
+          if (remote && remote.data) {
+            try {
+              isRemoteUpdate = true;
+              state = Object.assign(defaultState(), JSON.parse(remote.data));
+              localStorage.setItem(KEY, JSON.stringify(state));
+              renderAll();
+            } finally {
+              isRemoteUpdate = false;
+            }
+          }
+        });
+      } catch (e) {
+        document.getElementById('syncStatusBadge').textContent = 'लोकल मोड';
+      }
+    }
 
     const PERMANENT_LOANS = [
       { id: 'l1', title: 'Kotak Mahindra Bank', amt: 3500, totalMonths: 24, paidMonths: 1, nextDate: '2 जनवरी 2027' },
@@ -614,7 +664,14 @@
     let lastDeletedExpense = null;
     let calcExpr = '';
 
-    function save() { localStorage.setItem(KEY, JSON.stringify(state)); renderAll(); }
+    function save() {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      renderAll();
+      if (syncDoc && !isRemoteUpdate) {
+        syncDoc.set({ data: JSON.stringify(state), updatedAt: Date.now() }).catch(() => {});
+      }
+    }
+
     function toggleTheme() { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); save(); }
     function setFontSize(px) { state.fontSize = px; document.documentElement.style.setProperty('--base-fs', px + 'px'); save(); toast('फ़ॉन्ट अपडेट हुआ'); }
 
@@ -657,7 +714,6 @@
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
     function openQuickCashSale() { openCustomerModal('c0'); document.getElementById('a4BuilderWrap').style.display = 'block'; }
 
-    // Calculator
     function calcAct(k) {
       if (k === 'C') calcExpr = '';
       else if (k === 'B') calcExpr = calcExpr.slice(0, -1);
@@ -670,7 +726,6 @@
       document.getElementById('dnTotal').textContent = fmtINR(sum);
     }
 
-    // Global Search
     function runGlobalSearch() {
       const q = (document.getElementById('globalSearchInp').value || '').trim().toLowerCase();
       if (!q) { document.getElementById('globalSearchRes').innerHTML = ''; return; }
@@ -680,7 +735,6 @@
       document.getElementById('globalSearchRes').innerHTML = [...cs, ...bs, ...is].join('') || '<div style="color:var(--muted);">कोई परिणाम नहीं</div>';
     }
 
-    // Inventory
     function addInventoryItem() {
       const name = document.getElementById('invName').value.trim();
       const qty = parseFloat(document.getElementById('invQty').value) || 0;
@@ -692,12 +746,8 @@
       document.getElementById('invName').value = ''; document.getElementById('invQty').value = ''; document.getElementById('invBuy').value = ''; document.getElementById('invSell').value = '';
       save(); toast('स्टॉक जुड़ गया');
     }
-    function adjStock(id, delta) {
-      const it = state.inventory.find(x => x.id === id); if (!it) return;
-      it.qty = Math.max(0, Number(it.qty || 0) + delta); save();
-    }
+    function adjStock(id, delta) { const it = state.inventory.find(x => x.id === id); if (!it) return; it.qty = Math.max(0, Number(it.qty || 0) + delta); save(); }
 
-    // Cashbook
     function addCashEntry() {
       const type = document.getElementById('cbType').value;
       const note = document.getElementById('cbNote').value.trim() || type;
@@ -708,7 +758,6 @@
       save(); toast('कैशबुक अपडेट हुई');
     }
 
-    // Staff
     function addStaff() {
       const name = document.getElementById('stName').value.trim();
       const salary = parseFloat(document.getElementById('stSalary').value) || 0;
@@ -724,7 +773,6 @@
       s.advance = (s.advance || 0) + a; save(); toast('एडवांस दर्ज हुआ');
     }
 
-    // Delivery
     function addDelivery() {
       const party = document.getElementById('delParty').value.trim();
       const driver = document.getElementById('delDriver').value.trim() || 'लोकल';
@@ -838,7 +886,7 @@
       lastDeletedExpense = null; save(); toast('खर्च वापस आ गया');
     }
 
-    // Multi-item A4 Billing
+    // Multi-item A4 Billing + Enter-to-Next-Line
     function openCustomerModal(id) {
       activeCustId = id;
       const c = state.customers.find(x => x.id === id); if (!c) return;
@@ -865,24 +913,49 @@
       const el = document.getElementById('a4BuilderWrap');
       el.style.display = el.style.display === 'none' ? 'block' : 'none';
       renderBillItemInputs(); updateA4Preview();
+      if (el.style.display === 'block') setTimeout(() => document.getElementById('bi_name_0')?.focus(), 50);
+    }
+
+    function handleBillEnter(ev, idx, field) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      if (field === 'name') { document.getElementById(`bi_qty_${idx}`)?.focus(); return; }
+      if (field === 'qty') { document.getElementById(`bi_rate_${idx}`)?.focus(); return; }
+      if (field === 'rate') {
+        if (idx === draftItems.length - 1) {
+          addBillItemRow(true);
+        } else {
+          document.getElementById(`bi_name_${idx + 1}`)?.focus();
+        }
+      }
     }
 
     function renderBillItemInputs() {
       document.getElementById('billItemsContainer').innerHTML = draftItems.map((it, idx) => `
         <div class="item-row-grid">
-          <input type="text" class="input" list="invDataList" placeholder="सामान ${idx + 1}" value="${it.name}" oninput="onBillItemName(${idx}, this.value)" />
-          <input type="number" class="input" placeholder="मात्रा" min="1" value="${it.qty}" oninput="draftItems[${idx}].qty=parseFloat(this.value)||0;updateA4Preview()" />
-          <input type="number" class="input" placeholder="रेट" min="0" value="${it.rate || ''}" oninput="draftItems[${idx}].rate=parseFloat(this.value)||0;updateA4Preview()" />
+          <input id="bi_name_${idx}" type="text" class="input" list="invDataList" placeholder="सामान ${idx + 1}" value="${it.name}" enterkeyhint="next" onkeydown="handleBillEnter(event,${idx},'name')" oninput="onBillItemName(${idx}, this.value)" />
+          <input id="bi_qty_${idx}" type="number" class="input" placeholder="मात्रा" min="1" value="${it.qty}" enterkeyhint="next" onkeydown="handleBillEnter(event,${idx},'qty')" oninput="draftItems[${idx}].qty=parseFloat(this.value)||0;updateA4Preview()" />
+          <input id="bi_rate_${idx}" type="number" class="input" placeholder="रेट" min="0" value="${it.rate || ''}" enterkeyhint="next" onkeydown="handleBillEnter(event,${idx},'rate')" oninput="draftItems[${idx}].rate=parseFloat(this.value)||0;updateA4Preview()" />
           ${draftItems.length > 1 ? `<button class="close-x" onclick="removeBillItemRow(${idx})">×</button>` : `<span style="width:30px;"></span>`}
         </div>`).join('') + `<datalist id="invDataList">${state.inventory.map(i => `<option value="${i.name}">`).join('')}</datalist>`;
     }
+
     function onBillItemName(idx, val) {
       draftItems[idx].name = val;
       const found = state.inventory.find(i => i.name.toLowerCase() === val.trim().toLowerCase());
       if (found && !draftItems[idx].rate) { draftItems[idx].rate = found.sell; renderBillItemInputs(); }
       updateA4Preview();
     }
-    function addBillItemRow() { draftItems.push({ name: '', qty: 1, rate: 0 }); renderBillItemInputs(); updateA4Preview(); }
+
+    function addBillItemRow(focusNew = false) {
+      draftItems.push({ name: '', qty: 1, rate: 0 });
+      renderBillItemInputs();
+      updateA4Preview();
+      if (focusNew) {
+        const newIdx = draftItems.length - 1;
+        setTimeout(() => document.getElementById(`bi_name_${newIdx}`)?.focus(), 30);
+      }
+    }
     function removeBillItemRow(idx) { draftItems.splice(idx, 1); renderBillItemInputs(); updateA4Preview(); }
 
     function calcBillTotals() {
@@ -1074,7 +1147,6 @@
       const totalAllExp = Object.values(state.expensesByDate).flat().reduce((s, e) => s + Number(e.amt || 0), 0);
       const pct = state.salePct ?? 10;
 
-      // Cashbook calc
       let openCash = 0, cashIn = 0, cashOut = 0;
       state.cashbook.forEach(c => {
         if (c.type === 'OPEN') openCash += Number(c.amt || 0);
@@ -1082,15 +1154,12 @@
         else cashOut += Number(c.amt || 0);
       });
       const closingCash = openCash + cashIn - cashOut - todayExtraExp;
-      const lowStockCount = state.inventory.filter(i => Number(i.qty || 0) <= 5).length;
 
       document.getElementById('homeSales').textContent = fmtINR(totalSales);
       document.getElementById('homePctBadge').textContent = `मेरा हिस्सा (${pct}%): ${fmtINR(totalSales * pct / 100)}`;
       document.getElementById('homePurchase').textContent = fmtINR(totalPur);
       document.getElementById('homeSaving').textContent = fmtINR(totalSales - totalPur - MONTHLY_EMI_TARGET - totalAllExp);
       document.getElementById('homeExpense').textContent = fmtINR(FIXED_EMI_DAILY + todayExtraExp);
-      document.getElementById('homeCash').textContent = fmtINR(closingCash);
-      document.getElementById('homeLowStock').textContent = lowStockCount;
       document.getElementById('pctSettingInp').value = pct;
 
       document.getElementById('cbOpening').textContent = fmtINR(openCash);
@@ -1197,6 +1266,7 @@
         <div class="exp-row"><span>आपका हिस्सा (${pct}%)</span><strong style="color:var(--accent);">${fmtINR(totalSales * pct / 100)}</strong></div>`;
     }
 
+    initLiveSync();
     syncOverlayWithHash();
     renderAll();
   </script>
