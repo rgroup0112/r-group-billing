@@ -1,4 +1,4 @@
-// R Group Smart Features (v2.2 — Back Button + Staff Edit/Delete + Full-Expr Calc + Smart Tools)
+// R Group Smart Features (v2.3 — Back + Staff Edit/Delete + Full-Expr Calc + Customer Delight)
 (function () {
   const RG = window.RGroup;
   const PREF_KEY = 'rgroup_smart_prefs_v2';
@@ -26,8 +26,9 @@
       leftBar.insertBefore(backBtn, leftBar.children[1] || null);
     }
 
-    // Track page changes via nav clicks and goPage hook
     document.querySelectorAll('.nav-item[data-page]').forEach(btn => {
+      if (btn._smartBound) return;
+      btn._smartBound = true;
       btn.addEventListener('click', () => {
         const p = btn.dataset.page;
         if (p && pageStack[pageStack.length - 1] !== p) pageStack.push(p);
@@ -47,42 +48,38 @@
       window.goPage = wrappedGoPage;
     }
 
-    window.addEventListener('popstate', () => {
-      // If a dynamic smart modal is open, close it first
-      const dyn = document.getElementById('smartDynamicModal');
-      if (dyn && dyn.classList.contains('active')) {
-        dyn.classList.remove('active');
-        return;
-      }
-      const openModalEl = document.querySelector('.modal-bg.active');
-      if (openModalEl) return;
-
-      if (pageStack.length > 1) {
-        pageStack.pop();
-        const prev = pageStack[pageStack.length - 1] || 'home';
-        if (typeof window.goPage === 'function') {
-          const curLen = pageStack.length;
-          window.goPage(prev);
-          pageStack.length = curLen;
+    if (!window._smartPopBound) {
+      window._smartPopBound = true;
+      window.addEventListener('popstate', () => {
+        const dyn = document.getElementById('smartDynamicModal');
+        if (dyn && dyn.classList.contains('active')) {
+          dyn.classList.remove('active');
+          return;
         }
-        syncBackBtnState();
-      }
-    }, true);
+        const openModalEl = document.querySelector('.modal-bg.active');
+        if (openModalEl) return;
+
+        if (pageStack.length > 1) {
+          pageStack.pop();
+          const prev = pageStack[pageStack.length - 1] || 'home';
+          if (typeof window.goPage === 'function') {
+            const curLen = pageStack.length;
+            window.goPage(prev);
+            pageStack.length = curLen;
+          }
+          syncBackBtnState();
+        }
+      }, true);
+    }
 
     syncBackBtnState();
   }
 
   function handleSmartBack(fromPop) {
     const dyn = document.getElementById('smartDynamicModal');
-    if (dyn && dyn.classList.contains('active')) {
-      dyn.classList.remove('active');
-      return;
-    }
+    if (dyn && dyn.classList.contains('active')) { dyn.classList.remove('active'); return; }
     const openModalEl = document.querySelector('.modal-bg.active');
-    if (openModalEl) {
-      openModalEl.classList.remove('active');
-      return;
-    }
+    if (openModalEl) { openModalEl.classList.remove('active'); return; }
 
     if (pageStack.length > 1) {
       pageStack.pop();
@@ -98,20 +95,15 @@
 
     if (!fromPop) {
       const now = Date.now();
-      if (now - lastHomeBackAt < 1800) {
-        RG?.toast('आप पहले से होम पेज पर हैं');
-      } else {
-        lastHomeBackAt = now;
-        RG?.toast('होम पेज — दोबारा ← दबाएं');
-      }
+      if (now - lastHomeBackAt < 1800) RG?.toast('आप पहले से होम पेज पर हैं');
+      else { lastHomeBackAt = now; RG?.toast('होम पेज — दोबारा ← दबाएं'); }
     }
   }
 
   function syncBackBtnState() {
     const btn = document.getElementById('smartBackBtn');
     if (!btn) return;
-    const isHome = pageStack.length <= 1 && (pageStack[0] === 'home');
-    btn.style.opacity = isHome ? '0.45' : '1';
+    btn.style.opacity = (pageStack.length <= 1 && pageStack[0] === 'home') ? '0.45' : '1';
   }
 
   // ── 2. Staff Edit & Delete Upgrade ──
@@ -123,7 +115,6 @@
     const rows = listEl.querySelectorAll('.exp-row');
     if (!st.staff.length || rows.length !== st.staff.length) return;
 
-    // state.staff is rendered in order; attach Edit/Delete cleanly on each row
     st.staff.forEach((s, idx) => {
       const row = rows[idx];
       if (!row || row.querySelector('.smart-staff-actions')) return;
@@ -140,14 +131,10 @@
       editBtn.textContent = 'Edit';
       editBtn.onclick = (ev) => {
         ev.stopPropagation();
-        const name = prompt('स्टाफ नाम:', s.name);
-        if (name === null) return;
-        const salRaw = prompt('मासिक सैलरी (₹):', s.salary ?? 0);
-        if (salRaw === null || isNaN(parseFloat(salRaw))) return;
-        const daysRaw = prompt('हाजिरी (दिन):', s.days ?? 0);
-        if (daysRaw === null || isNaN(parseFloat(daysRaw))) return;
-        const advRaw = prompt('एडवांस / खर्ची (₹):', s.advance ?? 0);
-        if (advRaw === null || isNaN(parseFloat(advRaw))) return;
+        const name = prompt('स्टाफ नाम:', s.name); if (name === null) return;
+        const salRaw = prompt('मासिक सैलरी (₹):', s.salary ?? 0); if (salRaw === null || isNaN(parseFloat(salRaw))) return;
+        const daysRaw = prompt('हाजिरी (दिन):', s.days ?? 0); if (daysRaw === null || isNaN(parseFloat(daysRaw))) return;
+        const advRaw = prompt('एडवांस / खर्ची (₹):', s.advance ?? 0); if (advRaw === null || isNaN(parseFloat(advRaw))) return;
 
         s.name = name.trim() || s.name;
         s.salary = Math.max(0, parseFloat(salRaw));
@@ -175,7 +162,60 @@
     });
   }
 
-  // ── 3. Smart Calculator (Full Expression "15+15=30" + Percentage "%") ──
+  // ── 3. Customer VIP / Health Badges + Bill Footer Apnapan Line ──
+  function enhanceCustomersAndBill() {
+    const st = RG?.getState();
+    const grid = document.getElementById('customersGrid');
+    if (grid && st && Array.isArray(st.customers)) {
+      const cards = grid.querySelectorAll('.bento-card');
+      cards.forEach((card, idx) => {
+        const c = st.customers[idx];
+        if (!c || card.querySelector('.smart-cust-badge')) return;
+        const billCount = (st.bills || []).filter(b => b.custId === c.id && !b.cancelled).length;
+        const badge = document.createElement('span');
+        badge.className = 'emi-badge smart-cust-badge';
+        badge.style.marginTop = '6px';
+        badge.style.display = 'inline-block';
+        if (Number(c.due || 0) > 0) {
+          badge.className += ' badge-red';
+          badge.textContent = '🔴 बकाया अलर्ट';
+        } else if (billCount >= 3) {
+          badge.textContent = '⭐ VIP ग्राहक';
+        } else {
+          badge.textContent = '🟢 भरोसेमंद';
+        }
+        card.appendChild(badge);
+      });
+    }
+
+    const preview = document.getElementById('a4PreviewBox');
+    if (preview && !document.getElementById('smartBillFooter')) {
+      const foot = document.createElement('div');
+      foot.id = 'smartBillFooter';
+      foot.style.cssText = 'margin-top:10px;padding-top:7px;border-top:1px dashed #0d6e52;text-align:center;font-size:11px;font-weight:700;color:#0d6e52;';
+      foot.textContent = 'आपका भरोसा ही हमारी असली कमाई है — R Group';
+      preview.appendChild(foot);
+    }
+
+    const custModal = document.getElementById('custModal');
+    const actionRow = custModal?.querySelector('.row-flex');
+    if (actionRow && !document.getElementById('smartReceiptBtn')) {
+      const recBtn = document.createElement('button');
+      recBtn.id = 'smartReceiptBtn';
+      recBtn.type = 'button';
+      recBtn.className = 'btn btn-outline btn-sm';
+      recBtn.textContent = '🧾 रसीद';
+      recBtn.onclick = () => {
+        const name = document.getElementById('cmName')?.textContent || 'ग्राहक';
+        const due = document.getElementById('cmDue')?.textContent || '₹0';
+        const txt = `✅ *R GROUP — Payment Update*\nनमस्ते ${name}, आपका वर्तमान बकाया *${due}* है।\nआपका भरोसा ही हमारी असली कमाई है। (+91 7654759543)`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+      };
+      actionRow.appendChild(recBtn);
+    }
+  }
+
+  // ── 4. Smart Calculator (Full Expression "15+15=30" + Percentage "%") ──
   function upgradeCalculator() {
     const grid = document.querySelector('#calcModal .calc-grid');
     const disp = document.getElementById('calcDisp');
@@ -189,47 +229,30 @@
       lastBtn.setAttribute('onclick', "calcAct('%')");
     }
 
-    let expr = '';
-    let lastResult = null;
-    let showingEq = false;
+    let expr = '', lastResult = null, showingEq = false;
 
     window.calcAct = function (k) {
       const isOp = ['+', '-', '*', '/'].includes(k);
-
-      if (k === 'C') {
-        expr = ''; lastResult = null; showingEq = false;
-        disp.value = '0';
-        return;
-      }
+      if (k === 'C') { expr = ''; lastResult = null; showingEq = false; disp.value = '0'; return; }
       if (k === 'B') {
-        if (showingEq) { expr = lastResult !== null ? String(lastResult) : ''; showingEq = false; }
-        else expr = expr.slice(0, -1);
-        disp.value = expr || '0';
-        return;
+        expr = showingEq ? (lastResult !== null ? String(lastResult) : '') : expr.slice(0, -1);
+        showingEq = false; disp.value = expr || '0'; return;
       }
       if (k === '%') {
         if (showingEq && lastResult !== null) { expr = String(lastResult); showingEq = false; }
         if (!expr) return;
         try {
           const m = expr.match(/^(.+?)([+\-*/])(\d+(?:\.\d+)?)$/);
-          let res;
-          if (m) {
-            const base = Number(Function('"use strict";return (' + m[1] + ')')());
-            const op = m[2];
-            const pct = Number(m[3]);
-            if (op === '*') res = (base * pct) / 100;
-            else if (op === '+') res = base + (base * pct) / 100;
-            else if (op === '-') res = base - (base * pct) / 100;
-            else if (op === '/') res = (base / pct) * 100;
-          } else {
-            res = Number(Function('"use strict";return (' + expr + ')')()) / 100;
-          }
+          let res = m
+            ? (m[2] === '*' ? (Number(Function('"use strict";return (' + m[1] + ')')()) * Number(m[3])) / 100
+              : m[2] === '+' ? Number(Function('"use strict";return (' + m[1] + ')')()) + (Number(Function('"use strict";return (' + m[1] + ')')()) * Number(m[3])) / 100
+              : m[2] === '-' ? Number(Function('"use strict";return (' + m[1] + ')')()) - (Number(Function('"use strict";return (' + m[1] + ')')()) * Number(m[3])) / 100
+              : (Number(Function('"use strict";return (' + m[1] + ')')()) / Number(m[3])) * 100)
+            : Number(Function('"use strict";return (' + expr + ')')()) / 100;
           res = Math.round(res * 100) / 100;
           disp.value = `${expr}%=${res}`;
           lastResult = res; expr = String(res); showingEq = true;
-        } catch (e) {
-          disp.value = 'Err'; expr = ''; showingEq = false;
-        }
+        } catch (e) { disp.value = 'Err'; expr = ''; showingEq = false; }
         return;
       }
       if (k === '=') {
@@ -240,23 +263,16 @@
           res = Math.round(res * 100) / 100;
           disp.value = `${expr}=${res}`;
           lastResult = res; expr = String(res); showingEq = true;
-        } catch (e) {
-          disp.value = 'Err'; expr = ''; showingEq = false;
-        }
+        } catch (e) { disp.value = 'Err'; expr = ''; showingEq = false; }
         return;
       }
-
-      if (showingEq) {
-        expr = isOp ? (lastResult !== null ? String(lastResult) : '0') + k : k;
-        showingEq = false;
-      } else {
-        expr += k;
-      }
+      expr = showingEq ? (isOp ? (lastResult !== null ? String(lastResult) : '0') + k : k) : expr + k;
+      showingEq = false;
       disp.value = expr || '0';
     };
   }
 
-  // ── 4. Custom Brand Accent Themes ──
+  // ── 5. Custom Brand Accent Themes + Sound + Voice ──
   const ACCENTS = [
     { name: 'Teal', main: '#0d6e52', dark: '#09523d', soft: '#e6f4ef', border: '#b6dfd1' },
     { name: 'Royal Blue', main: '#1d4ed8', dark: '#1e40af', soft: '#eff6ff', border: '#bfdbfe' },
@@ -266,26 +282,20 @@
   function applyAccent(idx) {
     const a = ACCENTS[idx % ACCENTS.length];
     const r = document.documentElement.style;
-    r.setProperty('--accent', a.main);
-    r.setProperty('--accent-dark', a.dark);
-    r.setProperty('--surface-soft', a.soft);
-    r.setProperty('--accent-border', a.border);
+    r.setProperty('--accent', a.main); r.setProperty('--accent-dark', a.dark);
+    r.setProperty('--surface-soft', a.soft); r.setProperty('--accent-border', a.border);
   }
   applyAccent(prefs.accentIdx);
 
-  // ── 5. Smart Sound + Bill Voice Readout ──
   function playTing() {
     if (!prefs.sound) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      const osc = ctx.createOscillator(); const gain = ctx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
       gain.gain.setValueAtTime(0.12, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.25);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.25);
     } catch (e) {}
   }
 
@@ -303,8 +313,7 @@
     let m = document.getElementById('smartDynamicModal');
     if (!m) {
       m = document.createElement('div');
-      m.id = 'smartDynamicModal';
-      m.className = 'modal-bg';
+      m.id = 'smartDynamicModal'; m.className = 'modal-bg';
       m.innerHTML = `<div class="modal"><div class="modal-head"><h3 id="sdmTitle"></h3><button class="close-x" onclick="document.getElementById('smartDynamicModal').classList.remove('active')">×</button></div><div id="sdmBody"></div></div>`;
       document.body.appendChild(m);
     }
@@ -319,20 +328,14 @@
 
     const addBtn = (id, label, onClick) => {
       const b = document.createElement('button');
-      b.id = id;
-      b.className = 'btn btn-outline';
-      b.textContent = label;
-      b.onclick = onClick;
-      box.appendChild(b);
-      return b;
+      b.id = id; b.className = 'btn btn-outline'; b.textContent = label; b.onclick = onClick;
+      box.appendChild(b); return b;
     };
 
     let blurred = false;
     addBtn('sfBlurBtn', '👁️ प्राइवेसी मोड (Blur)', () => {
       blurred = !blurred;
-      document.querySelectorAll('.bento-value').forEach(el => {
-        el.style.filter = blurred ? 'blur(7px)' : 'none';
-      });
+      document.querySelectorAll('.bento-value').forEach(el => { el.style.filter = blurred ? 'blur(7px)' : 'none'; });
       RG?.toast(blurred ? 'प्राइवेसी मोड चालू' : 'प्राइवेसी मोड बंद');
     });
 
@@ -359,6 +362,24 @@
       `);
     });
 
+    addBtn('sfWishBtn', '🎉 त्योहार कार्ड', () => {
+      const msg = encodeURIComponent('✨ *R GROUP* की ओर से आपको और आपके परिवार को हार्दिक शुभकामनाएँ! आपका भरोसा ही हमारी असली कमाई है। (+91 7654759543)');
+      showSmartPopup('🎉 त्योहार / शुभकामना कार्ड', `
+        <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">ग्राहकों को भेजने के लिए तैयार मैसेज:</p>
+        <div class="card" style="font-size:13px;">✨ <strong>R GROUP</strong> की ओर से हार्दिक शुभकामनाएँ! आपका भरोसा ही हमारी असली कमाई है।</div>
+        <a class="btn btn-primary" style="width:100%;text-decoration:none;" target="_blank" href="https://wa.me/?text=${msg}">📲 WhatsApp पर भेजें</a>
+      `);
+    });
+
+    addBtn('sfRateBtn', '📋 आज का रेट कार्ड', () => {
+      const inv = (RG?.getState()?.inventory || []);
+      const txt = inv.length
+        ? '*R GROUP — आज का रेट कार्ड*\n' + inv.map(i => `• ${i.name}: ₹${i.sell}/${i.unit}`).join('\n')
+        : 'स्टॉक में अभी कोई आइटम नहीं है।';
+      navigator.clipboard?.writeText(txt).then(() => RG?.toast('रेट कार्ड कॉपी हुआ')).catch(() => {});
+      showSmartPopup('📋 आज का रेट कार्ड', `<pre style="white-space:pre-wrap;font-size:12.5px;">${txt}</pre>`);
+    });
+
     addBtn('sfNoteBtn', '📝 क्विक नोट', () => {
       const saved = localStorage.getItem(NOTE_KEY) || '';
       showSmartPopup('📝 कच्चा हिसाब / क्विक नोट', `
@@ -369,8 +390,7 @@
 
     addBtn('sfThemeBtn', '🎨 कलर थीम बदलें', () => {
       prefs.accentIdx = (prefs.accentIdx + 1) % ACCENTS.length;
-      savePrefs();
-      applyAccent(prefs.accentIdx);
+      savePrefs(); applyAccent(prefs.accentIdx);
       RG?.toast('थीम: ' + ACCENTS[prefs.accentIdx].name);
     });
 
@@ -387,12 +407,12 @@
     });
   }
 
-  // Keep Staff Edit/Delete buttons alive after every renderAll()
   if (typeof window.renderAll === 'function' && !window.renderAll._smartWrapped) {
     const origRenderAll = window.renderAll;
     const wrappedRenderAll = function () {
       const res = origRenderAll.apply(this, arguments);
       enhanceStaffPage();
+      enhanceCustomersAndBill();
       applyAccent(prefs.accentIdx);
       return res;
     };
@@ -404,4 +424,5 @@
   upgradeCalculator();
   injectFeatureButtons();
   enhanceStaffPage();
+  enhanceCustomersAndBill();
 })();
