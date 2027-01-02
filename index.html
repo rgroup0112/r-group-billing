@@ -187,7 +187,7 @@
     <main class="content">
       <div id="emiCycleBanner" class="notice-warn" style="display:none;"></div>
 
-      <!-- 1. होम (क्लीन फ्रंट पेज) -->
+      <!-- 1. होम -->
       <section id="page-home" class="page active">
         <div class="bento-grid num">
           <div class="bento-card hero span-2">
@@ -379,7 +379,7 @@
         <div class="card num" id="reportSummary"></div>
       </section>
 
-      <!-- 13. सेटिंग्स (फीचर्स + सिंक + बैकअप) -->
+      <!-- 13. सेटिंग्स -->
       <section id="page-settings" class="page">
         <div class="card">
           <div style="font-weight:800;font-size:15px;margin-bottom:10px;color:var(--accent);">✨ फीचर्स (Features)</div>
@@ -569,27 +569,41 @@
     const ADMIN_HASH = '#rgroup-admin';
 
     const firebaseConfig = {
-      apiKey: "YAHAN_API_KEY_DALEIN",
+      apiKey: "AIzaSyCf6Z19JOZbRgClrrTZtFtjDYK0Wp2dAmk",
       authDomain: "r-group-billing.firebaseapp.com",
       projectId: "r-group-billing",
-      storageBucket: "r-group-billing.appspot.com",
-      messagingSenderId: "YAHAN_SENDER_ID",
-      appId: "YAHAN_APP_ID"
+      storageBucket: "r-group-billing.firebasestorage.app",
+      messagingSenderId: "861968493087",
+      appId: "1:861968493087:web:a86a933941cebccacdc32a"
     };
 
     let syncDoc = null;
     let isRemoteUpdate = false;
+
+    function resolveFirebaseConfig() {
+      if (window.RGROUP_FIREBASE_CONFIG && window.RGROUP_FIREBASE_CONFIG.apiKey) {
+        return window.RGROUP_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem('rgroup_fb_config') || 'null');
+        if (saved && saved.apiKey) return saved;
+      } catch (e) {}
+      return firebaseConfig;
+    }
+
     function initLiveSync() {
-      if (typeof firebase === 'undefined' || !firebaseConfig.apiKey || firebaseConfig.apiKey.includes('YAHAN_')) {
-        document.getElementById('syncStatusBadge').textContent = 'लोकल मोड (Config डालें)';
+      const cfg = resolveFirebaseConfig();
+      const badge = document.getElementById('syncStatusBadge');
+      if (typeof firebase === 'undefined' || !cfg || !cfg.apiKey || String(cfg.apiKey).includes('YAHAN_')) {
+        if (badge) badge.textContent = 'लोकल मोड (Config डालें)';
         return;
       }
       try {
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
         const db = firebase.firestore();
         db.enablePersistence().catch(() => {});
         syncDoc = db.collection('rgroup_live').doc('main_data');
-        document.getElementById('syncStatusBadge').textContent = '🟢 Live Sync चालू';
+        if (badge) badge.textContent = '🟢 Live Sync चालू';
         syncDoc.onSnapshot((doc) => {
           if (!doc.exists) return;
           const remote = doc.data();
@@ -605,7 +619,7 @@
           }
         });
       } catch (e) {
-        document.getElementById('syncStatusBadge').textContent = 'लोकल मोड';
+        if (badge) badge.textContent = 'लोकल मोड';
       }
     }
 
@@ -1262,7 +1276,6 @@
         <div class="exp-row"><span>आपका हिस्सा (${pct}%)</span><strong style="color:var(--accent);">${fmtINR(totalSales * pct / 100)}</strong></div>`;
     }
 
-    // Bridge for smart.js
     window.RGroup = {
       getState: () => state,
       save, renderAll, toast, fmtINR, openModal, closeModal, goPage
@@ -1273,7 +1286,7 @@
     renderAll();
   </script>
 
-  <!-- Smart Features Auto-Loader (Iske baad saare naye features sirf smart.js mein aayenge) -->
+  <!-- Smart Features Auto-Loader -->
   <script>
     (function() {
       var s = document.createElement('script');
